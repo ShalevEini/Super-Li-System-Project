@@ -1,17 +1,16 @@
 package DomainLayer;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Dictionary;
-import java.util.List;
+import java.util.*;
 
 public class ShiftFacade {
-    private List<Shift> shiftList;
+    private Dictionary<String,Shift> shiftList;
+    private  Dictionary<String,inlay> inlayList;
     private  WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
     public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
-        shiftList = new ArrayList<Shift>();
+        shiftList = new Hashtable<String,Shift>();
+        inlayList=new Hashtable<String,inlay>();
         this.workerFacade = workerFacade;
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;
