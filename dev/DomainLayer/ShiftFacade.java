@@ -4,7 +4,7 @@ import java.util.*;
 
 public class ShiftFacade {
     private Dictionary<String,Shift> shiftList;
-    private  Dictionary<String,inlay> inlayList;
+    private Dictionary<String,inlay> inlayList;
     private  WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
