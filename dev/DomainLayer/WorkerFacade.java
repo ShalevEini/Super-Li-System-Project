@@ -9,10 +9,12 @@ public class WorkerFacade {
     private Dictionary<String,Worker> workers;
     private BranchFacade  branchFacade;
     private RoleFacade roleFacade;
+    private  Worker LoginWorker;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
         workers = new Hashtable<String,Worker>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
+        this.LoginWorker=null;
     }
     public Worker getWorker(String id) {
         return workers.get(id);
