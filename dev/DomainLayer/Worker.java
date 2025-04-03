@@ -13,13 +13,13 @@ public class Worker {
     private double salary;
     private String termsOfEmployment;
     private Date dealStartDate;
-    private List<String> roles;
+    private List<role> roles;
     private boolean isFire;
 
     // Constructor
     public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
-                  Date dealStartDate, List<String> roles, boolean isFire) {
+                  Date dealStartDate, List<role> roles, boolean isFire) {
         this.id = id;
         this.name = name;
         this.branch = branch;
@@ -106,12 +106,15 @@ public class Worker {
         this.dealStartDate = dealStartDate;
     }
 
-    public List<String> getRoles() {
+    public List<role> getRoles() {
         return roles;
     }
 
-    public void setRoles(List<String> roles) {
+    public void setRoles(List<role> roles) {
         this.roles = roles;
+    }
+    public void addRole(role role) {
+        roles.add(role);
     }
 
     public boolean isFire() {

@@ -8,9 +8,14 @@ import java.util.List;
 public class WorkerFacade {
     private Dictionary<String,Worker> workers;
     private BranchFacade  branchFacade;
-    public WorkerFacade(BranchFacade facade) {
+    private RoleFacade roleFacade;
+    public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
         workers = new Hashtable<String,Worker>();
-        branchFacade = facade;
+        this.branchFacade = branchFacade;
+        this.roleFacade = roleFacade;
+    }
+    public Worker getWorker(String id) {
+        return workers.get(id);
     }
     public boolean addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                      String bank_Number,double salary,String terms_of_employment,List<String> roles){

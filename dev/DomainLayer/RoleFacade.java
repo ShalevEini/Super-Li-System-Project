@@ -6,8 +6,15 @@ import java.util.Hashtable;
 
 public class RoleFacade {
     private Dictionary<String, role> roles;
-    public RoleFacade() {
+    private WorkerFacade workerFacade;
+    public RoleFacade(WorkerFacade workerFacade) {
         roles = new Hashtable<String,role>();
+        this.workerFacade = workerFacade;
+        addRole("storekeeper");
+        addRole("cashier");
+        addRole("Transport worker");
+        roles.put("Shift manager",new role("Shift manager",Authority.ShiftManager));
+        roles.put("HR",new role("HR",Authority.HR));
     }
     public boolean addRole(String role) {
         if(roles.get(role) != null) {
@@ -16,7 +23,18 @@ public class RoleFacade {
         roles.put(role,new role(role,Authority.Worker));
         return true;
     }
-    public boolean addWorkerRole(String role, String worker) {
+
+    public boolean addWorkerRole(String role, String workerID) {
+        if(workerFacade.getWorker(workerID)==null){
+            return false;
+        }
+        if(roles.get(role) == null) {
+            return false;
+        }
+        Worker worker = workerFacade.getWorker(workerID);
+        role roleToAdd = roles.get(role);
+        worker.addRole(roleToAdd);
+        return true;
 
     }
 

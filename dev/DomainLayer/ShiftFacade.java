@@ -7,8 +7,14 @@ import java.util.List;
 
 public class ShiftFacade {
     private List<Shift> shiftList;
-    public ShiftFacade() {
+    private  WorkerFacade workerFacade;
+    private RoleFacade roleFacade;
+    private BranchFacade branchFacade;
+    public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
         shiftList = new ArrayList<Shift>();
+        this.workerFacade = workerFacade;
+        this.roleFacade = roleFacade;
+        this.branchFacade = branchFacade;
     }
     public boolean addShift(Date date, int whichShift, String branch, Dictionary<String, String> howMuchWorkerYouNeed) {
 
