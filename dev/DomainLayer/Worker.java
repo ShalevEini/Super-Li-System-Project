@@ -1,0 +1,124 @@
+package DomainLayer;
+
+import java.util.Date;
+import java.util.List;
+
+public class Worker {
+    private String id;
+    private String name;
+    private Branch branch;
+    private String bankName;
+    private String bankBranch;
+    private String bankNumber;
+    private double salary;
+    private String termsOfEmployment;
+    private Date dealStartDate;
+    private List<String> roles;
+    private boolean isFire;
+
+    // Constructor
+    public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
+                  String bankNumber, double salary, String termsOfEmployment,
+                  Date dealStartDate, List<String> roles, boolean isFire) {
+        this.id = id;
+        this.name = name;
+        this.branch = branch;
+        this.bankName = bankName;
+        this.bankBranch = bankBranch;
+        this.bankNumber = bankNumber;
+        this.salary = salary;
+        this.termsOfEmployment = termsOfEmployment;
+        this.dealStartDate = dealStartDate;
+        this.roles = roles;
+        this.isFire = false;
+    }
+
+    // Getters and Setters
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Branch getBranch() {
+        return branch;
+    }
+
+    public void setBranch(Branch branch) {
+        this.branch = branch;
+    }
+
+    public String getBankName() {
+        return bankName;
+    }
+
+    public void setBankName(String bankName) {
+        this.bankName = bankName;
+    }
+
+    public String getBankBranch() {
+        return bankBranch;
+    }
+
+    public void setBankBranch(String bankBranch) {
+        this.bankBranch = bankBranch;
+    }
+
+    public String getBankNumber() {
+        return bankNumber;
+    }
+
+    public void setBankNumber(String bankNumber) {
+        this.bankNumber = bankNumber;
+    }
+
+    public double getSalary() {
+        return salary;
+    }
+
+    public void setSalary(double salary) {
+        this.salary = salary;
+    }
+
+    public String getTermsOfEmployment() {
+        return termsOfEmployment;
+    }
+
+    public void setTermsOfEmployment(String termsOfEmployment) {
+        this.termsOfEmployment = termsOfEmployment;
+    }
+
+    public Date getDealStartDate() {
+        return dealStartDate;
+    }
+
+    public void setDealStartDate(Date dealStartDate) {
+        this.dealStartDate = dealStartDate;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
+    }
+
+    public boolean isFire() {
+        return isFire;
+    }
+
+    public void setFire(boolean fire) {
+        isFire = fire;
+    }
+}
