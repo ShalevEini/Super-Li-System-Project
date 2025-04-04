@@ -1,16 +1,15 @@
 package DomainLayer;
 
-import java.util.ArrayList;
-import java.util.Dictionary;
-import java.util.Hashtable;
-import java.util.List;
+import javax.management.relation.Role;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class WorkerFacade {
-    private Dictionary<String,Worker> workers;
+    private Map<String, Worker> workers ;
     private BranchFacade  branchFacade;
     private RoleFacade roleFacade;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
-        workers = new Hashtable<String,Worker>();
+        workers  = new HashMap<>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
     }
@@ -20,21 +19,120 @@ public class WorkerFacade {
 
     public boolean addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                      String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
-
+        if(workers.get(id)!=null){
+            throw new RuntimeException("Worker already exists");
+        }
+        if(branchFacade.getBranch(branch)==null){
+            throw new RuntimeException("Branch not found");
+        }
+        if(roles.size()==0){
+            throw new RuntimeException("Roles list is empty");
+        }
+        if(password.length()==0){
+            throw new RuntimeException("Password is empty");
+        }
+        Branch b = branchFacade.getBranch(branch);
+        LocalDateTime now = LocalDateTime.now();
+        List<role> WorkerRoles=new ArrayList<>();
+        for(String role : roles){
+            role r = roleFacade.getRole(role);
+            if(r==null){
+                throw new RuntimeException("Role not found");
+            }
+            WorkerRoles.add(r);
+        }
+        Worker worker=new Worker(id,name,b,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment, new Date(),WorkerRoles,password);
+        workers.put(id,worker);
+        return true;
     }
     public boolean removeWorker(String id){
+        Worker w = workers.get(id);
+        if(w==null){
+            throw new RuntimeException("Worker not found");
+        }
+        w.setFire(true);
+        return true;
 
     }
-    public boolean seeWorkersDetails(){
+    public List<Worker> seeWorkersDetails(){
+        Worker w=null;
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            if(entry.getValue().isLoggedIn()){
+                w=entry.getValue();
+                break;
+            }
+        }
+        if(w==null){
+            throw new RuntimeException("Worker not found");
+        }
+        if(w.getAuthority().equals(Authority.Worker)){
+            throw new RuntimeException("you do not have authority");
+        }
+
+        if(w.getAuthority().equals(Authority.ShiftManager)){
+            List<Worker> WorkersDetails=new ArrayList<>();
+            Branch b=w.getBranch();
+            for(Map.Entry<String,Worker> entry:workers.entrySet()){
+                if(entry.getValue().getBranch().equals(b)){
+                    WorkersDetails.add(entry.getValue());
+                }
+            }
+            return WorkersDetails;
+        }
+        if(w.getAuthority().equals(Authority.HR)){
+            return new ArrayList<>(workers.values());
+        }
+        return new ArrayList<>();
+
 
     }
     public boolean login(String id,String password){
+        Worker w = workers.get(id);
+        if(w==null){
+            throw new RuntimeException("Worker not found");
+        }
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            if(entry.getValue().isLoggedIn()&& entry.getValue().getId().equals(id)){
+                throw new RuntimeException("you are already a logged in");
+            } else if (entry.getValue().isLoggedIn()) {
+                throw new RuntimeException("somebody logged in");
+            }
+        }
+        if(!w.getPassword().equals(password)){
+            throw new RuntimeException("somebody doesn't match password");
+        }
+        w.setLoggedIn(true);
+        return true;
 
     }
     public boolean logout(String id){
+        Worker w = workers.get(id);
+        if(w==null){
+            throw new RuntimeException("Worker not found");
+        }
+        w.setLoggedIn(false);
+        return true;
 
     }
     public boolean addWorkerRole(String role, String workerID) {
+        if(roleFacade.getRole(role)==null){
+            throw new RuntimeException("Role not found");
+        }
+        Worker w = workers.get(role);
+        if(w==null){
+            throw new RuntimeException("Worker not found");
+        }
+        if(role.equals("HR")){
+            w.setAuthority(Authority.HR);
+        }
+        if(role.equals("ShiftManager")){
+            if(!w.getAuthority().equals(Authority.HR)){
+                w.setAuthority(Authority.ShiftManager);
+            }
+        }
+        role r=roleFacade.getRole(role);
+        w.addRole(r);
+        return true;
     }
 
 }

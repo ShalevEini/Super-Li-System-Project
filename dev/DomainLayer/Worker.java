@@ -21,7 +21,7 @@ public class Worker {
     // Constructor
     public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
-                  Date dealStartDate, List<role> roles, boolean isFire,String password) {
+                  Date dealStartDate, List<role> roles,String password) {
         this.id = id;
         this.name = name;
         this.branch = branch;

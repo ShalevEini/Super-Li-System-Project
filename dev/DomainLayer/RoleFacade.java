@@ -21,6 +21,9 @@ public class RoleFacade {
         roles.put(role,new role(role));
         return true;
     }
+    public role getRole(String role) {
+        return roles.get(role);
+    }
 
 
 

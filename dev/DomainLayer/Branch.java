@@ -22,4 +22,7 @@ public class Branch {
     public String toString() {
         return name + " " + Address;
     }
+    public boolean equals(Branch branch) {
+        return name.equals(branch.getName()) && Address.equals(branch.getAddress());
+    }
 }
