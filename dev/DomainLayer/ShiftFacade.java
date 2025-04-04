@@ -16,7 +16,7 @@ public class ShiftFacade {
     public boolean addShift(Date date, int whichShift, String branch, Dictionary<String, String> howMuchWorkerYouNeed) {
 
     }
-    public boolean addInlay(Date date, int whichShift, String branch,String id) {
+    public boolean addInlay(Date date, int whichShift,String id) {
 
     }
     public boolean deleteShift(Date date, int whichShift, String branch) {

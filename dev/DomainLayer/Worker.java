@@ -16,10 +16,12 @@ public class Worker {
     private List<role> roles;
     private boolean isFire;
     private Authority authority;
+    private String password;
+    private boolean isLoggedIn = false;
     // Constructor
     public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
-                  Date dealStartDate, List<role> roles, boolean isFire) {
+                  Date dealStartDate, List<role> roles, boolean isFire,String password) {
         this.id = id;
         this.name = name;
         this.branch = branch;
@@ -31,14 +33,15 @@ public class Worker {
         this.dealStartDate = dealStartDate;
         this.roles = roles;
         this.isFire = false;
+        this.password = password;
         boolean isJob=false;
         for (role role : roles) {
-            if(role.getName()=="ShiftManager") {
+            if(role.getName().equals("ShiftManager")) {
                 authority=Authority.ShiftManager;
                 isJob=true;
                 break;
             }
-            if(role.getName()=="HR") {
+            if(role.getName().equals("HR")) {
                 authority=Authority.HR;
                 isJob=true;
                 break;
@@ -148,5 +151,17 @@ public class Worker {
     }
     public void setAuthority(Authority authority) {
         this.authority = authority;
+    }
+    public String getPassword() {
+        return password;
+    }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    public  boolean isLoggedIn() {
+        return isLoggedIn;
+    }
+    public void setLoggedIn(boolean loggedIn) {
+        isLoggedIn = loggedIn;
     }
 }

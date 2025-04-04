@@ -9,20 +9,16 @@ public class WorkerFacade {
     private Dictionary<String,Worker> workers;
     private BranchFacade  branchFacade;
     private RoleFacade roleFacade;
-    private  Worker LoginWorker;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
         workers = new Hashtable<String,Worker>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
-        this.LoginWorker=null;
     }
     public Worker getWorker(String id) {
         return workers.get(id);
     }
     public boolean addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
-                     String bank_Number,double salary,String terms_of_employment,List<String> roles){
-
-
+                     String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
 
     }
     public boolean removeWorker(String id){
@@ -37,6 +33,7 @@ public class WorkerFacade {
     public boolean logout(String id){
 
     }
-
+    public boolean addWorkerRole(String role, String workerID) {
+    }
 
 }
