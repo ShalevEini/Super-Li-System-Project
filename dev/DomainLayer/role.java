@@ -2,9 +2,10 @@ package DomainLayer;
 
 public class role {
     private  String name;
-    private  Authority role;
-    public role(String name,Authority role) {
+    public role(String name) {
         this.name = name;
-        this.role = role;
+    }
+    public String getName() {
+        return name;
     }
 }

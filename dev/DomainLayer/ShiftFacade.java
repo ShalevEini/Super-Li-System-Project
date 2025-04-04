@@ -4,13 +4,11 @@ import java.util.*;
 
 public class ShiftFacade {
     private Dictionary<String,Shift> shiftList;
-    private Dictionary<String,inlay> inlayList;
     private  WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
     public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
         shiftList = new Hashtable<String,Shift>();
-        inlayList=new Hashtable<String,inlay>();
         this.workerFacade = workerFacade;
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;

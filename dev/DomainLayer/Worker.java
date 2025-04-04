@@ -15,7 +15,7 @@ public class Worker {
     private Date dealStartDate;
     private List<role> roles;
     private boolean isFire;
-
+    private Authority authority;
     // Constructor
     public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
@@ -31,6 +31,25 @@ public class Worker {
         this.dealStartDate = dealStartDate;
         this.roles = roles;
         this.isFire = false;
+        boolean isJob=false;
+        for (role role : roles) {
+            if(role.getName()=="ShiftManager") {
+                authority=Authority.ShiftManager;
+                isJob=true;
+                break;
+            }
+            if(role.getName()=="HR") {
+                authority=Authority.HR;
+                isJob=true;
+                break;
+            }
+            }
+        if(!isJob) {
+            authority=Authority.Worker;
+
+        }
+
+
     }
 
     // Getters and Setters
@@ -123,5 +142,11 @@ public class Worker {
 
     public void setFire(boolean fire) {
         isFire = fire;
+    }
+    public Authority getAuthority() {
+        return authority;
+    }
+    public void setAuthority(Authority authority) {
+        this.authority = authority;
     }
 }
