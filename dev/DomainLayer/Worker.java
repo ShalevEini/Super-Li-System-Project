@@ -6,22 +6,22 @@ import java.util.List;
 public class Worker {
     private String id;
     private String name;
-    private Branch branch;
+    private BranchBL branch;
     private String bankName;
     private String bankBranch;
     private String bankNumber;
     private double salary;
     private String termsOfEmployment;
     private Date dealStartDate;
-    private List<role> roles;
+    private List<RoleBL> roles;
     private boolean isFire;
     private Authority authority;
     private String password;
     private boolean isLoggedIn = false;
     // Constructor
-    public Worker(String id, String name, Branch branch, String bankName, String bankBranch,
+    public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
-                  Date dealStartDate, List<role> roles,String password) {
+                  Date dealStartDate, List<RoleBL> roles,String password) {
         this.id = id;
         this.name = name;
         this.branch = branch;
@@ -34,24 +34,7 @@ public class Worker {
         this.roles = roles;
         this.isFire = false;
         this.password = password;
-        boolean isJob=false;
-        for (role role : roles) {
-            if(role.getName().equals("ShiftManager")) {
-                authority=Authority.ShiftManager;
-                isJob=true;
-                break;
-            }
-            if(role.getName().equals("HR")) {
-                authority=Authority.HR;
-                isJob=true;
-                break;
-            }
-            }
-        if(!isJob) {
-            authority=Authority.Worker;
-
-        }
-
+        SetAuthority(roles);
 
     }
 
@@ -72,11 +55,11 @@ public class Worker {
         this.name = name;
     }
 
-    public Branch getBranch() {
+    public BranchBL getBranch() {
         return branch;
     }
 
-    public void setBranch(Branch branch) {
+    public void setBranch(BranchBL branch) {
         this.branch = branch;
     }
 
@@ -128,14 +111,14 @@ public class Worker {
         this.dealStartDate = dealStartDate;
     }
 
-    public List<role> getRoles() {
+    public List<RoleBL> getRoles() {
         return roles;
     }
 
-    public void setRoles(List<role> roles) {
+    public void setRoles(List<RoleBL> roles) {
         this.roles = roles;
     }
-    public void addRole(role role) {
+    public void addRole(RoleBL role) {
         roles.add(role);
     }
 
@@ -163,5 +146,25 @@ public class Worker {
     }
     public void setLoggedIn(boolean loggedIn) {
         isLoggedIn = loggedIn;
+    }
+    public void SetAuthority(List<RoleBL> roles1) {
+        boolean isJob=false;
+
+        for (RoleBL role : roles1) {
+            if(role.getName().equals("ShiftManager")) {
+                authority=Authority.ShiftManager;
+                isJob=true;
+                break;
+            }
+            if(role.getName().equals("HR")) {
+                authority=Authority.HR;
+                isJob=true;
+                break;
+            }
+        }
+        if(!isJob) {
+            authority=Authority.Worker;
+
+        }
     }
 }

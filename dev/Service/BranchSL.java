@@ -1,11 +1,17 @@
-package DomainLayer;
+package Service;
 
-public class Branch {
+import DomainLayer.BranchBL;
+
+public class BranchSL {
     private String name;
     private String Address;
-    public Branch(String name, String Address) {
+    public BranchSL(String name, String Address) {
         this.name = name;
         this.Address = Address;
+    }
+    public BranchSL(BranchBL b) {
+        this.name = b.getName();
+        this.Address = b.getAddress();
     }
     public String getName() {
         return name;
@@ -18,11 +24,5 @@ public class Branch {
     }
     public void setName(String name) {
         this.name = name;
-    }
-    public String toString() {
-        return name + " " + Address;
-    }
-    public boolean equals(Branch branch) {
-        return name.equals(branch.getName()) && Address.equals(branch.getAddress());
     }
 }

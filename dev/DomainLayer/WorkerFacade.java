@@ -17,11 +17,12 @@ public class WorkerFacade {
         return workers.get(id);
     }
 
-    public boolean addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
+    public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                      String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
-        if(workers.get(id)!=null){
+        if(workers.get(id)!=null &&  !workers.get(id).isFire()){
             throw new RuntimeException("Worker already exists");
         }
+
         if(branchFacade.getBranch(branch)==null){
             throw new RuntimeException("Branch not found");
         }
@@ -31,27 +32,45 @@ public class WorkerFacade {
         if(password.length()==0){
             throw new RuntimeException("Password is empty");
         }
-        Branch b = branchFacade.getBranch(branch);
+
+        BranchBL b = branchFacade.getBranch(branch);
         LocalDateTime now = LocalDateTime.now();
-        List<role> WorkerRoles=new ArrayList<>();
+        List<RoleBL> WorkerRoles=new ArrayList<>();
         for(String role : roles){
-            role r = roleFacade.getRole(role);
+            RoleBL r = roleFacade.getRole(role);
             if(r==null){
                 throw new RuntimeException("Role not found");
             }
             WorkerRoles.add(r);
         }
-        Worker worker=new Worker(id,name,b,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment, new Date(),WorkerRoles,password);
-        workers.put(id,worker);
-        return true;
+        if(workers.get(id)!=null &&  workers.get(id).isFire()){
+            Worker w = workers.get(id);
+            w.setName(name);
+            w.setBranch(b);
+            w.setSalary(salary);
+            w.setPassword(password);
+            w.setBankBranch(bank_Branch);
+            w.setBankNumber(bank_Number);
+            w.setBankName(bank_Name);
+            w.setRoles(WorkerRoles);
+            w.SetAuthority(WorkerRoles);
+            w.setTermsOfEmployment(terms_of_employment);
+            w.setDealStartDate(new Date());
+            return w;
+        }else {
+            Worker worker=new Worker(id,name,b,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment, new Date(),WorkerRoles,password);
+            workers.put(id,worker);
+            return  worker;
+        }
     }
-    public boolean removeWorker(String id){
+    public Worker removeWorker(String id){
+
         Worker w = workers.get(id);
         if(w==null){
             throw new RuntimeException("Worker not found");
         }
         w.setFire(true);
-        return true;
+        return w;
 
     }
     public List<Worker> seeWorkersDetails(){
@@ -71,7 +90,7 @@ public class WorkerFacade {
 
         if(w.getAuthority().equals(Authority.ShiftManager)){
             List<Worker> WorkersDetails=new ArrayList<>();
-            Branch b=w.getBranch();
+            BranchBL b=w.getBranch();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
                 if(entry.getValue().getBranch().equals(b)){
                     WorkersDetails.add(entry.getValue());
@@ -86,7 +105,7 @@ public class WorkerFacade {
 
 
     }
-    public boolean login(String id,String password){
+    public Worker login(String id,String password){
         Worker w = workers.get(id);
         if(w==null){
             throw new RuntimeException("Worker not found");
@@ -102,19 +121,19 @@ public class WorkerFacade {
             throw new RuntimeException("somebody doesn't match password");
         }
         w.setLoggedIn(true);
-        return true;
+        return w;
 
     }
-    public boolean logout(String id){
+    public Worker logout(String id){
         Worker w = workers.get(id);
         if(w==null){
             throw new RuntimeException("Worker not found");
         }
         w.setLoggedIn(false);
-        return true;
+        return w;
 
     }
-    public boolean addWorkerRole(String role, String workerID) {
+    public Worker addWorkerRole(String role, String workerID) {
         if(roleFacade.getRole(role)==null){
             throw new RuntimeException("Role not found");
         }
@@ -130,9 +149,9 @@ public class WorkerFacade {
                 w.setAuthority(Authority.ShiftManager);
             }
         }
-        role r=roleFacade.getRole(role);
+        RoleBL r=roleFacade.getRole(role);
         w.addRole(r);
-        return true;
+        return w;
     }
 
 }

@@ -5,19 +5,19 @@ import java.util.Hashtable;
 import java.util.List;
 
 public class BranchFacade {
-    private Dictionary<String, Branch> branches;
+    private Dictionary<String, BranchBL> branches;
     public BranchFacade() {
-        branches = new Hashtable<String, Branch>();
+        branches = new Hashtable<String, BranchBL>();
     }
-    public Branch getBranch(String branchName) {
+    public BranchBL getBranch(String branchName) {
         return branches.get(branchName);
     }
-    public boolean addBranch(String name,String Address){
+    public BranchBL addBranch(String name,String Address){
         if(branches.get(name)!=null){
-            return  false ;
+            throw  new RuntimeException("Branch already exists");
         }
-        Branch branch=new Branch(name,Address);
+        BranchBL branch=new BranchBL(name,Address);
         branches.put(name, branch);
-        return true ;
+        return branch ;
     }
 }

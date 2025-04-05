@@ -5,23 +5,24 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 
 public class RoleFacade {
-    private Dictionary<String, role> roles;
+    private Dictionary<String, RoleBL> roles;
     public RoleFacade() {
-        roles = new Hashtable<String,role>();
+        roles = new Hashtable<String,RoleBL>();
         addRole("storekeeper");
         addRole("cashier");
         addRole("Transport worker");
-        roles.put("Shift manager",new role("Shift manager"));
-        roles.put("HR",new role("HR"));
+        roles.put("Shift manager",new RoleBL("Shift manager"));
+        roles.put("HR",new RoleBL("HR"));
     }
-    public boolean addRole(String role) {
+    public RoleBL addRole(String role) {
         if(roles.get(role) != null) {
-            return false;
+            throw new IllegalArgumentException("Role already exists");
         }
-        roles.put(role,new role(role));
-        return true;
+
+        roles.put(role,new RoleBL(role));
+        return roles.get(role);
     }
-    public role getRole(String role) {
+    public RoleBL getRole(String role) {
         return roles.get(role);
     }
 

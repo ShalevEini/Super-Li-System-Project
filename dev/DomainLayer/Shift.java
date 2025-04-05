@@ -8,12 +8,12 @@ public class Shift {
     private Dictionary<String, List<String>> workers;
     private Date date;
     private int whichShift;
-    private Branch branch;
+    private BranchBL branch;
     private Dictionary<String, String> howMuchWorkerYouNeed;
 
     // Constructor
     public Shift(Dictionary<String, List<String>>  workers, Date date, int whichShift,
-                 Branch branch, Dictionary<String, String> howMuchWorkerYouNeed) {
+                 BranchBL branch, Dictionary<String, String> howMuchWorkerYouNeed) {
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
@@ -46,11 +46,11 @@ public class Shift {
         this.whichShift = whichShift;
     }
 
-    public Branch getBranch() {
+    public BranchBL getBranch() {
         return branch;
     }
 
-    public void setBranch(Branch branch) {
+    public void setBranch(BranchBL branch) {
         this.branch = branch;
     }
 

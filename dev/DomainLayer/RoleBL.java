@@ -1,8 +1,8 @@
 package DomainLayer;
 
-public class role {
+public class RoleBL {
     private  String name;
-    public role(String name) {
+    public RoleBL(String name) {
         this.name = name;
     }
     public String getName() {

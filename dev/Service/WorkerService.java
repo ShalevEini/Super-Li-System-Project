@@ -1,0 +1,106 @@
+package Service;
+
+import DomainLayer.*;
+
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.List;
+
+public class WorkerService {
+    private WorkerFacade workerFacade;
+    private RoleFacade roleFacade;
+    private BranchFacade branchFacade;
+    public WorkerService(RoleFacade roleFacade, BranchFacade branchFacade) {
+        this.workerFacade=new WorkerFacade(branchFacade,roleFacade);
+        this.roleFacade=roleFacade;
+        this.branchFacade=branchFacade;
+    }
+     public Result<WorkerSL> addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
+                             String bank_Number, double salary, String terms_of_employment, List<String> roles, String password) {
+        try {
+            Worker WorkerBL=workerFacade.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,roles,password);
+            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            return new Result<>(WorkerSL);
+        }catch (Exception e){
+            Result<WorkerSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+     }
+     public Result<WorkerSL> removeWorker(String id) {
+        try {
+            Worker WorkerBL=workerFacade.removeWorker(id);
+            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            return new Result<>(WorkerSL);
+        }catch (Exception e){
+            Result<WorkerSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+     }
+     public Result<List<WorkerSL>> seeWorkersDetails() {
+        try {
+            List<Worker> ListWorkerBL=workerFacade.seeWorkersDetails();
+            List<WorkerSL> ListWorkerSL=new ArrayList<>();
+            for(Worker WorkerBL:ListWorkerBL){
+                ListWorkerSL.add(new WorkerSL(WorkerBL));
+            }
+            return new Result<>(ListWorkerSL);
+        }catch (Exception e){
+            Result<List<WorkerSL>> result=new Result<>(e.getMessage());
+            return result;
+        }
+     }
+    public Result<WorkerSL> login(String id,String password){
+        try {
+            Worker WorkerBL=workerFacade.login(id, password);
+            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            return new Result<>(WorkerSL);
+        }catch (Exception e){
+            Result<WorkerSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<WorkerSL> logout(String id){
+        try {
+            Worker WorkerBL=workerFacade.logout(id);
+            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            return new Result<>(WorkerSL);
+        }catch (Exception e){
+            Result<WorkerSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<WorkerSL> addWorkerRole(String role, String workerID){
+        try {
+            Worker WorkerBL=workerFacade.addWorkerRole(role,workerID);
+            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            return new Result<>(WorkerSL);
+        }catch (Exception e){
+            Result<WorkerSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<RoleSL> addRole(String role){
+        try {
+            RoleBL RoleBL =roleFacade.addRole(role);
+            RoleSL RoleSL=new RoleSL(RoleBL);
+            return new Result<>(RoleSL);
+
+        }catch (Exception e){
+            Result<RoleSL> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<BranchSL> addBranch(String name,String Address){
+        try {
+            BranchBL BranchBL=branchFacade.addBranch(name, Address);
+            BranchSL BranchSL=new BranchSL(BranchBL);
+            return new Result<>(BranchSL);
+        }catch (Exception e){
+            Result<BranchSL> result=new Result<>(e.getMessage());
+            return result;
+
+        }
+    }
+
+
+}
