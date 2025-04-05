@@ -49,13 +49,13 @@ public class WorkerService {
             return result;
         }
      }
-    public Result<WorkerSL> login(String id,String password){
+    public Result<AuthoritySL> login(String id,String password){
         try {
-            Worker WorkerBL=workerFacade.login(id, password);
-            WorkerSL WorkerSL=new WorkerSL(WorkerBL);
-            return new Result<>(WorkerSL);
+            Authority authority=workerFacade.login(id, password);
+            AuthoritySL authoritySL=getAuthority(authority);
+            return new Result<>(authoritySL);
         }catch (Exception e){
-            Result<WorkerSL> result=new Result<>(e.getMessage());
+            Result<AuthoritySL> result=new Result<>(e.getMessage());
             return result;
         }
     }
@@ -99,6 +99,16 @@ public class WorkerService {
             Result<BranchSL> result=new Result<>(e.getMessage());
             return result;
 
+        }
+    }
+    public AuthoritySL getAuthority(Authority authority){
+        switch (authority) {
+            case HR :
+                return  AuthoritySL.HR;
+            case ShiftManager:
+                return AuthoritySL.ShiftManager;
+            default:
+                return  AuthoritySL.Worker;
         }
     }
 

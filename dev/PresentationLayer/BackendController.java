@@ -1,13 +1,25 @@
 package PresentationLayer;
 
+import DomainLayer.Authority;
 import Service.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BackendController {
      private ServiceFactory serviceFactory;
     public BackendController() {
         serviceFactory = new ServiceFactory();
+    }
+    public AuthorityModel getAuthority(AuthoritySL authority){
+        switch (authority) {
+            case HR :
+                return  AuthorityModel.HR;
+            case ShiftManager:
+                return AuthorityModel.ShiftManager;
+            default:
+                return  AuthorityModel.Worker;
+        }
     }
     public WorkerModel addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
                                       String bank_Number, double salary, String terms_of_employment, List<String> roles, String password){
@@ -24,19 +36,23 @@ public class BackendController {
         }
         return new WorkerModel(result.getData());
     }
-    public WorkerModel seeWorkersDetails() {
+    public List<WorkerModel> seeWorkersDetails() {
         Result<List<WorkerSL>> result=serviceFactory.getWorkerService().seeWorkersDetails();
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return new WorkerModel(result.getData());
+        List<WorkerModel> workers =new ArrayList<>();
+        for (WorkerSL worker : result.getData()) {
+            workers.add(new WorkerModel(worker));
+        }
+        return workers;
     }
-    public WorkerModel login(String id,String password){
-        Result<WorkerSL> result=serviceFactory.getWorkerService().login(id, password);
+    public AuthorityModel login(String id,String password){
+        Result<AuthoritySL> result=serviceFactory.getWorkerService().login(id, password);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return new WorkerModel(result.getData());
+        return (getAuthority(result.getData()));
     }
     public WorkerModel logout(String id){
         Result<WorkerSL> result=serviceFactory.getWorkerService().logout(id);

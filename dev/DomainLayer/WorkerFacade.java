@@ -105,7 +105,7 @@ public class WorkerFacade {
 
 
     }
-    public Worker login(String id,String password){
+    public Authority login(String id,String password){
         Worker w = workers.get(id);
         if(w==null){
             throw new RuntimeException("Worker not found");
@@ -121,7 +121,7 @@ public class WorkerFacade {
             throw new RuntimeException("somebody doesn't match password");
         }
         w.setLoggedIn(true);
-        return w;
+        return w.getAuthority();
 
     }
     public Worker logout(String id){
