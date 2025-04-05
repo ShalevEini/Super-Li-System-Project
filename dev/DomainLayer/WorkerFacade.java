@@ -13,7 +13,7 @@ public class WorkerFacade {
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
         List<String> s=new LinkedList<>();
-        s.add("HR");
+        s.add("cashier");
         addWorker("21","roi","super","treasure solider","Gedera","21",1000,"Fuck you",s,"levi");
     }
     public Worker getWorker(String id) {

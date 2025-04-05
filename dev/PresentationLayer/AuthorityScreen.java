@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 public class AuthorityScreen {
     private BackendController controller=new BackendController();
+    private String LoginId;
     public AuthorityScreen() {
     }
     public void LoginScreen(){
@@ -17,6 +18,7 @@ public class AuthorityScreen {
             String password = scanner.nextLine();
             try{
                 AuthorityModel Authority=controller.login(id, password);
+                LoginId=id;
                 whichAuthority(Authority);
             }catch (Exception e){
                 System.out.println(e.getMessage());
@@ -39,6 +41,27 @@ public class AuthorityScreen {
         }
     }
     public void WorkerScreen(){
+        boolean stop=false;
+        Scanner scanner = new Scanner(System.in);
+        while(!stop){
+            System.out.println("which action do you want to do");
+            System.out.println("1.logout");
+            System.out.println("2.add inlay");
+            System.out.println("choose the number of the action you want to do");
+            String actionNumber = scanner.nextLine();
+            if(actionNumber.equals("1")){
+                controller.logout(LoginId);
+                stop=true;
+            }
+            else if(actionNumber.equals("2")){
+            }
+            else {
+                System.out.println("Invalid action");
+            }
+
+
+
+        }
 
     }
     public void ShiftManagerScreen(){
