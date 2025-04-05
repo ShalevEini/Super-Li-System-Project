@@ -9,61 +9,61 @@ public class BackendController {
     public BackendController() {
         serviceFactory = new ServiceFactory();
     }
-    public boolean addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
+    public WorkerModel addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
                                       String bank_Number, double salary, String terms_of_employment, List<String> roles, String password){
         Result<WorkerSL> result=serviceFactory.getWorkerService().addWorker(id, name, branch, bank_Name, bank_Branch, bank_Number, salary, terms_of_employment, roles, password);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean removeWorker(String id) {
+    public WorkerModel removeWorker(String id) {
         Result<WorkerSL> result=serviceFactory.getWorkerService().removeWorker(id);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean seeWorkersDetails() {
+    public WorkerModel seeWorkersDetails() {
         Result<List<WorkerSL>> result=serviceFactory.getWorkerService().seeWorkersDetails();
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean login(String id,String password){
+    public WorkerModel login(String id,String password){
         Result<WorkerSL> result=serviceFactory.getWorkerService().login(id, password);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean logout(String id){
+    public WorkerModel logout(String id){
         Result<WorkerSL> result=serviceFactory.getWorkerService().logout(id);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean addWorkerRole(String role, String workerID){
+    public WorkerModel addWorkerRole(String role, String workerID){
         Result<WorkerSL> result=serviceFactory.getWorkerService().addWorkerRole(role, workerID);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new WorkerModel(result.getData());
     }
-    public boolean addRole(String role){
+    public RoleModel addRole(String role){
         Result<RoleSL> result=serviceFactory.getWorkerService().addRole(role);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new RoleModel(result.getData());
     }
-    public boolean addBranch(String name, String Address){
+    public BranchModel addBranch(String name, String Address){
         Result<BranchSL> result=serviceFactory.getWorkerService().addBranch(name,Address);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
-        return false;
+        return new BranchModel(result.getData());
     }
     }
