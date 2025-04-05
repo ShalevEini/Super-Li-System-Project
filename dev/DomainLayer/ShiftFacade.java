@@ -3,12 +3,12 @@ package DomainLayer;
 import java.util.*;
 
 public class ShiftFacade {
-    private Dictionary<Branch,Shift> shiftList;
+    private Dictionary<BranchBL,Shift> shiftList;
     private  WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
     public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
-        shiftList = new Hashtable<Branch,Shift>();
+        shiftList = new Hashtable<BranchBL,Shift>();
         this.workerFacade = workerFacade;
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;

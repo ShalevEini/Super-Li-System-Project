@@ -8,6 +8,7 @@ public class BranchFacade {
     private Dictionary<String, BranchBL> branches;
     public BranchFacade() {
         branches = new Hashtable<String, BranchBL>();
+        addBranch("super","Mazkeret Batya Hya Ashbel 9 b");
     }
     public BranchBL getBranch(String branchName) {
         return branches.get(branchName);
