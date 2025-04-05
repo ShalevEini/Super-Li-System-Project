@@ -13,25 +13,25 @@ public class ShiftFacade {
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;
     }
-//    public boolean addShift(Date date, int whichShift, String branch, Dictionary<String, String> howMuchWorkerYouNeed) {
-//
-//    }
-//    public boolean addInlay(Date date, int whichShift,String id) {
-//
-//    }
-//    public boolean deleteShift(Date date, int whichShift, String branch) {
-//
-//    }
-//    public boolean seeWhoCanWorkInTheShift(Date date, int whichShift, String branch) {
-//
-//    }
-//    public boolean assignWorker(Date date, int whichShift, String branch, Dictionary<String, List<String>> workers) {
-//
-//    }
-//    public boolean SwitchWorker(Date date1, int whichShift1, String branch1,Date date2, int whichShift2, String branch3,String id1,String id2) {
-//
-//    }
-//    public  boolean removeWorkerFromShift(Date date, int whichShift, String branch,String id) {
-//
-//    }
+    public boolean addShift(Date date, int whichShift, String branch, Dictionary<String, String> howMuchWorkerYouNeed) {
+
+    }
+    public boolean addInlay(Date date, int whichShift,String id) {
+
+    }
+    public boolean deleteShift(Date date, int whichShift, String branch) {
+
+    }
+    public boolean seeWhoCanWorkInTheShift(Date date, int whichShift, String branch) {
+
+    }
+    public boolean assignWorker(Date date, int whichShift, String branch, Dictionary<String, List<String>> workers) {
+
+    }
+    public boolean SwitchWorker(Date date1, int whichShift1, String branch1,Date date2, int whichShift2, String branch3,String id1,String id2) {
+
+    }
+    public  boolean removeWorkerFromShift(Date date, int whichShift, String branch,String id) {
+
+    }
 }
