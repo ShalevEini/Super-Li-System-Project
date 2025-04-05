@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.Branch;
+import DomainLayer.BranchBL;
 import DomainLayer.Worker;
 import DomainLayer.RoleBL;
 
