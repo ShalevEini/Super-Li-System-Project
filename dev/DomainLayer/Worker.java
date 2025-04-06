@@ -151,7 +151,7 @@ public class Worker {
         boolean isJob=false;
 
         for (RoleBL role : roles1) {
-            if(role.getName().equals("ShiftManager")) {
+            if(role.getName().equals("Shift manager")) {
                 authority=Authority.ShiftManager;
                 isJob=true;
                 break;

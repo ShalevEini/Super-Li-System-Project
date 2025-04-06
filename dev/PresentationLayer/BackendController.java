@@ -82,4 +82,18 @@ public class BackendController {
         }
         return new BranchModel(result.getData());
     }
+    public List<String> getAllTheRoles(){
+        Result<List<String>> result=serviceFactory.getWorkerService().getAllTheRoles();
+        if (result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return  result.getData();
+    }
+    public List<String> getAllTheWorkersRoles(String id){
+        Result<List<String>> result=serviceFactory.getWorkerService().getTheWorkerRoles(id);
+        if (result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return  result.getData();
+    }
     }

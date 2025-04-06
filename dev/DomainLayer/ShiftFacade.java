@@ -80,6 +80,7 @@ public class ShiftFacade {
     public boolean assignWorker(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, List<String>> workers) {//ask roei, don't understand the function
         BranchBL currBranch = branchFacade.getBranch(branch);
         ShiftBL shift = searchForShifts(currBranch, date, whichShift);
+        return  false;
     }
     public void SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1,Date date2, ShiftBL.shiftType whichShift2, String branch2,String id1,String id2) {//legitemate, but add requirement!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         BranchBL currBranch1 = branchFacade.getBranch(branch1);

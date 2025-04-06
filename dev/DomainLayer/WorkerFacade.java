@@ -12,10 +12,8 @@ public class WorkerFacade {
         workers  = new HashMap<>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
-        List<String> s=new LinkedList<>();
-        s.add("cashier");
-        addWorker("21","roi","super","treasure solider","Gedera","21",1000,"Fuck you",s,"levi");
     }
+
     public Worker getWorker(String id) {
         if(workers.get(id) == null)
             throw new RuntimeException("non-existing worker: "+id);
@@ -24,6 +22,11 @@ public class WorkerFacade {
 
     public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                      String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
+        Worker HR=identifyLogin();
+        if(!identifyHR(HR)){
+            throw new RuntimeException("You can not fire");
+        }
+
         if(workers.get(id)!=null &&  !workers.get(id).isFire()){
             throw new RuntimeException("Worker already exists");
         }
@@ -61,6 +64,7 @@ public class WorkerFacade {
             w.SetAuthority(WorkerRoles);
             w.setTermsOfEmployment(terms_of_employment);
             w.setDealStartDate(new Date());
+            w.setFire(false);
             return w;
         }else {
             Worker worker=new Worker(id,name,b,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment, new Date(),WorkerRoles,password);
@@ -74,6 +78,15 @@ public class WorkerFacade {
         if(w==null){
             throw new RuntimeException("Worker not found");
         }
+        Worker HR=identifyLogin();
+        if(identifyHR(w)){
+            throw new RuntimeException("You cannot fire an HR worker");
+
+        }
+        if(!identifyHR(HR)){
+            throw new RuntimeException("You cannot fire an HR worker");
+        }
+
         w.setFire(true);
         return w;
 
@@ -97,13 +110,19 @@ public class WorkerFacade {
             List<Worker> WorkersDetails=new ArrayList<>();
             BranchBL b=w.getBranch();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
-                if(entry.getValue().getBranch().equals(b)){
+                if(entry.getValue().getBranch().equals(b)&& !entry.getValue().isFire()){
                     WorkersDetails.add(entry.getValue());
                 }
             }
             return WorkersDetails;
         }
         if(w.getAuthority().equals(Authority.HR)){
+            List<Worker> WorkersDetails=new ArrayList<>();
+            for(Map.Entry<String,Worker> entry:workers.entrySet()){
+                if(!entry.getValue().isFire()){
+                    WorkersDetails.add(entry.getValue());
+                }
+            }
             return new ArrayList<>(workers.values());
         }
         return new ArrayList<>();
@@ -119,7 +138,7 @@ public class WorkerFacade {
             if(entry.getValue().isLoggedIn()&& entry.getValue().getId().equals(id)){
                 throw new RuntimeException("you are already a logged in");
             } else if (entry.getValue().isLoggedIn()) {
-                throw new RuntimeException("somebody logged in");
+                throw new RuntimeException("Another user is already logged in");
             }
         }
         if(!w.getPassword().equals(password)){
@@ -134,6 +153,9 @@ public class WorkerFacade {
         if(w==null){
             throw new RuntimeException("Worker not found");
         }
+        if(!w.isLoggedIn()){
+            throw  new RuntimeException("Worker is not logged in");
+        }
         w.setLoggedIn(false);
         return w;
 
@@ -142,19 +164,29 @@ public class WorkerFacade {
         if(roleFacade.getRole(role)==null){
             throw new RuntimeException("Role not found");
         }
-        Worker w = workers.get(role);
+        Worker w = workers.get(workerID);
         if(w==null){
             throw new RuntimeException("Worker not found");
         }
+        for(RoleBL r:w.getRoles()){
+            if(r.getName().equals(role)){
+                throw new RuntimeException("Worker already has this role");
+            }
+        }
+
         if(role.equals("HR")){
             w.setAuthority(Authority.HR);
         }
-        if(role.equals("ShiftManager")){
+        if(role.equals("Shift manager")){
             if(!w.getAuthority().equals(Authority.HR)){
                 w.setAuthority(Authority.ShiftManager);
             }
         }
+
         RoleBL r=roleFacade.getRole(role);
+        if(r==null){
+            throw new RuntimeException("the role do not exist ");
+        }
         w.addRole(r);
         return w;
     }
@@ -166,5 +198,99 @@ public class WorkerFacade {
         Worker curr = getWorker(id);
         return curr.getBranch();
     }
+    public List<String> getTheWorkerRoles(String id){
+        if(workers.get(id)==null){
+            throw new RuntimeException("the worker is not exist");
+        }
+        Worker w=workers.get(id);
+        List<RoleBL> roleBLS=w.getRoles();
+        List<String> roles=new ArrayList<>();
+        for (RoleBL role:roleBLS){
+            roles.add(role.getName());
+        }
+        return  roles;
+    }
+    public boolean identifyHR(Worker w){
+        if(!w.getAuthority().equals(Authority.HR)){
+            return false;
+        }
+        return w.getAuthority().equals(Authority.HR);
+    }
+    public Worker identifyLogin(){
+        boolean isFound=false;
+        Worker w=null;
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            if(entry.getValue().isLoggedIn()){
+                w=entry.getValue();
+                isFound=true;
+                break;
+            }
+        }
+        if(!isFound){
+            throw new RuntimeException("you are not login");
+        }
+        return  w;
+    }
+    public void CreateExapmle(){
+        CreateBranch();
+        CreateRole();
+        CreateWorker();
+        CreateHR();
+        CreateShiftManager();
+    }
+    public void CreateBranch(){
+        branchFacade.CreateBranch();
+    }
+    public void CreateRole(){
+        roleFacade.CreateRoles();
+    }
+    public void CreateHR(){
+        List<RoleBL> roles=new LinkedList<>();
+        RoleBL role= roleFacade.getRole("HR");
+        roles.add(role);
+        BranchBL b=branchFacade.getBranch("super1");
+        Worker w=new Worker("1","HR",b,"treasure solider","Gedera","1",
+                1000,"Full job",new Date(),roles,"1");
+        workers.put("1",w);
+    }
+    public void CreateShiftManager(){
+        List<RoleBL> roles=new LinkedList<>();
+        RoleBL role= roleFacade.getRole("Shift manager");
+        roles.add(role);
+        BranchBL b=branchFacade.getBranch("super1");
+        Worker w=new Worker("2","Shift manager",b,"treasure solider","Gedera","1",
+                10000,"Full job",new Date(),roles,"2");
+        workers.put("2",w);
+        List<RoleBL> roles1=new LinkedList<>();
+        RoleBL role1= roleFacade.getRole("Shift manager");
+        RoleBL role2= roleFacade.getRole("storekeeper");
+        roles1.add(role1);
+        roles1.add(role2);
+        BranchBL b1=branchFacade.getBranch("super1");
+        Worker w1=new Worker("3","Shift manager",b1,"treasure solider","Gedera","1",
+                10000,"Full job",new Date(),roles1,"3");
+        workers.put("3",w1);
+    }
+    public  void CreateWorker(){
+        List<RoleBL> roles=new LinkedList<>();
+        RoleBL role= roleFacade.getRole("storekeeper");
+        roles.add(role);
+        BranchBL b=branchFacade.getBranch("super1");
+        Worker w=new Worker("4","Shift manager",b,"treasure solider","Gedera","1",
+                10000,"Full job",new Date(),roles,"4");
+        workers.put("4",w);
+
+        List<RoleBL> roles1=new LinkedList<>();
+        RoleBL role1= roleFacade.getRole("cashier");
+        roles1.add(role1);
+        BranchBL b1=branchFacade.getBranch("super2");
+        Worker w1=new Worker("5","Shift manager",b1,"treasure solider","Gedera","1",
+                10000,"Full job",new Date(),roles1,"5");
+        workers.put("5",w);
+    }
+    public List<Worker> getAllWorkers() {
+        return new ArrayList<>(workers.values());
+    }
+
 
 }

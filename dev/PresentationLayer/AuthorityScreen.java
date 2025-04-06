@@ -1,5 +1,5 @@
 package PresentationLayer;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -50,8 +50,13 @@ public class AuthorityScreen {
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
             if(actionNumber.equals("1")){
-                controller.logout(LoginId);
-                stop=true;
+                try{
+                    WorkerModel w= controller.logout(LoginId);
+                    System.out.println(w.getName()+" logout successful");
+                    stop=true;
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
             }
             else if(actionNumber.equals("2")){
             }
@@ -65,10 +70,182 @@ public class AuthorityScreen {
 
     }
     public void ShiftManagerScreen(){
+        boolean stop=false;
+        Scanner scanner = new Scanner(System.in);
+        while(!stop){
+            System.out.println("which action do you want to do");
+            System.out.println("1.logout");
+            System.out.println("2.See Workers Details");
+            System.out.println("3.add inlay");
+            System.out.println("choose the number of the action you want to do");
+            String actionNumber = scanner.nextLine();
+            if(actionNumber.equals("1")){
+                try{
+                    WorkerModel w= controller.logout(LoginId);
+                    System.out.println(w.getName()+" logout successful");
+                    stop=true;
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            }
+            else if(actionNumber.equals("2")){
+                try {
+                    List<WorkerModel> workerModels=controller.seeWorkersDetails();
+                    for(WorkerModel w:workerModels){
+                        System.out.println(w.toString());
+                    }
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            }
+
+
+
+        }
 
     }
     public void HRScreen(){
-        System.out.println("HR");
+        boolean stop=false;
+        Scanner scanner = new Scanner(System.in);
+        while(!stop){
+            System.out.println("which action do you want to do");
+            System.out.println("1.logout");
+            System.out.println("2.See Workers Details");
+            System.out.println("3.Add Worker");
+            System.out.println("4.Remove Worker");
+            System.out.println("5.Add Worker Role");
+            System.out.println("6.Add Role");
+            System.out.println("7.Add Branch");
+            System.out.println("choose the number of the action you want to do");
+            String actionNumber = scanner.nextLine();
+            if(actionNumber.equals("1")){
+                try{
+                    WorkerModel w= controller.logout(LoginId);
+                    System.out.println(w.getName()+" logout successful");
+                    stop=true;
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            }
+            else if(actionNumber.equals("2")){
+                try {
+                    List<WorkerModel> workerModels=controller.seeWorkersDetails();
+                    for(WorkerModel w:workerModels){
+                        System.out.println(w.toString());
+                    }
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (actionNumber.equals("3")) {
+                try {
+                    WorkerModel workerModels= AddWorkerScreen();
+                    System.out.println(workerModels.getName()+" Added successful");
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (actionNumber.equals("4")) {
+                try {
+                    System.out.println("give the id of the worker you want to fire");
+                    String id = scanner.nextLine();
+                    WorkerModel workerModels= controller.removeWorker(id);
+                    System.out.println(workerModels.getName()+" fired successful");
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (actionNumber.equals("5")) {
+                try {
+                    WorkerModel w= AddWorkerRole();
+                    System.out.println(w.getName()+" Added Role successful");
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (actionNumber.equals("6")) {
+                try {
+                    RoleModel w= AddRole();
+                    System.out.println(w.getRoleName()+" Added Role successful");
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (actionNumber.equals("7")) {
+                try {
+                    BranchModel w= AddBranch();
+                    System.out.println(w.getBranchName()+" Added Branch successful");
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            }
 
+
+        }
+
+    }
+    public WorkerModel AddWorkerScreen(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter id");
+        String id = scanner.nextLine();
+        System.out.println("Enter name");
+        String name = scanner.nextLine();
+        System.out.println("Enter branch");
+        String branch = scanner.nextLine();
+/// bank
+        System.out.println("Enter bank_Name");
+        String bank_Name = scanner.nextLine();
+        System.out.println("Enter bank_Branch");
+        String bank_Branch = scanner.nextLine();
+        System.out.println("Enter bank_Number");
+        String bank_Number = scanner.nextLine();
+//// work
+        System.out.println("Enter salary ");
+        double salary = scanner.nextDouble();
+        scanner.nextLine();
+
+        System.out.println("Enter terms_of_employment");
+        String terms_of_employment = scanner.nextLine();
+/// password
+        System.out.println("Enter password");
+        String password = scanner.nextLine();
+        List<String> roles=controller.getAllTheRoles();
+        List<String> WorkerRoles=new ArrayList<>();
+        for(String role:roles){
+            System.out.println("those the worker do this role: "+role);
+            System.out.println("answer Yes or No");
+            String answer = scanner.nextLine();
+            if(answer.equals("Yes")){
+                WorkerRoles.add(role);
+            }
+        }
+        return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password);
+    }
+    public WorkerModel AddWorkerRole(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter id");
+        String id = scanner.nextLine();
+        List<String> roles=controller.getAllTheRoles();
+        System.out.println("the roles that the worker will not have: ");
+        List<String> list=controller.getAllTheWorkersRoles(id);
+        for(String role:list){
+            roles.remove(role);
+        }
+        for(String role:roles){
+            System.out.println(role+" , ");
+        }
+        System.out.println("write which role you want to add");
+        String role = scanner.nextLine();
+        WorkerModel w=controller.addWorkerRole(role,id);
+        return  w;
+    }
+    public RoleModel AddRole(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter Role");
+        String role = scanner.nextLine();
+        return controller.addRole(role);
+    }
+    public BranchModel AddBranch(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter name");
+        String name = scanner.nextLine();
+        System.out.println("Enter Address");
+        String Address = scanner.nextLine();
+        return controller.addBranch(name,Address);
     }
 }
