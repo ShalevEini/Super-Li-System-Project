@@ -17,6 +17,8 @@ public class WorkerFacade {
         addWorker("21","roi","super","treasure solider","Gedera","21",1000,"Fuck you",s,"levi");
     }
     public Worker getWorker(String id) {
+        if(workers.get(id) == null)
+            throw new RuntimeException("non-existing worker: "+id);
         return workers.get(id);
     }
 
@@ -46,7 +48,7 @@ public class WorkerFacade {
             }
             WorkerRoles.add(r);
         }
-        if(workers.get(id)!=null &&  workers.get(id).isFire()){
+        if(workers.get(id)!=null &&  workers.get(id).isFire()){//ask roei
             Worker w = workers.get(id);
             w.setName(name);
             w.setBranch(b);
@@ -155,6 +157,14 @@ public class WorkerFacade {
         RoleBL r=roleFacade.getRole(role);
         w.addRole(r);
         return w;
+    }
+    public boolean isLoggedIn(String id){
+        Worker curr = getWorker(id);
+        return curr.isLoggedIn();
+    }
+    public BranchBL getBranch(String id){
+        Worker curr = getWorker(id);
+        return curr.getBranch();
     }
 
 }

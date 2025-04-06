@@ -25,6 +25,9 @@ public class RoleFacade {
     public RoleBL getRole(String role) {
         return roles.get(role);
     }
+    public boolean isExistingRole(String role){
+        return roles.get(role)!=null;
+    }
 
 
 
