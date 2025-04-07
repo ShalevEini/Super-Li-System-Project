@@ -1,4 +1,6 @@
 package PresentationLayer;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -8,9 +10,21 @@ public class AuthorityScreen {
     private String LoginId;
     public AuthorityScreen() {
     }
-    public void LoginScreen(){
+    public void LoginScreen()  {
         boolean stop=false;
-        Scanner scanner = new Scanner(System.in);
+        System.out.println(new File("test.txt").getAbsolutePath());
+        File file = new File("test.txt");
+        controller.CreateData();
+//        System.out.println("Path: " + file.getAbsolutePath());
+//        System.out.println("Exists: " + file.exists());
+        Scanner scanner=new Scanner(System.in);
+//        try {
+//            scanner = new Scanner(file);
+//            controller.CreateData();
+//
+//        }catch (Exception e){
+//
+//        }
         while(!stop){
             System.out.println("Enter id");
             String id = scanner.nextLine();

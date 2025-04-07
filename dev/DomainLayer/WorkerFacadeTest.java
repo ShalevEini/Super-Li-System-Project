@@ -299,6 +299,7 @@ class WorkerFacadeTest {
             assertEquals("super1", w.getBranch().getName());
             assertFalse(w.isFire());
         }
+        assertEquals(result.size(),4);
     }
     @Test
     public void seeWorkersDetails_HR_GetsAllWorkers() {
@@ -323,6 +324,9 @@ class WorkerFacadeTest {
         for (Worker w : result) {
             assertFalse(w.isFire());
         }
+        assertEquals(result.size(),3);
+
+
     }
     @Test
     public void seeWorkersDetails_HR_SeesFiredAndActiveWorkers() {
@@ -332,7 +336,9 @@ class WorkerFacadeTest {
         List<Worker> result = workerFacade.seeWorkersDetails();
 
         boolean foundFired = result.stream().anyMatch(Worker::isFire);
-        assertTrue(foundFired); // HR רואה גם עובדים שפוטרו
+        assertTrue(!foundFired); // HR רואה גם עובדים שפוטרו
+        assertEquals(result.size(),4);
+
     }
 
 

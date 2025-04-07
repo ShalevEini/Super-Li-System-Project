@@ -38,9 +38,11 @@ public class BackendController {
     }
     public List<WorkerModel> seeWorkersDetails() {
         Result<List<WorkerSL>> result=serviceFactory.getWorkerService().seeWorkersDetails();
+
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
+
         List<WorkerModel> workers =new ArrayList<>();
         for (WorkerSL worker : result.getData()) {
             workers.add(new WorkerModel(worker));
@@ -95,5 +97,8 @@ public class BackendController {
             throw new RuntimeException(result.getErrorMessage());
         }
         return  result.getData();
+    }
+    public void CreateData(){
+        serviceFactory.getWorkerService().CreateExapmle();
     }
     }

@@ -131,6 +131,13 @@ public class WorkerService {
             return result;
         }
     }
+    public void CreateExapmle(){
+        try {
+            workerFacade.CreateExapmle();
+        }catch (Exception e){
+
+        }
+    }
 
 
 }

@@ -105,25 +105,32 @@ public class WorkerFacade {
         if(w.getAuthority().equals(Authority.Worker)){
             throw new RuntimeException("you do not have authority");
         }
+        System.out.println(workers.size());
 
         if(w.getAuthority().equals(Authority.ShiftManager)){
             List<Worker> WorkersDetails=new ArrayList<>();
             BranchBL b=w.getBranch();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
+//                System.out.println(entry.getValue().getId());
                 if(entry.getValue().getBranch().equals(b)&& !entry.getValue().isFire()){
+//                    System.out.println(entry.getValue().getId());
+//                    System.out.println(entry.getValue().getBranch().getName());
+
                     WorkersDetails.add(entry.getValue());
                 }
             }
+
             return WorkersDetails;
         }
         if(w.getAuthority().equals(Authority.HR)){
             List<Worker> WorkersDetails=new ArrayList<>();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
                 if(!entry.getValue().isFire()){
+                    System.out.println(entry.getValue().getId());
                     WorkersDetails.add(entry.getValue());
                 }
             }
-            return new ArrayList<>(workers.values());
+            return WorkersDetails;
         }
         return new ArrayList<>();
 
@@ -234,9 +241,10 @@ public class WorkerFacade {
     public void CreateExapmle(){
         CreateBranch();
         CreateRole();
-        CreateWorker();
         CreateHR();
         CreateShiftManager();
+        CreateWorker();
+
     }
     public void CreateBranch(){
         branchFacade.CreateBranch();
@@ -258,7 +266,7 @@ public class WorkerFacade {
         RoleBL role= roleFacade.getRole("Shift manager");
         roles.add(role);
         BranchBL b=branchFacade.getBranch("super1");
-        Worker w=new Worker("2","Shift manager",b,"treasure solider","Gedera","1",
+        Worker w=new Worker("2","2",b,"treasure solider","Gedera","1",
                 10000,"Full job",new Date(),roles,"2");
         workers.put("2",w);
         List<RoleBL> roles1=new LinkedList<>();
@@ -267,7 +275,7 @@ public class WorkerFacade {
         roles1.add(role1);
         roles1.add(role2);
         BranchBL b1=branchFacade.getBranch("super1");
-        Worker w1=new Worker("3","Shift manager",b1,"treasure solider","Gedera","1",
+        Worker w1=new Worker("3","3",b1,"treasure solider","Gedera","1",
                 10000,"Full job",new Date(),roles1,"3");
         workers.put("3",w1);
     }
@@ -276,7 +284,7 @@ public class WorkerFacade {
         RoleBL role= roleFacade.getRole("storekeeper");
         roles.add(role);
         BranchBL b=branchFacade.getBranch("super1");
-        Worker w=new Worker("4","Shift manager",b,"treasure solider","Gedera","1",
+        Worker w=new Worker("4","4",b,"treasure solider","Gedera","1",
                 10000,"Full job",new Date(),roles,"4");
         workers.put("4",w);
 
@@ -284,9 +292,9 @@ public class WorkerFacade {
         RoleBL role1= roleFacade.getRole("cashier");
         roles1.add(role1);
         BranchBL b1=branchFacade.getBranch("super2");
-        Worker w1=new Worker("5","Shift manager",b1,"treasure solider","Gedera","1",
+        Worker w1=new Worker("5","5",b1,"treasure solider","Gedera","1",
                 10000,"Full job",new Date(),roles1,"5");
-        workers.put("5",w);
+        workers.put("5",w1);
     }
     public List<Worker> getAllWorkers() {
         return new ArrayList<>(workers.values());
