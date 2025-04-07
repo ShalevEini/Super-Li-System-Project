@@ -1,10 +1,11 @@
 package PresentationLayer;
 
 import DomainLayer.Authority;
+import DomainLayer.ShiftBL;
+import DomainLayer.Worker;
 import Service.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class BackendController {
      private ServiceFactory serviceFactory;
@@ -81,5 +82,49 @@ public class BackendController {
             throw new RuntimeException(result.getErrorMessage());
         }
         return new BranchModel(result.getData());
+    }
+    public ShiftModel addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
+        Result<ShiftSL> result = serviceFactory.getShiftService().addShift(date, whichShift, branch, howMuchWorkerYouNeed);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return new ShiftModel(result.getData());    
+    }
+    public WorkerModel addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
+        Result<WorkerSL> result = serviceFactory.getShiftService().addInlay(date, whichShift, id);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return new WorkerModel(result.getData());
+    }
+    public ShiftModel deleteShift(Date date, ShiftBL.shiftType whichShift, String branch) {
+        Result<ShiftSL> result = serviceFactory.getShiftService().deleteShift(date, whichShift, branch);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return new ShiftModel(result.getData());
+    }
+    public List<WorkerModel> assignWorkers(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, List<String>> workers) {
+        Result<List<WorkerSL>> result = serviceFactory.getShiftService().assignWorkers(date, whichShift, branch, workers);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        List<WorkerModel> workerModels = new LinkedList<>();
+        for(WorkerSL workerSL: result.getData()){
+            workerModels.add(new WorkerModel(workerSL));
+        }
+        return workerModels;
+    }
+    public List<WorkerModel> SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1,Date date2, ShiftBL.shiftType whichShift2, String branch2,String id1,String id2) {
+        Result<List<WorkerSL>> result = serviceFactory.getShiftService().SwitchWorker(date1, whichShift1, branch1, date2, whichShift2, branch2, id1, id2);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        List<WorkerModel> workerModels = new LinkedList<>();
+        for(WorkerSL workerSL: result.getData()){
+            workerModels.add(new WorkerModel(workerSL));
+        }
+        return workerModels;
+    }
+    public WorkerModel removeWorkerFromShift(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
+        Result<WorkerSL> result = serviceFactory.getShiftService().removeWorkerFromShift(date, whichShift, branch, id);
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return new WorkerModel(result.getData());
     }
     }

@@ -10,10 +10,10 @@ public class WorkerService {
     private WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
-    public WorkerService(RoleFacade roleFacade, BranchFacade branchFacade) {
-        this.workerFacade=new WorkerFacade(branchFacade,roleFacade);
-        this.roleFacade=roleFacade;
-        this.branchFacade=branchFacade;
+    public WorkerService(WorkerFacade workerFacade) {
+        this.workerFacade=workerFacade;
+        this.roleFacade=workerFacade.getRoleFacade();
+        this.branchFacade=workerFacade.getBranchFacade();
     }
      public Result<WorkerSL> addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
                              String bank_Number, double salary, String terms_of_employment, List<String> roles, String password) {

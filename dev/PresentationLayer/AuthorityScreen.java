@@ -1,7 +1,11 @@
 package PresentationLayer;
+import DomainLayer.ShiftBL;
+
+import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
+import java.text.DateFormat;
 
 public class AuthorityScreen {
     private BackendController controller=new BackendController();
@@ -54,15 +58,27 @@ public class AuthorityScreen {
                 stop=true;
             }
             else if(actionNumber.equals("2")){
+                System.out.println("which date?");
+                Date date;
+                try{
+                    date = DateFormat.getInstance().parse(scanner.next());
+                } catch (Exception e){
+                    System.out.println("illegal date");
+                    break;
+                }
+                System.out.println("whichShift?\n1 - day shift\n2- night shift");
+                ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+                if(type == null){
+                    System.out.println("illegal choice");
+                    break;
+                }
+                controller.addInlay(date, type, LoginId);
+                stop = true;
             }
             else {
                 System.out.println("Invalid action");
             }
-
-
-
         }
-
     }
     public void ShiftManagerScreen(){
 
@@ -70,5 +86,13 @@ public class AuthorityScreen {
     public void HRScreen(){
         System.out.println("HR");
 
+    }
+    private ShiftBL.shiftType parseShiftType(String type){
+        if(type.equals("1"))
+            return ShiftBL.shiftType.Day;
+        else if (type.equals("2"))
+            return ShiftBL.shiftType.Night;
+        else
+            return null;
     }
 }

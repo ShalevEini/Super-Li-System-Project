@@ -1,5 +1,6 @@
 package DomainLayer;
 
+import javax.management.relation.Role;
 import java.util.*;
 
 public class ShiftBL {
@@ -11,16 +12,18 @@ public class ShiftBL {
     }
     private shiftType whichShift;
     private BranchBL branch;
-    private Dictionary<String, String> howMuchWorkerYouNeed;
+    private Dictionary<String, Integer> howMuchWorkerYouNeed;
+    private boolean wasTheShiftSubmitted;
 
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
-                 BranchBL branch, Dictionary<String, String> howMuchWorkerYouNeed) {
+                 BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
         this.branch = branch;
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
+        this.wasTheShiftSubmitted=false;
     }
 
     // Getters and Setters
@@ -56,12 +59,20 @@ public class ShiftBL {
         this.branch = branch;
     }
 
-    public Dictionary<String, String> getHowMuchWorkerYouNeed() {
+    public Dictionary<String, Integer> getHowMuchWorkerYouNeed() {
         return howMuchWorkerYouNeed;
     }
 
-    public void setHowMuchWorkerYouNeed(Dictionary<String, String> howMuchWorkerYouNeed) {
+    public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
+    }
+    public boolean WasTheShiftSubmitted(){
+        return wasTheShiftSubmitted;
+    }
+    public void submitShift(){
+        if(wasTheShiftSubmitted)
+            throw new RuntimeException("you cannot resubmit a shift, only edit by shift switching after submisson");
+        wasTheShiftSubmitted = true;
     }
     private boolean existsInShift(Worker worker){
         Enumeration<String> workerTypes = workers.keys();
@@ -104,13 +115,18 @@ public class ShiftBL {
     }
     public void removeWorker(Worker worker){
         if(!existsInShift(worker)){
-            throw new RuntimeException("worker: "+worker.getId()+" cannot be removed from shift in: "+branch.getName()+" "+date+" "+whichShift+" since he didn't request to be in it");
+            throw new RuntimeException("worker: "+worker.getId()+" cannot be removed from shift in: "+branch.getName()+" "+date+" "+whichShift+" since he isn't in it");
         }
         Enumeration<String> workerTypes = workers.keys();
         while(workerTypes.hasMoreElements()){
-            List<String> workersOfRole = workers.get(workerTypes.nextElement());
+            String role = workerTypes.nextElement();
+            List<String> workersOfRole = workers.get(role);
             for(String id: workersOfRole){
                 if(id.equals(worker.getId())){
+                    if(howMuchWorkerYouNeed.get(role) != null){//might not be required role - need to check if so
+                        if(howMuchWorkerYouNeed.get(role) > workersOfRole.size() - 1)
+                            throw new RuntimeException("you cannot remove the worker since without him there won't be enough mandatory workers of role: "+role);
+                    }
                     workersOfRole.remove(worker.getId());
                     break;//can only be assigned once to shift
                 }
@@ -137,6 +153,31 @@ public class ShiftBL {
             }
         }
         return workerIdList;
+    }
+    public String getWorkerRoleInShift(Worker worker){//this method assumes submitted shift so only 1 role
+        Enumeration<String> workerTypes = workers.keys();
+        String currId = worker.getId();
+        while(workerTypes.hasMoreElements()) {
+            String currRole = workerTypes.nextElement();
+            List<String> workersOfRole = workers.get(currRole);
+            for (String id : workersOfRole) {
+                if(id.equals(currId))
+                    return currRole;
+            }
+        }
+        throw new RuntimeException("worker has no role in the shift");
+    }
+    public void assignWorkers(Dictionary<String, List<String>> InputWorkers){
+        workers=InputWorkers;
+    }
+    public boolean isShiftEmpty(){
+        boolean empty = false;
+        Enumeration<String> workerTypes = workers.keys();
+        while(workerTypes.hasMoreElements() & !empty) {
+            List<String> workersOfRole = workers.get(workerTypes.nextElement());
+            empty = !workersOfRole.isEmpty();
+        }
+        return empty;
     }
 }
 

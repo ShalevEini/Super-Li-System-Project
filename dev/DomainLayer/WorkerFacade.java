@@ -166,5 +166,11 @@ public class WorkerFacade {
         Worker curr = getWorker(id);
         return curr.getBranch();
     }
+    public BranchFacade getBranchFacade(){
+        return branchFacade;
+    }
+    public RoleFacade getRoleFacade(){
+        return roleFacade;
+    }
 
 }
