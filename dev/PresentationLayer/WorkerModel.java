@@ -70,5 +70,20 @@ public class WorkerModel {
     public void setRoles(List<RoleModel> roles) {
         this.roles = roles;
     }
+    public String toString(){
+
+        String withoutRole= "id: "+id+"\n"+
+                "name: "+name+"\n"+
+                branch.toString()+"\n"+
+                "salary: "+salary+"\n"+
+                "terms of employment: "+termsOfEmployment+"\n"+
+                "deal start date: "+dealStartDate.toString()+"\n";
+        String Roles="role: ";
+        for(RoleModel roleModel:roles){
+            Roles=Roles+roleModel.toString();
+        }
+        return withoutRole+Roles;
+
+    }
 
 }

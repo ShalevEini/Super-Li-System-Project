@@ -39,9 +39,11 @@ public class BackendController {
     }
     public List<WorkerModel> seeWorkersDetails() {
         Result<List<WorkerSL>> result=serviceFactory.getWorkerService().seeWorkersDetails();
+
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
+
         List<WorkerModel> workers =new ArrayList<>();
         for (WorkerSL worker : result.getData()) {
             workers.add(new WorkerModel(worker));
@@ -123,8 +125,25 @@ public class BackendController {
     }
     public WorkerModel removeWorkerFromShift(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
         Result<WorkerSL> result = serviceFactory.getShiftService().removeWorkerFromShift(date, whichShift, branch, id);
-        if(result.getErrorMessage()!=null)
+        if (result.getErrorMessage() != null)
             throw new RuntimeException(result.getErrorMessage());
         return new WorkerModel(result.getData());
     }
+    public List<String> getAllTheRoles(){
+        Result<List<String>> result=serviceFactory.getWorkerService().getAllTheRoles();
+        if (result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return  result.getData();
     }
+    public List<String> getAllTheWorkersRoles(String id){
+        Result<List<String>> result=serviceFactory.getWorkerService().getTheWorkerRoles(id);
+        if (result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return  result.getData();
+    }
+    public void CreateData(){
+        serviceFactory.getWorkerService().CreateExapmle();
+    }
+}

@@ -111,6 +111,33 @@ public class WorkerService {
                 return  AuthoritySL.Worker;
         }
     }
+    public Result<List<String>> getAllTheRoles(){
+        try{
+            List<String> roles=roleFacade.getAllTheRoles();
+            Result<List<String>> list=new Result<>(roles);
+            return list;
+        }catch (Exception e){
+            Result<List<String>> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<List<String>> getTheWorkerRoles(String id){
+        try{
+            List<String> roles=workerFacade.getTheWorkerRoles(id);
+            Result<List<String>> list=new Result<>(roles);
+            return list;
+        }catch (Exception e){
+            Result<List<String>> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public void CreateExapmle(){
+        try {
+            workerFacade.CreateExapmle();
+        }catch (Exception e){
+
+        }
+    }
 
 
 }

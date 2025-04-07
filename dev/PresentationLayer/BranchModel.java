@@ -25,4 +25,8 @@ public class BranchModel {
     public void setAddress(String address) {
         Address = address;
     }
+    public String toString(){
+        return "BranchName: "+branchName+"\n"+"Address: "+Address;
+
+    }
 }
