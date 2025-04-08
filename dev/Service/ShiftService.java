@@ -9,7 +9,7 @@ import java.util.*;
 
 public class ShiftService {
     private ShiftFacade sf;
-    public void ShiftService(ShiftFacade shiftFacade){
+    public  ShiftService(ShiftFacade shiftFacade){
         sf = shiftFacade;
     }
     private void checkIfDatePassed(Date date){

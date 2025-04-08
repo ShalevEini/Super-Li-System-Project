@@ -14,7 +14,7 @@ public class ServiceFactory {
         WorkerFacade workerFacade = new WorkerFacade(branchFacade, roleFacade);
         this.workerService=new WorkerService(workerFacade);
         ShiftFacade shiftFacade = new ShiftFacade(workerFacade,roleFacade,branchFacade);
-        this.shiftService = new ShiftService();
+        this.shiftService = new ShiftService(shiftFacade);
     }
     public WorkerService getWorkerService() {
         return workerService;
