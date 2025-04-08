@@ -10,7 +10,11 @@ public class BranchFacade {
         branches = new Hashtable<String, BranchBL>();
     }
     public BranchBL getBranch(String branchName) {
-        return branches.get(branchName);
+        BranchBL b=branches.get(branchName);
+        if(b==null){
+            throw new RuntimeException("Branch does'not exists");
+        }
+        return b;
     }
     public BranchBL addBranch(String name,String Address){
         if(branches.get(name)!=null){

@@ -167,7 +167,7 @@ public class ShiftBL {
         }
         throw new RuntimeException("worker has no role in the shift");
     }
-    public void assignWorkers(Dictionary<String, List<String>> InputWorkers){
+    public void  assignWorkers(Dictionary<String, List<String>> InputWorkers){
         workers=InputWorkers;
     }
     public boolean isShiftEmpty(){
