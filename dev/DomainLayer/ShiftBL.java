@@ -85,7 +85,10 @@ public class ShiftBL {
     private boolean isRoleInRoles(String roleName, List<RoleBL> roles){
         boolean found = false;
         for(RoleBL curr: roles){
+            System.out.println(curr.getName()+" "+roleName);
             if(curr.getName().equals(roleName)){
+                System.out.println(curr.getName());
+
                 found = true;
                 break;
             }
@@ -117,11 +120,26 @@ public class ShiftBL {
         if(worker.getBranch() != branch)
             throw new RuntimeException("worker is not in the same branch as the shift");
         List<String> possibleWorkersOfRole = workers.get(role);
-        if(possibleWorkersOfRole == null){
-            possibleWorkersOfRole = new LinkedList<>();
+        if(workers.get(role) == null){
+                workers.put(role, new LinkedList<>());
+
         }
-        possibleWorkersOfRole.add(worker.getId());
+        workers.get(role).add(worker.getId());
     }
+
+//    public void AddWorkerToShift(Worker worker,String role){
+//        if(existsInShift(worker)){
+//            throw new RuntimeException("worker: "+worker.getId()+" cannot be added to shift in: "+branch.getName()+" "+date+" "+whichShift+" since he is already in it");
+//        }
+//        if(!isRoleInRoles(role, worker.getRoles())){
+//            throw new RuntimeException("worker: "+worker.getId()+" doesnt have the role required");
+//        }
+//        if(worker.getBranch() != branch)
+//            throw new RuntimeException("worker is not in the same branch as the shift");
+//
+//    }
+
+
     public void removeWorker(Worker worker){
         if(!existsInShift(worker)){
             throw new RuntimeException("worker: "+worker.getId()+" cannot be removed from shift in: "+branch.getName()+" "+date+" "+whichShift+" since he isn't in it");
@@ -195,10 +213,16 @@ public class ShiftBL {
         Enumeration<String> requiredRoles = howMuchWorkerYouNeed.keys();
         while (requiredRoles.hasMoreElements()){
             String role = requiredRoles.nextElement();
-            if(workers.get(role) == null)
+            if(workers.get(role) == null) {
+                System.out.println("1");
                 return false;
-            if(workers.get(role).size() < howMuchWorkerYouNeed.get(role))
+            }
+            if(workers.get(role).size() < howMuchWorkerYouNeed.get(role)) {
+                System.out.println("2"+"role"+workers.get(role).size());
                 return false;
+
+            }
+
         }
         return true;
     }

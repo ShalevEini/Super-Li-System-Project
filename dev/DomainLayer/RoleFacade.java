@@ -17,6 +17,9 @@ public class RoleFacade {
         return roles.get(role);
     }
     public RoleBL getRole(String role) {
+        if(roles.get(role) == null) {
+            throw new IllegalArgumentException("Role does not exist");
+        }
         return roles.get(role);
     }
     public boolean isExistingRole(String role){

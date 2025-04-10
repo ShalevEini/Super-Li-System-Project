@@ -344,7 +344,7 @@ public class AuthorityScreen {
                             System.out.println("alert: "+id+" did not submit inlay to shift");
                         System.out.println("choose role in the shift for:" + id);
                         System.out.println(controller.getAllTheWorkersRoles(id));
-                        String role = scanner.next();
+                        String role = scanner.nextLine();
                         controller.tryToAssignWorkerToShift(id, role, date, type, branch);
                         legalShift = controller.isShiftMeetingCriteria(date, type, branch);
                         if(legalShift)
@@ -368,7 +368,7 @@ public class AuthorityScreen {
                     if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
+//                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
                         break;
@@ -415,6 +415,8 @@ public class AuthorityScreen {
                         String role = scanner.nextLine();
                         System.out.println("enter minimum amount");
                         Integer sum = scanner.nextInt();
+                        scanner.nextLine();
+
                         if(controller.howMuchFromThisRole(role) < sum){
                             System.out.println("you don't have enough workers of this role!");
                             continue;
@@ -423,8 +425,10 @@ public class AuthorityScreen {
                         if(!shiftManagerMentioned){
                             shiftManagerMentioned = role.equals("Shift manager");
                         }
-                        System.out.println("type -1 to end");
+                        System.out.println("type -1 to end or 1 to continue");
                         finish = scanner.nextLine().equals("-1");
+
+
                     }
                     if(!shiftManagerMentioned){
                         howMuchYouNeed.put("Shift manager",1);//must have at least 1 shift manager
@@ -454,7 +458,7 @@ public class AuthorityScreen {
                         System.out.println("alert: "+id+" did not submit inlay to shift");
                     System.out.println("choose role in the shift for:" + id);
                     System.out.println(controller.getAllTheWorkersRoles(id));
-                    String role = scanner.next();
+                    String role = scanner.nextLine();
                     controller.tryToAssignWorkerToShift(id, role, date, type, branch);
                 } catch (Exception e){
                     System.out.println(e.getMessage());

@@ -183,8 +183,10 @@ public class WorkerFacade {
     public int howMuchFromThisRole(String role){
         int i=0;
         for(Map.Entry<String,Worker> entry:workers.entrySet()){
-            if(entry.getValue().getRoles().contains(role)){
-                i++;
+            for(RoleBL r: entry.getValue().getRoles()){
+                if(r.getName().equals(role)){
+                    i++;
+                }
             }
         }
         return i;
