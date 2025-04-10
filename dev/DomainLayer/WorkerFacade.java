@@ -161,6 +161,9 @@ public class WorkerFacade {
         if(!w.getPassword().equals(password)){
             throw new RuntimeException("somebody doesn't match password");
         }
+        if(w.isFire()){
+            throw new RuntimeException("you are fired");
+        }
         w.setLoggedIn(true);
         return w.getAuthority();
 
