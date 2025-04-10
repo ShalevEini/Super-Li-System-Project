@@ -107,20 +107,24 @@ public class ShiftFacade {
         BranchBL currBranch1 = branchFacade.getBranch(branch1);
         ShiftBL shift1 = searchForShifts(currBranch1, date1, whichShift1);
         Worker worker1 = workerFacade.getWorker(id1);
-        removeWorkerFromShift(date1,whichShift1,branch1,id1);
+        String role2 =shift1.getWorkerRoleInShift(worker1);
 
         BranchBL currBranch2 = branchFacade.getBranch(branch2);
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
-        removeWorkerFromShift(date2,whichShift2,branch2,id2);
+        String role1=shift2.getWorkerRoleInShift(worker2);
+
         if(!(branch1.equals(branch2)))
             throw new RuntimeException("workers are assigned to only one branch - so you can't switch workers of different branches");
         if(shift1.getDate().equals(shift2.getDate()) && shift1.getWhichShift().equals(shift2.getWhichShift()))
             throw new RuntimeException("both shifts are equal - cannot switch workers in the same shifts");
         if(!shift1.getWorkerRoleInShift(worker1).equals(shift2.getWorkerRoleInShift(worker2)))
             throw new RuntimeException("you can only switch worker shifts if they have the same role in the shift");
-        shift1.addWorker(worker2, shift2.getWorkerRoleInShift(worker2));
-        shift2.addWorker(worker1, shift1.getWorkerRoleInShift(worker1));
+        removeWorkerFromShift(date2,whichShift2,branch2,id2);
+        removeWorkerFromShift(date1,whichShift1,branch1,id1);
+
+        shift1.addWorker(worker2, role1);
+        shift2.addWorker(worker1, role2);
         List<Worker> result = new LinkedList<>();
         result.add(worker1);
         result.add(worker2);
@@ -134,7 +138,7 @@ public class ShiftFacade {
         if(workerFacade.isWorkerFired(id)){
             throw new RuntimeException("worker is already fired: "+id);
         }
-        shift.removeWorker(workerFacade.getWorker(id));
+        shift.removeWorkerForSwitch(workerFacade.getWorker(id));
         return workerFacade.getWorker(id);
 
     }
@@ -187,10 +191,33 @@ public class ShiftFacade {
         BranchBL branch1 = branchFacade.getBranch("super1");
         List<ShiftBL> shiftBLS = new LinkedList<>();
         Calendar cal1 = Calendar.getInstance();
-        cal1.set(2027, Calendar.FEBRUARY, 1, 0, 0, 0);
+        cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
-        ShiftBL shift1 = new ShiftBL(new Hashtable<>(), cal1.getTime(), ShiftBL.shiftType.Night, branch1, new Hashtable<>(),7);
+        Hashtable<String,Integer> l=new Hashtable<>();
+        l.put("Shift manager",1);
+
+        Hashtable<String,List<String>> a=new Hashtable<>();
+        List<String> s=new LinkedList<>();
+        s.add("3");
+        a.put("Shift manager",s);
+        l.put("Shift manager",1);
+        ShiftBL shift1 = new ShiftBL(a, cal1.getTime(), ShiftBL.shiftType.Night, branch1, l,7);
         shiftBLS.add(shift1);
+
+        cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
+        cal1.set(Calendar.MILLISECOND, 0);
+        Hashtable<String,Integer> l1=new Hashtable<>();
+        l1.put("Shift manager",1);
+        Hashtable<String,List<String>> a1=new Hashtable<>();
+        List<String> s1=new LinkedList<>();
+        s1.add("2");
+        a1.put("Shift manager",s1);
+        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch1, l1,7);
+        shiftBLS.add(shift2);
         shiftList.put(branch1, shiftBLS);
+
+
+
+
     }
 }

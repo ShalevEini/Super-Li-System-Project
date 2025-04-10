@@ -160,6 +160,22 @@ public class ShiftBL {
             }
         }
     }
+    public void removeWorkerForSwitch(Worker worker){
+        if(!existsInShift(worker)){
+            throw new RuntimeException("worker: "+worker.getId()+" cannot be removed from shift in: "+branch.getName()+" "+date+" "+whichShift+" since he isn't in it");
+        }
+        Enumeration<String> workerTypes = workers.keys();
+        while(workerTypes.hasMoreElements()){
+            String role = workerTypes.nextElement();
+            List<String> workersOfRole = workers.get(role);
+            for(String id: workersOfRole){
+                if(id.equals(worker.getId())){
+                    workersOfRole.remove(worker.getId());
+                    break;//can only be assigned once to shift
+                }
+            }
+        }
+    }
     public int getHowMuchTimeTheShift(){
         return HowMuchTimeTheShift;
     }
@@ -194,8 +210,12 @@ public class ShiftBL {
             String currRole = workerTypes.nextElement();
             List<String> workersOfRole = workers.get(currRole);
             for (String id : workersOfRole) {
-                if(id.equals(currId))
+//                System.out.println(id+" "+currId+" "+currRole);
+                if(id.equals(currId)) {
+//                    System.out.println(id+" "+currId+" "+currRole);
+
                     return currRole;
+                }
             }
         }
         throw new RuntimeException("worker has no role in the shift");
