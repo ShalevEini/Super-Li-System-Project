@@ -10,10 +10,15 @@ import java.text.DateFormat;
 public class AuthorityScreen {
     private BackendController controller=new BackendController();
     private String LoginId;
+    private boolean isLoad=false;
     public AuthorityScreen() {
     }
     public void LoadData(){
-        controller.CreateData();
+        if(!isLoad){
+            controller.CreateData();
+            isLoad=true;
+        }
+
     }
     public void LoginScreen() {
         boolean stop=false;
@@ -30,6 +35,15 @@ public class AuthorityScreen {
 //        }
         while(!stop)
         {
+            if(!isLoad){
+                System.out.println("do you want to load data answer yes or no");
+                String answer=scanner.nextLine();
+                if(answer.equals("yes"))
+                {
+                    LoadData();
+                }
+            }
+
             System.out.println("Enter id");
             String id = scanner.nextLine();
             System.out.println("password");
