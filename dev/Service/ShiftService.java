@@ -18,7 +18,7 @@ public class ShiftService {
             throw new RuntimeException("provided date for shift has already passed");
         }
     }
-    public Result<ShiftSL> addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
+    public Result<ShiftSL> addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
         try{
             checkIfDatePassed(date);
             Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();
@@ -27,7 +27,7 @@ public class ShiftService {
                 if(!(howMuchWorkerYouNeed.get(currRole) > 0))
                     throw new IllegalArgumentException("not legal amount for role:" + howMuchWorkerYouNeed.get(currRole));
             }
-            ShiftSL shift = new ShiftSL(sf.addShift(date, whichShift, branch, howMuchWorkerYouNeed));
+            ShiftSL shift = new ShiftSL(sf.addShift(date, whichShift, branch, howMuchWorkerYouNeed,HowMuchTimeTheShift));
             return new Result<>(shift);
         } catch(Exception e){
             return new Result<>(e.getMessage());

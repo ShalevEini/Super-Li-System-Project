@@ -23,6 +23,7 @@ public class ShiftFacade {
             throw new RuntimeException("provided date for shift has already passed");
         }
     }
+
     private ShiftBL searchForShifts(BranchBL branch, Date date, ShiftBL.shiftType shiftType){
         boolean found = false;
         ShiftBL toReturn = null;
@@ -41,7 +42,8 @@ public class ShiftFacade {
             throw new RuntimeException("shift not found with date: "+date+" and type: "+shiftType);
         return toReturn;
     }
-    public ShiftBL addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
+    public ShiftBL addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+        checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();
         while(workerTypes.hasMoreElements()){
@@ -51,7 +53,7 @@ public class ShiftFacade {
             }
         }
         Dictionary<String, List<String>> workers = new Hashtable<>();
-        ShiftBL newShift = new ShiftBL(workers, date, whichShift, currBranch, howMuchWorkerYouNeed);
+        ShiftBL newShift = new ShiftBL(workers, date, whichShift, currBranch, howMuchWorkerYouNeed,HowMuchTimeTheShift);
         if(shiftList.get(currBranch)==null) {
             List<ShiftBL> shifts = new LinkedList<>();
             shiftList.put(currBranch, shifts);
@@ -61,6 +63,25 @@ public class ShiftFacade {
     }
     public Worker addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
         ShiftBL shift = searchForShifts(workerFacade.getBranch(id),date,whichShift);
+        Date currNow = new Date();
+        Calendar cal1 = Calendar.getInstance();
+        cal1.setTime(shift.getDate());
+        cal1.set(cal1.get(Calendar.YEAR), cal1.get(Calendar.MONTH), cal1.get(Calendar.DATE), 16, 0, 0);
+        cal1.set(Calendar.MILLISECOND, 0);
+        cal1.set(Calendar.DATE, -7);//for this week's shift, submit until 16:00 thursday week before
+        int currentDayOfWeek = cal1.get(Calendar.DAY_OF_WEEK);
+        if(currentDayOfWeek > Calendar.THURSDAY) {
+            int daysToRemove = currentDayOfWeek - Calendar.THURSDAY;
+            cal1.add(Calendar.DAY_OF_MONTH, -daysToRemove);
+        } else{
+            int daysToAdd = (Calendar.THURSDAY - currentDayOfWeek);
+            cal1.add(Calendar.DAY_OF_MONTH, daysToAdd);
+        }
+        if(currNow.after(cal1.getTime()))
+            throw new RuntimeException("you cannot add inlay after 16:00 thursday of week before");
+        if(workerFacade.isWorkerFired(id)){
+            throw new RuntimeException("worker is already fired: "+id);
+        }
         shift.addPotentialWorker(workerFacade.getWorker(id));
         return workerFacade.getWorker(id);
     }
@@ -110,6 +131,9 @@ public class ShiftFacade {
         ShiftBL shift = searchForShifts(currBranch, date, whichShift);
         if(!shift.WasTheShiftSubmitted())
             throw new RuntimeException("you can only remove worker from a submitted shift");
+        if(workerFacade.isWorkerFired(id)){
+            throw new RuntimeException("worker is already fired: "+id);
+        }
         shift.removeWorker(workerFacade.getWorker(id));
         return workerFacade.getWorker(id);
 
@@ -119,9 +143,13 @@ public class ShiftFacade {
     }
 
     public Worker tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
+        checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         roleFacade.getRole(role);
         ShiftBL shift = searchForShifts(currBranch, date, type);
+        if(workerFacade.isWorkerFired(id)){
+            throw new RuntimeException("worker is already fired: "+id);
+        }
         shift.addWorker(workerFacade.getWorker(id), role);
         return workerFacade.getWorker(id);
     }
@@ -161,7 +189,7 @@ public class ShiftFacade {
         Calendar cal1 = Calendar.getInstance();
         cal1.set(2024, Calendar.FEBRUARY, 1, 0, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
-        ShiftBL shift1 = new ShiftBL(new Hashtable<>(), cal1.getTime(), ShiftBL.shiftType.Night, branch1, new Hashtable<>());
+        ShiftBL shift1 = new ShiftBL(new Hashtable<>(), cal1.getTime(), ShiftBL.shiftType.Night, branch1, new Hashtable<>(),7);
         shiftBLS.add(shift1);
         shiftList.put(branch1, shiftBLS);
     }

@@ -19,6 +19,7 @@ public class ShiftModel {
     private ShiftBL.shiftType whichShift;
     private BranchModel branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
+    private int time;
 
     public ShiftModel(ShiftSL shiftSL) {
         this.workers = shiftSL.getWorkers();
@@ -26,6 +27,7 @@ public class ShiftModel {
         this.whichShift = shiftSL.getWhichShift();
         this.branch = new BranchModel(shiftSL.getBranch());
         this.howMuchWorkerYouNeed = shiftSL.getHowMuchWorkerYouNeed();
+        this.time = shiftSL.getTime();
     }
 
     public Dictionary<String, List<String>> getWorkers() {
@@ -67,12 +69,19 @@ public class ShiftModel {
     public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
     }
+    public int getTime() {
+        return time;
+    }
+    public void setTime(int time) {
+        this.time = time;
+    }
     @Override
     public String toString(){
         StringBuilder sb = new StringBuilder();
         sb.append("Shift Details:\n");
         sb.append("Date: ").append(date).append("\n");
         sb.append("Shift Type: ").append(whichShift).append("\n");
+        sb.append("Shift long: ").append(time).append("\n");
         sb.append("Branch: ").append(branch).append("\n");
         sb.append("Workers:\n");
         for (Enumeration<String> e = workers.keys(); e.hasMoreElements(); ) {

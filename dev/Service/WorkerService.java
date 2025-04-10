@@ -36,6 +36,15 @@ public class WorkerService {
             return result;
         }
      }
+    public Result<Integer> howMuchFromThisRole(String role){
+        try {
+            Integer In=workerFacade.howMuchFromThisRole(role);
+            return new Result<Integer>(In);
+        }catch (Exception e){
+            Result<Integer> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
      public Result<List<WorkerSL>> seeWorkersDetails() {
         try {
             List<Worker> ListWorkerBL=workerFacade.seeWorkersDetails();

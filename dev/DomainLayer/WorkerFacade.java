@@ -19,6 +19,12 @@ public class WorkerFacade {
             throw new RuntimeException("non-existing worker: "+id);
         return workers.get(id);
     }
+    public Boolean isWorkerFired(String id) {
+        if(workers.get(id) == null){
+            return true;
+        }
+        return workers.get(id).isFire();
+    }
 
     public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                      String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
@@ -85,6 +91,9 @@ public class WorkerFacade {
         }
         if(!identifyHR(HR)){
             throw new RuntimeException("You cannot fire an HR worker");
+        }
+        if(isWorkerFired(id)){
+            throw new RuntimeException("Worker already fired");
         }
 
         w.setFire(true);
@@ -166,6 +175,15 @@ public class WorkerFacade {
         w.setLoggedIn(false);
         return w;
 
+    }
+    public int howMuchFromThisRole(String role){
+        int i=0;
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            if(entry.getValue().getRoles().contains(role)){
+                i++;
+            }
+        }
+        return i;
     }
     public Worker addWorkerRole(String role, String workerID) {
         if(roleFacade.getRole(role)==null){

@@ -12,7 +12,7 @@ public class AuthorityScreen {
     private String LoginId;
     public AuthorityScreen() {
     }
-    public void LoginScreen()  {
+    public void LoginScreen() {
         boolean stop=false;
         System.out.println(new File("test.txt").getAbsolutePath());
         File file = new File("test.txt");
@@ -75,19 +75,12 @@ public class AuthorityScreen {
                 }
             }
             else if(actionNumber.equals("2")){
-                System.out.println("which date?");
-                Date date;
-                try{
-                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                    date = sdf.parse(scanner.nextLine());
-                } catch (Exception e){
-                    System.out.println("illegal date");
+                Date date=getDate();
+                if(date==null){
                     break;
                 }
-                System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                if(type == null){
-                    System.out.println("illegal choice");
+                ShiftBL.shiftType type=getShiftBL();
+                if(type==null){
                     break;
                 }
                 try{
@@ -98,19 +91,12 @@ public class AuthorityScreen {
 
             } else if (actionNumber.equals("3")) {
                 try {
-                    System.out.println("which date?");
-                    Date date;
-                    try{
-                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                        date = sdf.parse(scanner.nextLine());
-                    } catch (Exception e){
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if(type == null){
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     ShiftModel shiftModel= controller.ViewShift(LoginId, date, type);
@@ -133,6 +119,8 @@ public class AuthorityScreen {
             System.out.println("2.See Workers Details");
             System.out.println("3.add inlay");
             System.out.println("4.view my shift");
+            System.out.println("5.See Workers Details");
+
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
             if(actionNumber.equals("1")){
@@ -155,19 +143,15 @@ public class AuthorityScreen {
                 }
             } else if(actionNumber.equals("3")){
                 System.out.println("please specify the date of shift in which you are shift manager");
-                Date date;
-                try{
-                    date = DateFormat.getInstance().parse(scanner.next());
-                } catch (Exception e){
-                    System.out.println("illegal date");
+                Date date=getDate();
+                if(date==null){
                     break;
                 }
-                System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                if(type == null){
-                    System.out.println("illegal choice");
+                ShiftBL.shiftType type=getShiftBL();
+                if(type==null){
                     break;
                 }
+
                 try{
                     controller.addInlay(date, type, LoginId);
                 }catch (Exception e){
@@ -175,19 +159,12 @@ public class AuthorityScreen {
                 }
             } else if (actionNumber.equals("4")) {
                 try {
-                    System.out.println("which date?");
-                    Date date;
-                    try {
-                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                        date = sdf.parse(scanner.nextLine());
-                    } catch (Exception e) {
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if (type == null) {
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     ShiftModel shiftModel = controller.ViewShift(LoginId, date, type);
@@ -195,6 +172,16 @@ public class AuthorityScreen {
                 } catch (Exception e) {
                     System.out.println(e.getMessage());
 
+                }
+            }
+            else if(actionNumber.equals("5")){
+                try {
+                    List<WorkerModel> workerModels=controller.seeWorkersDetails();
+                    for(WorkerModel w:workerModels){
+                        System.out.println(w.toString());
+                    }
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
                 }
             }
             else {
@@ -285,9 +272,11 @@ public class AuthorityScreen {
                     System.out.println("give Id of worker number 1");
                     String id1 = scanner.nextLine();
                     System.out.println("give the date of the shift worker 1 was assigned to");
+                    System.out.println("format dd/MM/yyyy HH:mm");
                     Date date1;
                     try{
-                        date1 = DateFormat.getInstance().parse(scanner.next());
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                        date1 = sdf.parse(scanner.next());
                     } catch (Exception e){
                         System.out.println("illegal date");
                         break;
@@ -300,10 +289,14 @@ public class AuthorityScreen {
                     }
                     System.out.println("give Id of worker number 2");
                     String id2 = scanner.nextLine();
-                    System.out.println("give the date of the shift worker 1 was assigned to");
+                    System.out.println("give the date of the shift worker 2 was assigned to");
+                    System.out.println("format dd/MM/yyyy HH:mm");
+
                     Date date2;
                     try{
-                        date2 = DateFormat.getInstance().parse(scanner.next());
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                        date2 = sdf.parse(scanner.next());
+
                     } catch (Exception e){
                         System.out.println("illegal date");
                         break;
@@ -325,18 +318,12 @@ public class AuthorityScreen {
                 try{
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    System.out.println("what is the date");
-                    Date date;
-                    try{
-                        date = DateFormat.getInstance().parse(scanner.next());
-                    } catch (Exception e){
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if(type == null){
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     ShiftModel shift=controller.ViewShiftHR(date,type,branch);
@@ -370,18 +357,13 @@ public class AuthorityScreen {
                 try{
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    System.out.println("what is the date");
-                    Date date;
-                    try{
-                        date = DateFormat.getInstance().parse(scanner.next());
-                    } catch (Exception e){
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
                     System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if(type == null){
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     System.out.println("id of worker to remove from shift");
@@ -394,18 +376,12 @@ public class AuthorityScreen {
                 try {
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    System.out.println("what is the date");
-                    Date date;
-                    try {
-                        date = DateFormat.getInstance().parse(scanner.next());
-                    } catch (Exception e) {
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if (type == null) {
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     controller.deleteShift(date, type, branch);
@@ -416,32 +392,40 @@ public class AuthorityScreen {
                 try {
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    System.out.println("what is the date");
-                    Date date;
-                    try {
-                        date = DateFormat.getInstance().parse(scanner.next());
-                    } catch (Exception e) {
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if (type == null) {
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     Dictionary<String, Integer> howMuchYouNeed = new Hashtable<>();
                     boolean finish = false;
+                    boolean shiftManagerMentioned = false;
                     while(!finish){
                         System.out.println("enter new role to have limit");
                         String role = scanner.nextLine();
                         System.out.println("enter minimum amount");
                         Integer sum = scanner.nextInt();
+                        if(controller.howMuchFromThisRole(role) < sum){
+                            System.out.println("you don't have enough workers of this role!");
+                            continue;
+                        }
                         howMuchYouNeed.put(role, sum);
+                        if(!shiftManagerMentioned){
+                            shiftManagerMentioned = role.equals("Shift manager");
+                        }
                         System.out.println("type -1 to end");
                         finish = scanner.nextLine().equals("-1");
                     }
-                    controller.addShift(date, type, branch, howMuchYouNeed);
+                    if(!shiftManagerMentioned){
+                        howMuchYouNeed.put("Shift manager",1);//must have at least 1 shift manager
+                    }
+                    System.out.println("How Much Time The Shift ");
+                    int time = scanner.nextInt();
+                    scanner.nextLine();
+                    controller.addShift(date, type, branch, howMuchYouNeed,time);
                 } catch (Exception e){
                     System.out.println(e.getMessage());
                 }
@@ -449,18 +433,12 @@ public class AuthorityScreen {
                 try{
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    System.out.println("what is the date");
-                    Date date;
-                    try{
-                        date = DateFormat.getInstance().parse(scanner.next());
-                    } catch (Exception e){
-                        System.out.println("illegal date");
+                    Date date=getDate();
+                    if(date==null){
                         break;
                     }
-                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                    if(type == null){
-                        System.out.println("illegal choice");
+                    ShiftBL.shiftType type=getShiftBL();
+                    if(type==null){
                         break;
                     }
                     System.out.println("enter worker id to view assignments");
@@ -476,19 +454,12 @@ public class AuthorityScreen {
                 }
             }
             else if (actionNumber.equals("14")) {
-                System.out.println("which date?");
-                Date date;
-                try {
-                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                    date = sdf.parse(scanner.nextLine());
-                } catch (Exception e) {
-                    System.out.println("illegal date");
+                Date date=getDate();
+                if(date==null){
                     break;
                 }
-                System.out.println("whichShift?\n1 - day shift\n2- night shift");
-                ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
-                if (type == null) {
-                    System.out.println("illegal choice");
+                ShiftBL.shiftType type=getShiftBL();
+                if(type==null){
                     break;
                 }
                 System.out.println("enter branch");
@@ -582,5 +553,28 @@ public class AuthorityScreen {
         System.out.println("Enter Address");
         String Address = scanner.nextLine();
         return controller.addBranch(name,Address);
+    }
+    public Date getDate(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("what is the date");
+        System.out.println("format dd/MM/yyyy HH:mm");
+        Date date;
+        try{
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+            date = sdf.parse(scanner.next());
+        } catch (Exception e){
+            System.out.println("illegal date");
+            return  null;
+        }
+        return date;
+    }
+    public ShiftBL.shiftType getShiftBL(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("whichShift?\n1 - day shift\n2- night shift");
+        ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+        if(type == null){
+            System.out.println("illegal choice");
+        }
+        return type;
     }
 }

@@ -14,16 +14,17 @@ public class ShiftBL {
     private shiftType whichShift;
     private BranchBL branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
-
+    private int HowMuchTimeTheShift;
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
-                 BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
+                 BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
         this.branch = branch;
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
         this.potentialWorkers = new LinkedList<>();
+        this.HowMuchTimeTheShift = HowMuchTimeTheShift;
     }
 
     // Getters and Setters
@@ -141,6 +142,12 @@ public class ShiftBL {
             }
         }
     }
+    public int getHowMuchTimeTheShift(){
+        return HowMuchTimeTheShift;
+    }
+    public void SethowMuchTimeTheShift(int HowMuchTimeTheShift){
+        this.HowMuchTimeTheShift = HowMuchTimeTheShift;
+    }
     private boolean idInIdList(String id, List<String> idList){
         for(String curr: idList){
             if(curr.equals(id)){
@@ -209,5 +216,6 @@ public class ShiftBL {
     public boolean isWorkerInShift(Worker worker){
         return existsInShift(worker);
     }
+
 }
 

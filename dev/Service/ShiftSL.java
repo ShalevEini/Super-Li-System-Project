@@ -13,6 +13,7 @@ public class ShiftSL {
     private ShiftBL.shiftType whichShift;
     private BranchSL branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
+    private int time;
 
     // Constructor
     public ShiftSL(ShiftBL shiftBL) {
@@ -21,6 +22,7 @@ public class ShiftSL {
         this.whichShift = shiftBL.getWhichShift();
         this.branch = new BranchSL(shiftBL.getBranch());
         this.howMuchWorkerYouNeed = shiftBL.getHowMuchWorkerYouNeed();
+        this.time=shiftBL.getHowMuchTimeTheShift();
     }
 
     // Getters and Setters
@@ -62,5 +64,11 @@ public class ShiftSL {
 
     public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
+    }
+    public int getTime(){
+        return  time;
+    }
+    public void setTime(int time){
+        this.time=time;
     }
 }

@@ -86,8 +86,8 @@ public class BackendController {
         }
         return new BranchModel(result.getData());
     }
-    public ShiftModel addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed) {
-        Result<ShiftSL> result = serviceFactory.getShiftService().addShift(date, whichShift, branch, howMuchWorkerYouNeed);
+    public ShiftModel addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+        Result<ShiftSL> result = serviceFactory.getShiftService().addShift(date, whichShift, branch, howMuchWorkerYouNeed,HowMuchTimeTheShift);
         if(result.getErrorMessage()!=null)
             throw new RuntimeException(result.getErrorMessage());
         return new ShiftModel(result.getData());    
@@ -180,6 +180,14 @@ public class BackendController {
         return new ShiftModel(result.getData());
 
     }
+    public int howMuchFromThisRole(String role){
+        Result<Integer> much=serviceFactory.getWorkerService().howMuchFromThisRole(role);
+        if(much.getErrorMessage()!=null){
+            throw new RuntimeException(much.getErrorMessage());
+        }
+        return much.getData();
+    }
+
     public void CreateData(){
         serviceFactory.getWorkerService().CreateExapmle();
     }
