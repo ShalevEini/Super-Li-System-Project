@@ -18,7 +18,6 @@ public class ShiftModel {
     private ShiftBL.shiftType whichShift;
     private BranchModel branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
-    private boolean wasTheShiftSubmitted;
 
     public ShiftModel(ShiftSL shiftSL) {
         this.workers = shiftSL.getWorkers();
@@ -26,7 +25,6 @@ public class ShiftModel {
         this.whichShift = shiftSL.getWhichShift();
         this.branch = new BranchModel(shiftSL.getBranch());
         this.howMuchWorkerYouNeed = shiftSL.getHowMuchWorkerYouNeed();
-        this.wasTheShiftSubmitted = shiftSL.WasTheShiftSubmitted();
     }
 
     public Dictionary<String, List<String>> getWorkers() {
@@ -67,13 +65,5 @@ public class ShiftModel {
 
     public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
-    }
-
-    public boolean isWasTheShiftSubmitted() {
-        return wasTheShiftSubmitted;
-    }
-
-    public void setWasTheShiftSubmitted(boolean wasTheShiftSubmitted) {
-        this.wasTheShiftSubmitted = wasTheShiftSubmitted;
     }
 }

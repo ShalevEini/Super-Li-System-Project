@@ -52,18 +52,6 @@ public class ShiftService {
             return new Result<>(e.getMessage());
         }
     }
-    public Result<List<WorkerSL>> assignWorkers(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, List<String>> workers) {
-        try{
-            List<Worker> workersAssigned = sf.assignWorkers(date, whichShift, branch, workers);
-            List<WorkerSL> workerSLList = new LinkedList<>();
-            for (Worker worker: workersAssigned){
-                workerSLList.add(new WorkerSL(worker));
-            }
-            return new Result<List<WorkerSL>>(workerSLList);
-        } catch (Exception e){
-            return new Result<>(e.getMessage());
-        }
-    }
     public Result<List<WorkerSL>> SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1,Date date2, ShiftBL.shiftType whichShift2, String branch2,String id1,String id2) {
         try {
             List<Worker> workers = sf.SwitchWorker(date1, whichShift1, branch1, date2, whichShift2, branch2, id1, id2);
@@ -83,5 +71,33 @@ public class ShiftService {
         } catch (Exception e){
             return new Result<>(e.getMessage());
         }
+    }
+    public Result<WorkerSL> tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
+        try{
+            Result<WorkerSL> result = new Result<>(new WorkerSL(sf.tryToAssignWorkerToShift(id, role, date, type, branch)));
+            if(result.getErrorMessage()!=null)
+                throw new RuntimeException(result.getErrorMessage());
+            return result;
+        } catch (Exception e){
+            return new Result<>(e.getMessage());
+        }
+    }
+    public Result<Boolean> isShiftMeetingCriteria(Date date, ShiftBL.shiftType type, String branch){
+        Result<Boolean> result = new Result<>(sf.isShiftMeetingCriteria(date, type, branch));
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return result;
+    }
+    public Result<Boolean> deleteWorkersOfShift(Date date, ShiftBL.shiftType type, String branch){
+        Result<Boolean> result = new Result<>(sf.deleteWorkersOfShift(date,type, branch));
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return result;
+    }
+    public Result<Boolean> didWorkerAddInlay(String id, Date date, String branch , ShiftBL.shiftType type){
+        Result<Boolean> result = new Result<>(sf.didWorkerAddInlay(id, date, branch, type));
+        if(result.getErrorMessage()!=null)
+            throw new RuntimeException(result.getErrorMessage());
+        return result;
     }
 }

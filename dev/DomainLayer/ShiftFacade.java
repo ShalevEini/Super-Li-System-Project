@@ -1,6 +1,10 @@
 package DomainLayer;
 
+import Service.Result;
+
+import java.time.LocalDate;
 import java.util.*;
+import java.util.zip.DataFormatException;
 
 public class ShiftFacade {
     private Dictionary<BranchBL,List<ShiftBL>> shiftList;
@@ -54,16 +58,15 @@ public class ShiftFacade {
     }
     public Worker addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
         ShiftBL shift = searchForShifts(workerFacade.getBranch(id),date,whichShift);
-        shift.addWorker(workerFacade.getWorker(id));
+        shift.addPotentialWorker(workerFacade.getWorker(id));
         return workerFacade.getWorker(id);
     }
     public ShiftBL deleteShift(Date date, ShiftBL.shiftType whichShift, String branch) {
         BranchBL currBranch = branchFacade.getBranch(branch);
         List<ShiftBL> shiftsToSearch = shiftList.get(currBranch);
-        boolean deleted = false;
         for(ShiftBL shift: shiftsToSearch){
             if(shift.getDate().equals(date) && shift.getWhichShift().equals(whichShift)){
-                if(shift.WasTheShiftSubmitted() && shift.isShiftEmpty())//cannot remove a shift once workers were assigned to it
+                if(shift.WasTheShiftSubmitted())//cannot remove a shift once workers were assigned to it
                     throw new RuntimeException("cannot remove a shift once submitted");
                 shiftsToSearch.remove(shift);//i want unit test to see if it works
                 return shift;
@@ -76,17 +79,6 @@ public class ShiftFacade {
         ShiftBL shift = searchForShifts(currBranch, date, whichShift);
         return shift.getUniqueWorkers();
     }
-    public List<Worker> assignWorkers(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, List<String>> workers) {
-        BranchBL currBranch = branchFacade.getBranch(branch);
-        ShiftBL shift = searchForShifts(currBranch, date, whichShift);
-        shift.assignWorkers(workers);
-        shift.submitShift();
-        List<Worker> workers1 = new LinkedList<>();
-        for(String id: shift.getUniqueWorkers()){
-            workers1.add(workerFacade.getWorker(id));
-        }
-        return workers1;
-    }
     public List<Worker> SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1, Date date2, ShiftBL.shiftType whichShift2, String branch2, String id1, String id2) {
         BranchBL currBranch1 = branchFacade.getBranch(branch1);
         ShiftBL shift1 = searchForShifts(currBranch1, date1, whichShift1);
@@ -97,10 +89,14 @@ public class ShiftFacade {
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
         removeWorkerFromShift(date2,whichShift2,branch2,id2);
+        if(!(branch1.equals(branch2)))
+            throw new RuntimeException("workers are assigned to only one branch - so you can't switch workers of different branches");
+        if(shift1.getDate().equals(shift2.getDate()) && shift1.getWhichShift().equals(shift2.getWhichShift()))
+            throw new RuntimeException("both shifts are equal - cannot switch workers in the same shifts");
         if(!shift1.getWorkerRoleInShift(worker1).equals(shift2.getWorkerRoleInShift(worker2)))
             throw new RuntimeException("you can only switch worker shifts if they have the same role in the shift");
-        shift1.addWorker(worker2);
-        shift2.addWorker(worker1);
+        shift1.addWorker(worker2, shift2.getWorkerRoleInShift(worker2));
+        shift2.addWorker(worker1, shift1.getWorkerRoleInShift(worker1));
         List<Worker> result = new LinkedList<>();
         result.add(worker1);
         result.add(worker2);
@@ -117,5 +113,41 @@ public class ShiftFacade {
     }
     public boolean isLoggedIn(String id){
         return workerFacade.isLoggedIn(id);
+    }
+    public Worker tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
+        BranchBL currBranch = branchFacade.getBranch(branch);
+        roleFacade.getRole(role);
+        ShiftBL shift = searchForShifts(currBranch, date, type);
+        shift.addWorker(workerFacade.getWorker(id), role);
+        return workerFacade.getWorker(id);
+    }
+    public boolean isShiftMeetingCriteria(Date date, ShiftBL.shiftType type, String branch){
+        try {
+            ShiftBL shiftBL = searchForShifts(branchFacade.getBranch(branch), date, type);
+            return shiftBL.isShiftMeetingCriteria();
+        } catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+    public boolean deleteWorkersOfShift(Date date, ShiftBL.shiftType type, String branch){
+        ShiftBL shiftBL = searchForShifts(branchFacade.getBranch(branch), date, type);
+        shiftBL.deleteWorkersOfShift();
+        return true;
+    }
+    public boolean didWorkerAddInlay(String id, Date date, String branch , ShiftBL.shiftType type){
+        workerFacade.getWorker(id);
+        ShiftBL shiftBL = searchForShifts(branchFacade.getBranch(branch), date, type);
+        return shiftBL.didWorkerAddInlay(id);
+    }
+    public void CreateExample(){
+        workerFacade.CreateExapmle();
+        BranchBL branch1 = branchFacade.getBranch("super1");
+        List<ShiftBL> shiftBLS = new LinkedList<>();
+        Calendar cal1 = Calendar.getInstance();
+        cal1.set(2024, Calendar.FEBRUARY, 1, 0, 0, 0);
+        cal1.set(Calendar.MILLISECOND, 0);
+        ShiftBL shift1 = new ShiftBL(new Hashtable<>(), cal1.getTime(), ShiftBL.shiftType.Night, branch1, new Hashtable<>());
+        shiftBLS.add(shift1);
+        shiftList.put(branch1, shiftBLS);
     }
 }

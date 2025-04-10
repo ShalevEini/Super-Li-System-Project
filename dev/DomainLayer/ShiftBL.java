@@ -4,6 +4,7 @@ import javax.management.relation.Role;
 import java.util.*;
 
 public class ShiftBL {
+    private List<String> potentialWorkers;
     private Dictionary<String, List<String>> workers;
     private Date date;
     public enum shiftType {
@@ -13,7 +14,6 @@ public class ShiftBL {
     private shiftType whichShift;
     private BranchBL branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
-    private boolean wasTheShiftSubmitted;
 
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
@@ -23,7 +23,7 @@ public class ShiftBL {
         this.whichShift = whichShift;
         this.branch = branch;
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
-        this.wasTheShiftSubmitted=false;
+        this.potentialWorkers = new LinkedList<>();
     }
 
     // Getters and Setters
@@ -67,12 +67,7 @@ public class ShiftBL {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
     }
     public boolean WasTheShiftSubmitted(){
-        return wasTheShiftSubmitted;
-    }
-    public void submitShift(){
-        if(wasTheShiftSubmitted)
-            throw new RuntimeException("you cannot resubmit a shift, only edit by shift switching after submisson");
-        wasTheShiftSubmitted = true;
+        return !workers.isEmpty();
     }
     private boolean existsInShift(Worker worker){
         Enumeration<String> workerTypes = workers.keys();
@@ -96,22 +91,35 @@ public class ShiftBL {
         }
         return found;
     }
-    public void addWorker(Worker worker){
+    private boolean submittedInlay(Worker worker){
+        for (String id: potentialWorkers){
+            if ((id.equals(worker.getId())))
+                return true;
+        }
+        return false;
+    }
+    public void addPotentialWorker(Worker worker){
+        if(submittedInlay(worker)){
+            throw new RuntimeException("worker: "+worker.getId()+" cannot add another inlay to shift in: "+branch.getName()+" "+date+" "+whichShift);
+        }
+        if(worker.getBranch() != branch)
+            throw new RuntimeException("worker is not in the same branch as the shift");
+        potentialWorkers.add(worker.getId());
+    }
+    public void addWorker(Worker worker, String role){
         if(existsInShift(worker)){
             throw new RuntimeException("worker: "+worker.getId()+" cannot be added to shift in: "+branch.getName()+" "+date+" "+whichShift+" since he is already in it");
         }
-        Enumeration<String> workerTypes = workers.keys();
-        while(workerTypes.hasMoreElements()){
-            String currRole = workerTypes.nextElement();
-            if(isRoleInRoles(currRole,worker.getRoles())){
-                List<String> possibleWorkersOfRole = workers.get(currRole);
-                if(possibleWorkersOfRole == null){
-                    possibleWorkersOfRole = new LinkedList<>();
-                }
-                possibleWorkersOfRole.add(worker.getId());
-            }
+        if(!isRoleInRoles(role, worker.getRoles())){
+            throw new RuntimeException("worker: "+worker.getId()+" doesnt have the role required");
         }
-
+        if(worker.getBranch() != branch)
+            throw new RuntimeException("worker is not in the same branch as the shift");
+        List<String> possibleWorkersOfRole = workers.get(role);
+        if(possibleWorkersOfRole == null){
+            possibleWorkersOfRole = new LinkedList<>();
+        }
+        possibleWorkersOfRole.add(worker.getId());
     }
     public void removeWorker(Worker worker){
         if(!existsInShift(worker)){
@@ -167,9 +175,6 @@ public class ShiftBL {
         }
         throw new RuntimeException("worker has no role in the shift");
     }
-    public void  assignWorkers(Dictionary<String, List<String>> InputWorkers){
-        workers=InputWorkers;
-    }
     public boolean isShiftEmpty(){
         boolean empty = false;
         Enumeration<String> workerTypes = workers.keys();
@@ -178,6 +183,28 @@ public class ShiftBL {
             empty = !workersOfRole.isEmpty();
         }
         return empty;
+    }
+    public boolean isShiftMeetingCriteria(){
+        Enumeration<String> requiredRoles = howMuchWorkerYouNeed.keys();
+        while (requiredRoles.hasMoreElements()){
+            String role = requiredRoles.nextElement();
+            if(workers.get(role) == null)
+                return false;
+            if(workers.get(role).size() < howMuchWorkerYouNeed.get(role))
+                return false;
+        }
+        return true;
+    }
+    public void deleteWorkersOfShift(){
+        this.workers = new Hashtable<>();
+    }
+
+    public boolean didWorkerAddInlay(String id){
+        for(String idCurr: potentialWorkers){
+            if(id.equals(idCurr))
+                return  true;
+        }
+        return false;
     }
 }
 

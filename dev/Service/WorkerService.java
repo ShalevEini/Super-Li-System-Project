@@ -131,6 +131,15 @@ public class WorkerService {
             return result;
         }
     }
+    public Result<BranchSL> getWorkerBranch(String id){
+        try{
+            BranchBL branch = workerFacade.getBranch(id);
+            Result<BranchSL> result = new Result<>(new BranchSL(branch));
+            return result;
+        } catch (Exception e){
+            return new Result<>(e.getMessage());
+        }
+    }
     public void CreateExapmle(){
         try {
             workerFacade.CreateExapmle();
