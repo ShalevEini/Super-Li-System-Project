@@ -1,6 +1,7 @@
 package DomainLayer;
 
 import javax.management.relation.Role;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -282,7 +283,7 @@ public class WorkerFacade {
         roles.add(role);
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("1","HR",b,"treasure solider","Gedera","1",
-                1000,"Full job",new Date(),roles,"1");
+                1000,"Full job",CreateDate(),roles,"1");
         workers.put("1",w);
     }
     public void CreateShiftManager(){
@@ -291,7 +292,7 @@ public class WorkerFacade {
         roles.add(role);
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("2","2",b,"treasure solider","Gedera","1",
-                10000,"Full job",new Date(),roles,"2");
+                10000,"Full job",CreateDate(),roles,"2");
         workers.put("2",w);
         List<RoleBL> roles1=new LinkedList<>();
         RoleBL role1= roleFacade.getRole("Shift manager");
@@ -300,7 +301,7 @@ public class WorkerFacade {
         roles1.add(role2);
         BranchBL b1=branchFacade.getBranch("super1");
         Worker w1=new Worker("3","3",b1,"treasure solider","Gedera","1",
-                10000,"Full job",new Date(),roles1,"3");
+                10000,"Full job",CreateDate(),roles1,"3");
         workers.put("3",w1);
     }
     public  void CreateWorker(){
@@ -309,7 +310,7 @@ public class WorkerFacade {
         roles.add(role);
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("4","4",b,"treasure solider","Gedera","1",
-                10000,"Full job",new Date(),roles,"4");
+                10000,"Full job",CreateDate(),roles,"4");
         workers.put("4",w);
 
         List<RoleBL> roles1=new LinkedList<>();
@@ -317,8 +318,19 @@ public class WorkerFacade {
         roles1.add(role1);
         BranchBL b1=branchFacade.getBranch("super2");
         Worker w1=new Worker("5","5",b1,"treasure solider","Gedera","1",
-                10000,"Full job",new Date(),roles1,"5");
+                10000,"Full job",CreateDate(),roles1,"5");
         workers.put("5",w1);
+    }
+    public Date CreateDate(){
+        Date date = null;
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+             date = sdf.parse("18/05/2005 12:00");
+        }catch (Exception e){
+
+        }
+        return date;
+
     }
     public List<Worker> getAllWorkers() {
         return new ArrayList<>(workers.values());
