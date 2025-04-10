@@ -113,6 +113,8 @@ public class ShiftFacade {
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
         String role1=shift2.getWorkerRoleInShift(worker2);
+        shift1.addWorker(worker2, role1);
+        shift2.addWorker(worker1, role2);
 
         if(!(branch1.equals(branch2)))
             throw new RuntimeException("workers are assigned to only one branch - so you can't switch workers of different branches");
@@ -123,8 +125,7 @@ public class ShiftFacade {
         removeWorkerFromShift(date2,whichShift2,branch2,id2);
         removeWorkerFromShift(date1,whichShift1,branch1,id1);
 
-        shift1.addWorker(worker2, role1);
-        shift2.addWorker(worker1, role2);
+
         List<Worker> result = new LinkedList<>();
         result.add(worker1);
         result.add(worker2);
@@ -138,7 +139,7 @@ public class ShiftFacade {
         if(workerFacade.isWorkerFired(id)){
             throw new RuntimeException("worker is already fired: "+id);
         }
-        shift.removeWorkerForSwitch(workerFacade.getWorker(id));
+        shift.removeWorker(workerFacade.getWorker(id));
         return workerFacade.getWorker(id);
 
     }
