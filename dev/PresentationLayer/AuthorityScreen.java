@@ -12,11 +12,12 @@ public class AuthorityScreen {
     private String LoginId;
     public AuthorityScreen() {
     }
+    public void LoadData(){
+        controller.CreateData();
+    }
     public void LoginScreen() {
         boolean stop=false;
-        System.out.println(new File("test.txt").getAbsolutePath());
-        File file = new File("test.txt");
-        controller.CreateData();
+
 //        System.out.println("Path: " + file.getAbsolutePath());
 //        System.out.println("Exists: " + file.exists());
         Scanner scanner=new Scanner(System.in);
@@ -27,7 +28,8 @@ public class AuthorityScreen {
 //        }catch (Exception e){
 //
 //        }
-        while(!stop){
+        while(!stop)
+        {
             System.out.println("Enter id");
             String id = scanner.nextLine();
             System.out.println("password");
@@ -119,7 +121,6 @@ public class AuthorityScreen {
             System.out.println("2.See Workers Details");
             System.out.println("3.add inlay");
             System.out.println("4.view my shift");
-            System.out.println("5.See Workers Details");
 
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
@@ -172,16 +173,6 @@ public class AuthorityScreen {
                 } catch (Exception e) {
                     System.out.println(e.getMessage());
 
-                }
-            }
-            else if(actionNumber.equals("5")){
-                try {
-                    List<WorkerModel> workerModels=controller.seeWorkersDetails();
-                    for(WorkerModel w:workerModels){
-                        System.out.println(w.toString());
-                    }
-                }catch (Exception e){
-                    System.out.println(e.getMessage());
                 }
             }
             else {
@@ -276,7 +267,8 @@ public class AuthorityScreen {
                     Date date1;
                     try{
                         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-                        date1 = sdf.parse(scanner.next());
+                        String input = scanner.nextLine(); // read full line including spaces
+                        date1 = sdf.parse(input);
                     } catch (Exception e){
                         System.out.println("illegal date");
                         break;
@@ -295,7 +287,8 @@ public class AuthorityScreen {
                     Date date2;
                     try{
                         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-                        date2 = sdf.parse(scanner.next());
+                        String input = scanner.nextLine(); // read full line including spaces
+                        date2 = sdf.parse(input);
 
                     } catch (Exception e){
                         System.out.println("illegal date");
@@ -561,7 +554,8 @@ public class AuthorityScreen {
         Date date;
         try{
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-            date = sdf.parse(scanner.next());
+            String input = scanner.nextLine(); // read full line including spaces
+            date = sdf.parse(input);
         } catch (Exception e){
             System.out.println("illegal date");
             return  null;

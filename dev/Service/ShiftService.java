@@ -118,4 +118,12 @@ public class ShiftService {
             return new Result<ShiftSL>(e.getMessage());
         }
     }
+    public void CreateExapmle(){
+        try {
+            sf.CreateExample();
+        }catch (Exception e){
+
+        }
+    }
+
 }

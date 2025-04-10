@@ -189,6 +189,6 @@ public class BackendController {
     }
 
     public void CreateData(){
-        serviceFactory.getWorkerService().CreateExapmle();
+        serviceFactory.CreateData();
     }
 }

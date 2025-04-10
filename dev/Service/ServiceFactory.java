@@ -15,11 +15,15 @@ public class ServiceFactory {
         this.workerService=new WorkerService(workerFacade);
         ShiftFacade shiftFacade = new ShiftFacade(workerFacade,roleFacade,branchFacade);
         this.shiftService = new ShiftService(shiftFacade);
+        CreateData();
     }
     public WorkerService getWorkerService() {
         return workerService;
     }
     public ShiftService getShiftService(){
         return shiftService;
+    }
+    public void CreateData(){
+        shiftService.CreateExapmle();
     }
 }
