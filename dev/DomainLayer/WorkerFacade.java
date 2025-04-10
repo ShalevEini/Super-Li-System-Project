@@ -136,7 +136,7 @@ public class WorkerFacade {
             List<Worker> WorkersDetails=new ArrayList<>();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
                 if(!entry.getValue().isFire()){
-                    System.out.println(entry.getValue().getId());
+//                    System.out.println(entry.getValue().getId());
                     WorkersDetails.add(entry.getValue());
                 }
             }
