@@ -6,6 +6,7 @@ import Service.ShiftSL;
 
 import java.util.Date;
 import java.util.Dictionary;
+import java.util.Enumeration;
 import java.util.List;
 
 public class ShiftModel {
@@ -66,4 +67,30 @@ public class ShiftModel {
     public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
     }
+    @Override
+    public String toString(){
+        StringBuilder sb = new StringBuilder();
+        sb.append("Shift Details:\n");
+        sb.append("Date: ").append(date).append("\n");
+        sb.append("Shift Type: ").append(whichShift).append("\n");
+        sb.append("Branch: ").append(branch).append("\n");
+        sb.append("Workers:\n");
+        for (Enumeration<String> e = workers.keys(); e.hasMoreElements(); ) {
+            String role = e.nextElement();
+            sb.append("  ").append(role).append(": ").append(workers.get(role)).append("\n");
+        }
+        return sb.toString();
+    }
+    public String howMuchWorkerYouNeed(){
+        StringBuilder sb = new StringBuilder();
+        sb.append("Required Workers:\n");
+        for (Enumeration<String> e = howMuchWorkerYouNeed.keys(); e.hasMoreElements(); ) {
+            String role = e.nextElement();
+            sb.append("  ").append(role).append(": ").append(howMuchWorkerYouNeed.get(role)).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+
 }

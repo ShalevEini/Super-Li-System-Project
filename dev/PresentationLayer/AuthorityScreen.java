@@ -1,6 +1,7 @@
 package PresentationLayer;
 import DomainLayer.ShiftBL;
 
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -44,7 +45,6 @@ public class AuthorityScreen {
     public void whichAuthority(AuthorityModel Authority){
         switch(Authority){
             case HR -> {
-                System.out.println("HR");
                 HRScreen();
             }
             case ShiftManager -> {
@@ -62,6 +62,7 @@ public class AuthorityScreen {
             System.out.println("which action do you want to do");
             System.out.println("1.logout");
             System.out.println("2.add inlay");
+            System.out.println("3.view my shift");
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
             if(actionNumber.equals("1")){
@@ -77,7 +78,8 @@ public class AuthorityScreen {
                 System.out.println("which date?");
                 Date date;
                 try{
-                    date = DateFormat.getInstance().parse(scanner.next());
+                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                    date = sdf.parse(scanner.nextLine());
                 } catch (Exception e){
                     System.out.println("illegal date");
                     break;
@@ -88,10 +90,36 @@ public class AuthorityScreen {
                     System.out.println("illegal choice");
                     break;
                 }
-                controller.addInlay(date, type, LoginId);
-                stop = true;
-            }
-            else {
+                try{
+                    controller.addInlay(date, type, LoginId);
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+
+            } else if (actionNumber.equals("3")) {
+                try {
+                    System.out.println("which date?");
+                    Date date;
+                    try{
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                        date = sdf.parse(scanner.nextLine());
+                    } catch (Exception e){
+                        System.out.println("illegal date");
+                        break;
+                    }
+                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
+                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+                    if(type == null){
+                        System.out.println("illegal choice");
+                        break;
+                    }
+                    ShiftModel shiftModel= controller.ViewShift(LoginId, date, type);
+                    System.out.println(shiftModel.toString());
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+
+                }
+            } else {
                 System.out.println("Invalid action");
             }
         }
@@ -104,6 +132,7 @@ public class AuthorityScreen {
             System.out.println("1.logout");
             System.out.println("2.See Workers Details");
             System.out.println("3.add inlay");
+            System.out.println("4.view my shift");
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
             if(actionNumber.equals("1")){
@@ -140,15 +169,37 @@ public class AuthorityScreen {
                     break;
                 }
                 try{
-                    List<WorkerModel> workers = controller.seeWorkersDetails();
-                    System.out.println(workers);//illegal, talk to roi
-                } catch (Exception e){
+                    controller.addInlay(date, type, LoginId);
+                }catch (Exception e){
                     System.out.println(e.getMessage());
                 }
+            } else if (actionNumber.equals("4")) {
+                try {
+                    System.out.println("which date?");
+                    Date date;
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                        date = sdf.parse(scanner.nextLine());
+                    } catch (Exception e) {
+                        System.out.println("illegal date");
+                        break;
+                    }
+                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
+                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+                    if (type == null) {
+                        System.out.println("illegal choice");
+                        break;
+                    }
+                    ShiftModel shiftModel = controller.ViewShift(LoginId, date, type);
+                    System.out.println(shiftModel.toString());
+                } catch (Exception e) {
+                    System.out.println(e.getMessage());
+
+                }
             }
-
-
-
+            else {
+                System.out.println("Invalid action");
+            }
 
         }
 
@@ -170,6 +221,8 @@ public class AuthorityScreen {
             System.out.println("10.Remove worker from shift");
             System.out.println("11.Delete shift");
             System.out.println("12.Add shift");
+            System.out.println("13.Add Worker to shift");
+            System.out.println("14.View shift");
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
             if(actionNumber.equals("1")){
@@ -286,6 +339,8 @@ public class AuthorityScreen {
                         System.out.println("illegal choice");
                         break;
                     }
+                    ShiftModel shift=controller.ViewShiftHR(date,type,branch);
+                    System.out.println(shift.howMuchWorkerYouNeed());
                     boolean legalShift = false;
                     boolean finish = false;
                     while (!finish){
@@ -390,6 +445,58 @@ public class AuthorityScreen {
                 } catch (Exception e){
                     System.out.println(e.getMessage());
                 }
+            } else if (actionNumber.equals("13")) {
+                try{
+                    System.out.println("what is the shift's branch");
+                    String branch = scanner.nextLine();
+                    System.out.println("what is the date");
+                    Date date;
+                    try{
+                        date = DateFormat.getInstance().parse(scanner.next());
+                    } catch (Exception e){
+                        System.out.println("illegal date");
+                        break;
+                    }
+                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
+                    ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+                    if(type == null){
+                        System.out.println("illegal choice");
+                        break;
+                    }
+                    System.out.println("enter worker id to view assignments");
+                    String id = scanner.nextLine();
+                    if(!controller.didWorkerAddInlay(id, date, branch , type))
+                        System.out.println("alert: "+id+" did not submit inlay to shift");
+                    System.out.println("choose role in the shift for:" + id);
+                    System.out.println(controller.getAllTheWorkersRoles(id));
+                    String role = scanner.next();
+                    controller.tryToAssignWorkerToShift(id, role, date, type, branch);
+                } catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
+            }
+            else if (actionNumber.equals("14")) {
+                System.out.println("which date?");
+                Date date;
+                try {
+                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                    date = sdf.parse(scanner.nextLine());
+                } catch (Exception e) {
+                    System.out.println("illegal date");
+                    break;
+                }
+                System.out.println("whichShift?\n1 - day shift\n2- night shift");
+                ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+                if (type == null) {
+                    System.out.println("illegal choice");
+                    break;
+                }
+                System.out.println("enter branch");
+                String branch = scanner.nextLine();
+                System.out.println(controller.ViewShiftHR(date, type, branch));
+            }
+            else {
+                System.out.println("Invalid action");
             }
 
 
@@ -432,12 +539,15 @@ public class AuthorityScreen {
         List<String> roles=controller.getAllTheRoles();
         List<String> WorkerRoles=new ArrayList<>();
         for(String role:roles){
-            System.out.println("those the worker do this role: "+role);
-            System.out.println("answer Yes or No");
-            String answer = scanner.nextLine();
-            if(answer.equals("Yes")){
-                WorkerRoles.add(role);
+            if(!role.equals("HR")){
+                System.out.println("those the worker do this role: "+role);
+                System.out.println("answer Yes or No");
+                String answer = scanner.nextLine();
+                if(answer.equals("Yes")){
+                    WorkerRoles.add(role);
+                }
             }
+
         }
         return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password);
     }

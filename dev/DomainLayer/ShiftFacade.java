@@ -27,6 +27,9 @@ public class ShiftFacade {
         boolean found = false;
         ShiftBL toReturn = null;
         List<ShiftBL> shiftsToSearch = shiftList.get(branch);
+        if(shiftsToSearch == null){
+            throw new RuntimeException("shift list is empty");
+        }
         for(ShiftBL shift: shiftsToSearch){
             if(shift.getDate().equals(date) && shift.getWhichShift().equals(shiftType)){
                 toReturn = shift;
@@ -114,6 +117,7 @@ public class ShiftFacade {
     public boolean isLoggedIn(String id){
         return workerFacade.isLoggedIn(id);
     }
+
     public Worker tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
         BranchBL currBranch = branchFacade.getBranch(branch);
         roleFacade.getRole(role);
@@ -138,6 +142,17 @@ public class ShiftFacade {
         workerFacade.getWorker(id);
         ShiftBL shiftBL = searchForShifts(branchFacade.getBranch(branch), date, type);
         return shiftBL.didWorkerAddInlay(id);
+    }
+    public ShiftBL ViewShift(String id, Date date,ShiftBL.shiftType type){
+        ShiftBL shiftBL = searchForShifts(workerFacade.getBranch(id), date, type);
+        if(!shiftBL.isWorkerInShift(workerFacade.getWorker(id)))
+            throw new RuntimeException("you can only view worker in a submitted shift");
+        return shiftBL;
+    }
+    public ShiftBL ViewShiftHR(Date date,ShiftBL.shiftType type,String branch){
+        BranchBL branchBL = branchFacade.getBranch(branch);
+        ShiftBL shiftBL = searchForShifts(branchBL, date, type);
+        return shiftBL;
     }
     public void CreateExample(){
         workerFacade.CreateExapmle();

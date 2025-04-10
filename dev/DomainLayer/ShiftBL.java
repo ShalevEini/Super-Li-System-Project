@@ -206,5 +206,8 @@ public class ShiftBL {
         }
         return false;
     }
+    public boolean isWorkerInShift(Worker worker){
+        return existsInShift(worker);
+    }
 }
 

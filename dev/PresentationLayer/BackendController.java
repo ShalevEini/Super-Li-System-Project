@@ -164,6 +164,22 @@ public class BackendController {
             throw new RuntimeException(result.getErrorMessage());
         return result.getData();
     }
+    public ShiftModel ViewShift(String id, Date date,ShiftBL.shiftType type) {
+        Result<ShiftSL> result = serviceFactory.getShiftService().ViewShift(id, date, type);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return new ShiftModel(result.getData());
+
+    }
+    public ShiftModel ViewShiftHR(Date date,ShiftBL.shiftType type,String branch) {
+        Result<ShiftSL> result = serviceFactory.getShiftService().ViewShiftHR(date, type,branch);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return new ShiftModel(result.getData());
+
+    }
     public void CreateData(){
         serviceFactory.getWorkerService().CreateExapmle();
     }

@@ -100,4 +100,22 @@ public class ShiftService {
             throw new RuntimeException(result.getErrorMessage());
         return result;
     }
+    public Result<ShiftSL> ViewShift(String id, Date date,ShiftBL.shiftType type){
+        try {
+            ShiftBL shiftBL= sf.ViewShift(id, date, type);
+            ShiftSL shiftSL=new ShiftSL(shiftBL);
+            return new Result<>(shiftSL);
+        }catch (Exception e){
+            return new Result<ShiftSL>(e.getMessage());
+        }
+    }
+    public Result<ShiftSL> ViewShiftHR(Date date,ShiftBL.shiftType type,String branch){
+        try {
+            ShiftBL shiftBL= sf.ViewShiftHR(date, type,branch);
+            ShiftSL shiftSL=new ShiftSL(shiftBL);
+            return new Result<>(shiftSL);
+        }catch (Exception e){
+            return new Result<ShiftSL>(e.getMessage());
+        }
+    }
 }
