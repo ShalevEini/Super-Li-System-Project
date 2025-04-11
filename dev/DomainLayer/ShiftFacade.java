@@ -113,8 +113,7 @@ public class ShiftFacade {
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
         String role1=shift2.getWorkerRoleInShift(worker2);
-        shift1.addWorker(worker2, role1);
-        shift2.addWorker(worker1, role2);
+
 
         if(!(branch1.equals(branch2)))
             throw new RuntimeException("workers are assigned to only one branch - so you can't switch workers of different branches");
@@ -122,6 +121,8 @@ public class ShiftFacade {
             throw new RuntimeException("both shifts are equal - cannot switch workers in the same shifts");
         if(!shift1.getWorkerRoleInShift(worker1).equals(shift2.getWorkerRoleInShift(worker2)))
             throw new RuntimeException("you can only switch worker shifts if they have the same role in the shift");
+        shift1.addWorker(worker2, role1);
+        shift2.addWorker(worker1, role2);
         removeWorkerFromShift(date2,whichShift2,branch2,id2);
         removeWorkerFromShift(date1,whichShift1,branch1,id1);
 
@@ -213,9 +214,11 @@ public class ShiftFacade {
         List<String> s1=new LinkedList<>();
         s1.add("2");
         a1.put("Shift manager",s1);
-        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch1, l1,7);
+        BranchBL branch2 = branchFacade.getBranch("super2");
+
+        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch2, l1,7);
         shiftBLS.add(shift2);
-        shiftList.put(branch1, shiftBLS);
+        shiftList.put(branch2, shiftBLS);
 
 
 
