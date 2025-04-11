@@ -93,11 +93,11 @@ public class AuthorityScreen {
             else if(actionNumber.equals("2")){
                 Date date=getDate();
                 if(date==null){
-                    break;
+                    continue;
                 }
                 ShiftBL.shiftType type=getShiftBL();
                 if(type==null){
-                    break;
+                    continue;
                 }
                 try{
                     controller.addInlay(date, type, LoginId);
@@ -109,11 +109,12 @@ public class AuthorityScreen {
                 try {
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
+
                     }
                     ShiftModel shiftModel= controller.ViewShift(LoginId, date, type);
                     System.out.println(shiftModel.toString());
@@ -160,11 +161,12 @@ public class AuthorityScreen {
                 System.out.println("please specify the date of shift in which you are shift manager");
                 Date date=getDate();
                 if(date==null){
-                    break;
+                    continue;
                 }
                 ShiftBL.shiftType type=getShiftBL();
                 if(type==null){
-                    break;
+                    continue;
+
                 }
 
                 try{
@@ -176,11 +178,11 @@ public class AuthorityScreen {
                 try {
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     ShiftModel shiftModel = controller.ViewShift(LoginId, date, type);
                     System.out.println(shiftModel.toString());
@@ -285,13 +287,13 @@ public class AuthorityScreen {
                         date1 = sdf.parse(input);
                     } catch (Exception e){
                         System.out.println("illegal date");
-                        break;
+                        continue;
                     }
                     System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
                     if(type1 == null){
                         System.out.println("illegal choice");
-                        break;
+                        continue;
                     }
                     System.out.println("give Id of worker number 2");
                     String id2 = scanner.nextLine();
@@ -306,13 +308,13 @@ public class AuthorityScreen {
 
                     } catch (Exception e){
                         System.out.println("illegal date");
-                        break;
+                        continue;
                     }
                     System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type2 = parseShiftType(scanner.nextLine());
                     if(type2 == null){
                         System.out.println("illegal choice");
-                        break;
+                        continue;
                     }
                     BranchModel branch1 = controller.getWorkerBranch(id1);
                     BranchModel branch2 = controller.getWorkerBranch(id2);
@@ -327,11 +329,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     ShiftModel shift=controller.ViewShiftHR(date,type,branch);
                     System.out.println(shift.howMuchWorkerYouNeed());
@@ -366,12 +368,12 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
 //                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     System.out.println("id of worker to remove from shift");
                     String id = scanner.nextLine();
@@ -385,11 +387,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     controller.deleteShift(date, type, branch);
                 }  catch (Exception e){
@@ -401,11 +403,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     Dictionary<String, Integer> howMuchYouNeed = new Hashtable<>();
                     boolean finish = false;
@@ -446,11 +448,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
-                        break;
+                        continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
-                        break;
+                        continue;
                     }
                     System.out.println("enter worker id to view assignments");
                     String id = scanner.nextLine();
@@ -467,15 +469,20 @@ public class AuthorityScreen {
             else if (actionNumber.equals("14")) {
                 Date date=getDate();
                 if(date==null){
-                    break;
+                    continue;
                 }
                 ShiftBL.shiftType type=getShiftBL();
                 if(type==null){
-                    break;
+                    continue;
                 }
                 System.out.println("enter branch");
                 String branch = scanner.nextLine();
-                System.out.println(controller.ViewShiftHR(date, type, branch));
+                try {
+                    System.out.println(controller.ViewShiftHR(date, type, branch));
+
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                }
             }
             else {
                 System.out.println("Invalid action");
@@ -520,16 +527,26 @@ public class AuthorityScreen {
         String password = scanner.nextLine();
         List<String> roles=controller.getAllTheRoles();
         List<String> WorkerRoles=new ArrayList<>();
+        System.out.println("these are the roles:");
         for(String role:roles){
             if(!role.equals("HR")){
-                System.out.println("those the worker do this role: "+role);
-                System.out.println("answer Yes or No");
-                String answer = scanner.nextLine();
-                if(answer.equals("Yes")){
-                    WorkerRoles.add(role);
-                }
+                System.out.println(role);
             }
 
+        }
+        boolean stop =false;
+        while(!stop){
+            System.out.println("enter role if you want to stop write stop");
+            String role = scanner.nextLine();
+            if(role.equals("HR")){
+                System.out.println("you can not be HR");
+            }
+            else if(role.equals("stop")){
+                stop =true;
+            }
+            else {
+                WorkerRoles.add(role);
+            }
         }
         return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password);
     }

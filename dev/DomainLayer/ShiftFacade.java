@@ -216,9 +216,10 @@ public class ShiftFacade {
         a1.put("Shift manager",s1);
         BranchBL branch2 = branchFacade.getBranch("super2");
 
-        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch2, l1,7);
+        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch1, l1,7);
         shiftBLS.add(shift2);
-        shiftList.put(branch2, shiftBLS);
+
+        shiftList.put(branch1, shiftBLS);
 
 
 
