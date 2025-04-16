@@ -3,7 +3,7 @@ package Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class Delivery {
+public class TransportSL {
     private Time dateTime;
     private Site source;
     private List<Site> destinations;
@@ -11,20 +11,21 @@ public class Delivery {
     private Driver driver;
 
 
-    public boolean assignTruckToDelivery(Delivery delivery, Truck truck) {
+    public boolean assignTruckToTransport(TransportSL transport, TruckSL truck) {
         return truck.getMaxWeight() >= truck.getNetWeight();
     }
 
-    public boolean assignDriverToDelivery(Delivery delivery, Driver driver, Truck truck) {
+    public boolean assignDriverToTransport(TransportSL transport, DriverSL driver, TruckSL truck) {
         return driver.getLicenseType().equals(truck.getRequiredLicenseType());
     }
 
-    public boolean validateDelivery(Delivery delivery) {
+    public boolean validateTransport(TransportSL transport) {
         // example logic
-        return delivery.getSource() != null && !delivery.getDestinations().isEmpty();
+        return transport.getSource() != null && !transport.getDestinations().isEmpty();
     }
 
-    public void saveDelivery(Delivery delivery) {
+
+    public void saveTransport(Transport transport) {
         // save to DB or file system
     }
 }

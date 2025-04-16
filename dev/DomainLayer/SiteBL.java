@@ -9,6 +9,7 @@ public class Site {
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.contact = contact;
+
     }
 
     // Getters and Setters

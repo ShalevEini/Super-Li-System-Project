@@ -1,9 +1,9 @@
 package PresentationLayer;
 
-public class DeliveryScreen {
-    private DeliveryController deliveryController;
+public class TransportScreen {
+    private TransportController transportController;
 
-    public void displayDeliveryForm() {
+    public void displayTransportForm() {
         // Show GUI form logic
     }
 
@@ -12,6 +12,7 @@ public class DeliveryScreen {
     }
 
     public void refresh() {
+        System.out.println("Screen refreshed.");
         // Refresh screen logic
     }
 }
