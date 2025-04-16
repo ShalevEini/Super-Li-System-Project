@@ -58,7 +58,7 @@ class WorkerFacadeTest {
             workerFacade.addWorker("102", "Dan", "notExistingBranch", "BankName", "BankBranch", "123", 4000.0,
                     "Full-Time", List.of("storekeeper"), "password123");
         });
-        assertEquals("Branch not found", exception.getMessage());
+        assertEquals("Branch does'not exists", exception.getMessage());
     }
 
     @Test
@@ -86,7 +86,7 @@ class WorkerFacadeTest {
             workerFacade.addWorker("105", "Gili", "super1", "BankName", "BankBranch", "123", 4000.0,
                     "Full-Time", List.of("NotARole"), "password123");
         });
-        assertEquals("Role not found", exception.getMessage());
+        assertEquals("Role does not exist", exception.getMessage());
     }
 
     @Test
@@ -433,7 +433,7 @@ class WorkerFacadeTest {
         RuntimeException ex = assertThrows(RuntimeException.class, () -> {
             workerFacade.addWorkerRole("NotARole", "4");
         });
-        assertEquals("Role not found", ex.getMessage());
+        assertEquals("Role does not exist", ex.getMessage());
     }
     @Test
     public void addWorkerRole_AlreadyHasRole_ThrowsException() {

@@ -24,7 +24,7 @@ public class ShiftFacade {
         }
     }
 
-    private ShiftBL searchForShifts(BranchBL branch, Date date, ShiftBL.shiftType shiftType){
+    public ShiftBL searchForShifts(BranchBL branch, Date date, ShiftBL.shiftType shiftType){
         boolean found = false;
         ShiftBL toReturn = null;
         List<ShiftBL> shiftsToSearch = shiftList.get(branch);
@@ -46,11 +46,17 @@ public class ShiftFacade {
         checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();
+        boolean hasShiftManager = false;
         while(workerTypes.hasMoreElements()){
             String currRole = workerTypes.nextElement();
             if(!roleFacade.isExistingRole(currRole)){
                 throw new IllegalArgumentException("non existing role:"+ currRole);
             }
+            if(!hasShiftManager)
+                hasShiftManager = currRole.equals("Shift manager");
+        }
+        if(!hasShiftManager){
+            howMuchWorkerYouNeed.put("Shift manager", 1);//each shift needs at least 1
         }
         Dictionary<String, List<String>> workers = new Hashtable<>();
         ShiftBL newShift = new ShiftBL(workers, date, whichShift, currBranch, howMuchWorkerYouNeed,HowMuchTimeTheShift);
@@ -122,11 +128,28 @@ public class ShiftFacade {
         if(!shift1.getWorkerRoleInShift(worker1).equals(shift2.getWorkerRoleInShift(worker2)))
             throw new RuntimeException("you can only switch worker shifts if they have the same role in the shift");
         shift1.addWorker(worker2, role1);
-        shift2.addWorker(worker1, role2);
-        removeWorkerFromShift(date2,whichShift2,branch2,id2);
-        removeWorkerFromShift(date1,whichShift1,branch1,id1);
-
-
+        try {
+            shift2.addWorker(worker1, role2);//if adding the 2nd doesnt work, cancel the addition of the first
+        } catch(Exception e) {
+            removeWorkerFromShift(date1, whichShift1, branch1, id2);//cancel all changes till now
+            throw new RuntimeException(e.getMessage());
+        }
+        //succesfully added both
+        try{
+            removeWorkerFromShift(date2,whichShift2,branch2,id2);
+        } catch (Exception e){
+            removeWorkerFromShift(date1, whichShift1, branch1, id2);
+            removeWorkerFromShift(date2, whichShift2, branch2, id1);
+            throw new RuntimeException(e.getMessage());
+        }
+        try{
+            removeWorkerFromShift(date1,whichShift1,branch1,id1);
+        } catch(Exception e) {//in this exception all previous changes should be cancelled
+            shift2.addWorker(worker2, role2);
+            removeWorkerFromShift(date1, whichShift1, branch1, id2);
+            removeWorkerFromShift(date2, whichShift2, branch2, id1);
+            throw new RuntimeException(e.getMessage());
+        }
         List<Worker> result = new LinkedList<>();
         result.add(worker1);
         result.add(worker2);
@@ -190,39 +213,16 @@ public class ShiftFacade {
     }
     public void CreateExample(){
         workerFacade.CreateExapmle();
-        BranchBL branch1 = branchFacade.getBranch("super1");
-        List<ShiftBL> shiftBLS = new LinkedList<>();
         Calendar cal1 = Calendar.getInstance();
         cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l=new Hashtable<>();
-        l.put("Shift manager",1);
-
-        Hashtable<String,List<String>> a=new Hashtable<>();
-        List<String> s=new LinkedList<>();
-        s.add("3");
-        a.put("Shift manager",s);
-        l.put("Shift manager",1);
-        ShiftBL shift1 = new ShiftBL(a, cal1.getTime(), ShiftBL.shiftType.Night, branch1, l,7);
-        shiftBLS.add(shift1);
+        l.put("storekeeper",1);
+        addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
 
         cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l1=new Hashtable<>();
-        l1.put("Shift manager",1);
-        Hashtable<String,List<String>> a1=new Hashtable<>();
-        List<String> s1=new LinkedList<>();
-        s1.add("2");
-        a1.put("Shift manager",s1);
-        BranchBL branch2 = branchFacade.getBranch("super2");
-
-        ShiftBL shift2 = new ShiftBL(a1, cal1.getTime(), ShiftBL.shiftType.Day, branch1, l1,7);
-        shiftBLS.add(shift2);
-
-        shiftList.put(branch1, shiftBLS);
-
-
-
-
+        addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
     }
 }

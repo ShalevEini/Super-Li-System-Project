@@ -324,17 +324,17 @@ public class AuthorityScreen {
                     System.out.println(e.getMessage());
                 }
             } else if (actionNumber.equals("9")) {
+                System.out.println("what is the shift's branch");
+                String branch = scanner.nextLine();
+                Date date=getDate();
+                if(date==null){
+                    continue;
+                }
+                ShiftBL.shiftType type=getShiftBL();
+                if(type==null){
+                    continue;
+                }
                 try{
-                    System.out.println("what is the shift's branch");
-                    String branch = scanner.nextLine();
-                    Date date=getDate();
-                    if(date==null){
-                        continue;
-                    }
-                    ShiftBL.shiftType type=getShiftBL();
-                    if(type==null){
-                        continue;
-                    }
                     ShiftModel shift=controller.ViewShiftHR(date,type,branch);
                     System.out.println(shift.howMuchWorkerYouNeed());
                     boolean legalShift = false;
@@ -360,7 +360,11 @@ public class AuthorityScreen {
                         controller.deleteWorkersOfShift(date, type, branch);
                     }
                 } catch (Exception e){
-                    System.out.println(e.getMessage());
+                    try{
+                        controller.deleteWorkersOfShift(date, type, branch);//error in adding to shify should revert the shift to beginning empty
+                    } catch (Exception e1){
+                        System.out.println(e1.getMessage());
+                    }
                 }
             } else if (actionNumber.equals("10")) {
                 try{
