@@ -1,5 +1,5 @@
 package Service;
 
-public class Item {
+public class ItemSL {
     // Define item details
 }

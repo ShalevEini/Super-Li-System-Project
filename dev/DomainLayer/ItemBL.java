@@ -1,5 +1,6 @@
-package domainLayer;
+package DomainLayer;
 
-public class Item {
+public class ItemBL {
+    private String itemName;
     // Define item details
 }

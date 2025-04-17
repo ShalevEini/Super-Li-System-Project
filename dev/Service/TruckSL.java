@@ -1,6 +1,6 @@
 package Service;
 
-public class Truck {
+public class TruckSL {
     private int truckID;
     private int licensePlate;
     private String model;

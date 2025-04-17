@@ -1,11 +1,11 @@
 package DomainLayer;
 
-public class ShippingArea {
+public class ShippingAreaBL {
     private String areaName;
     private String description;
     private String contact;
 
-    public ShippingArea(String areaName, String description, String contact) {
+    public ShippingAreaBL(String areaName, String description, String contact) {
         this.areaName = areaName;
         this.description = description;
         this.contact = contact;

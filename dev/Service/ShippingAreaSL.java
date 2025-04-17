@@ -1,11 +1,11 @@
 package Service;
 
-public class ShippingArea {
+public class ShippingAreaSL {
     private String areaName;
     private String description;
     private String contact;
 
-    public ShippingArea(String areaName, String description, String contact) {
+    public ShippingAreaSL(String areaName, String description, String contact) {
         this.areaName = areaName;
         this.description = description;
         this.contact = contact;

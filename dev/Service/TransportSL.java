@@ -1,14 +1,13 @@
 package Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class TransportSL {
     private Time dateTime;
-    private Site source;
-    private List<Site> destinations;
-    private Truck truck;
-    private Driver driver;
+    private SiteSL source;
+    private List<SiteSL> destinations;
+    private TruckSL truck;
+    private DriverSL driver;
 
 
     public boolean assignTruckToTransport(TransportSL transport, TruckSL truck) {

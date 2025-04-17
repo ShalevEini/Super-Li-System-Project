@@ -1,6 +1,6 @@
 package Service;
 
-public class Driver {
+public class DriverSL {
     private String name;
     private String licenseType;
 

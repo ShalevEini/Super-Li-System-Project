@@ -3,6 +3,10 @@ package PresentationLayer;
 public class TransportScreen {
     private TransportController transportController;
 
+    public TransportScreen() {
+        this.transportController = new TransportController();
+    }
+
     public void displayTransportForm() {
         // Show GUI form logic
     }
@@ -13,6 +17,5 @@ public class TransportScreen {
 
     public void refresh() {
         System.out.println("Screen refreshed.");
-        // Refresh screen logic
     }
 }

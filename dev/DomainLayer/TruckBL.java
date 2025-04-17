@@ -1,21 +1,44 @@
 package DomainLayer;
 
-public class Truck {
+public class TruckBL {
     private int truckID;
-    private int licensePlate;
+    private String licensePlate;
     private String model;
-    private int netWeight;
-    private int maxWeight;
+    private double netWeight;
+    private double maxWeight;
     private String requiredLicenseType;
 
-    // Getters, setters, constructor(s)
-
-    public Truck(int truckID, int licensePlate, String model, int netWeight, int maxWeight, String requiredLicenseType) {
+    public TruckBL(int truckID, String licensePlate, String model, double netWeight, double maxWeight, String requiredLicenseType) {
         this.truckID = truckID;
         this.licensePlate = licensePlate;
         this.model = model;
         this.netWeight = netWeight;
         this.maxWeight = maxWeight;
         this.requiredLicenseType = requiredLicenseType;
+    }
+
+    // Getters
+
+    public int getTruckID() {
+        return truckID;
+    }
+    public String getLicensePlate() {
+        return licensePlate;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public double getNetWeight() {
+        return netWeight;
+    }
+
+    public double getMaxWeight() {
+        return maxWeight;
+    }
+
+    public String getRequiredLicenseType() {
+        return requiredLicenseType;
     }
 }

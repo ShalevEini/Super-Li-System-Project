@@ -1,30 +1,92 @@
 package DomainLayer;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
 
 public class TransportBL {
-    private Time dateTime;
-    private Site source;
-    private List<Site> destinations;
-    private Truck truck;
-    private Driver driver;
+    private LocalDateTime dateTime;
+    private SiteBL source;
+    private List<SiteBL> destinations;
+    private TruckBL truck;
+    private DriverBL driver;
+    private double actualWeight;
+    private List<String> itemIds;
+    private String shippingZone;
+    private int transportId;
 
-
-    public boolean assignTruckToTransport(TransportBL transport, TruckBL truck) {
-        return truck.getMaxWeight() >= truck.getNetWeight();
+    public TransportBL(int transportId, LocalDateTime dateTime, TruckBL truck, DriverBL driver,
+                       SiteBL source, List<SiteBL> destinations, String shippingZone) {
+        this.transportId = transportId;
+        this.dateTime = dateTime;
+        this.truck = truck;
+        this.driver = driver;
+        this.source = source;
+        this.destinations = destinations;
+        this.itemIds = new ArrayList<>();
+        this.shippingZone = shippingZone;
+        validateTransport();
     }
 
-    public boolean assignDriverToTransport(TransportBL transport, DriverBL driver, TruckBL truck) {
-        return driver.getLicenseType().equals(truck.getRequiredLicenseType());
+    private void validateTransport() {
+        if (!driver.canDriveTruck(truck)) {
+            throw new IllegalArgumentException("Driver's license doesn't match truck requirements");
+        }
+        if (destinations == null || destinations.isEmpty()) {
+            throw new IllegalArgumentException("Transport must have at least one destination");
+        }
     }
 
-    public boolean validateTransport(TransportBL transport) {
-        // example logic
-        return transport.getSource() != null && !transport.getDestinations().isEmpty();
+    public void setActualWeight(double weight) {
+        if (weight > truck.getMaxWeight()) {
+            throw new IllegalArgumentException("Weight exceeds truck's maximum capacity");
+        }
+        this.actualWeight = weight;
     }
 
-    public void saveTransport(TransportBL transport) {
-        // save to DB or file system
+    public void addItem(String itemId) {
+        itemIds.add(itemId);
+    }
+
+    public boolean validateWeight() {
+        return actualWeight <= truck.getMaxWeight();
+    }
+
+    // Getters
+    public int getTransportId() {
+        return transportId;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public SiteBL getSource() {
+        return source;
+    }
+
+    public List<SiteBL> getDestinations() {
+        return destinations;
+    }
+
+    public TruckBL getTruck() {
+        return truck;
+    }
+
+    public DriverBL getDriver() {
+        return driver;
+    }
+
+    public double getActualWeight() {
+        return actualWeight;
+    }
+
+    public List<String> getItemIds() {
+        return itemIds;
+    }
+
+    public String getShippingZone() {
+        return shippingZone;
     }
 }
