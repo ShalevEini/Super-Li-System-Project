@@ -31,7 +31,7 @@ public class ShiftFacadeTest {
             cal1.set(Calendar.MILLISECOND, 0);
             shiftFacade.addInlay(cal1.getTime(), ShiftBL.shiftType.Night, "101");
         });
-        assertEquals("shift not found with date: Fri Feb 02 00:00:00 CET 2024 and type: Night", exception.getMessage());
+        assertEquals("shift not found with date: Fri Feb 02 00:00:00 IST 2024 and type: Night", exception.getMessage());
     }
     @Test
     public void addInlayWork(){

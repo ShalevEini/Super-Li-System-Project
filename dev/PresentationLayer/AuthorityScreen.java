@@ -152,7 +152,10 @@ public class AuthorityScreen {
                 try {
                     List<WorkerModel> workerModels=controller.seeWorkersDetails();
                     for(WorkerModel w:workerModels){
-                        System.out.println(w.toString());
+                        if(!w.getName().equals("1")){
+                            System.out.println(w.toString());
+
+                        }
                     }
                 }catch (Exception e){
                     System.out.println(e.getMessage());
