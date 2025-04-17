@@ -32,7 +32,7 @@ public class ShiftFacade {
             throw new RuntimeException("shift list is empty");
         }
         for(ShiftBL shift: shiftsToSearch){
-            if(shift.getDate().equals(date) && shift.getWhichShift().equals(shiftType)){
+            if(isSameDay(shift.getDate(),date) && shift.getWhichShift().equals(shiftType)){
                 toReturn = shift;
                 found = true;
                 break;
@@ -42,6 +42,8 @@ public class ShiftFacade {
             throw new RuntimeException("shift not found with date: "+date+" and type: "+shiftType);
         return toReturn;
     }
+
+
     public ShiftBL addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
         checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
@@ -224,5 +226,15 @@ public class ShiftFacade {
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l1=new Hashtable<>();
         addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
+    }
+    public  boolean isSameDay(Date d1, Date d2) {
+        Calendar c1 = Calendar.getInstance();
+        c1.setTime(d1);
+        Calendar c2 = Calendar.getInstance();
+        c2.setTime(d2);
+
+        return c1.get(Calendar.YEAR) == c2.get(Calendar.YEAR) &&
+                c1.get(Calendar.MONTH) == c2.get(Calendar.MONTH) &&
+                c1.get(Calendar.DAY_OF_MONTH) == c2.get(Calendar.DAY_OF_MONTH);
     }
 }
