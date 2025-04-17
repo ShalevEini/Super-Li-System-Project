@@ -45,11 +45,16 @@ public class ShiftFacade {
         BranchBL currBranch = branchFacade.getBranch(branch);
         Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();
         boolean hasShiftManager = false;
+        boolean isGood=true;
         try{
             searchForShifts(currBranch, date, whichShift);
-            throw new RuntimeException("already exist in the date with same type");
+            isGood=false;
         } catch (Exception ignored){
             //exception should occur, since wasnt invoked earlier it is an exception of not found shift, which should happen
+        }
+        if(!isGood){
+            throw new RuntimeException("already exist in the date with same type");
+
         }
         while(workerTypes.hasMoreElements()){
             String currRole = workerTypes.nextElement();
@@ -99,7 +104,7 @@ public class ShiftFacade {
         BranchBL currBranch = branchFacade.getBranch(branch);
         List<ShiftBL> shiftsToSearch = shiftList.get(currBranch);
         for(ShiftBL shift: shiftsToSearch){
-            if(shift.getDate().equals(date) && shift.getWhichShift().equals(whichShift)){
+            if(isSameDay(date,shift.getDate()) && shift.getWhichShift().equals(whichShift)){
                 if(shift.WasTheShiftSubmitted())//cannot remove a shift once workers were assigned to it
                     throw new RuntimeException("cannot remove a shift once submitted");
                 shiftsToSearch.remove(shift);//i want unit test to see if it works

@@ -282,10 +282,10 @@ public class AuthorityScreen {
                     System.out.println("give Id of worker number 1");
                     String id1 = scanner.nextLine();
                     System.out.println("give the date of the shift worker 1 was assigned to");
-                    System.out.println("format dd/MM/yyyy HH:mm");
+                    System.out.println("format dd/MM/yyyy");
                     Date date1;
                     try{
-                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
                         String input = scanner.nextLine(); // read full line including spaces
                         date1 = sdf.parse(input);
                     } catch (Exception e){
@@ -301,11 +301,11 @@ public class AuthorityScreen {
                     System.out.println("give Id of worker number 2");
                     String id2 = scanner.nextLine();
                     System.out.println("give the date of the shift worker 2 was assigned to");
-                    System.out.println("format dd/MM/yyyy HH:mm");
+                    System.out.println("format dd/MM/yyyy");
 
                     Date date2;
                     try{
-                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
                         String input = scanner.nextLine(); // read full line including spaces
                         date2 = sdf.parse(input);
 
@@ -329,7 +329,7 @@ public class AuthorityScreen {
             } else if (actionNumber.equals("9")) {
                 System.out.println("what is the shift's branch");
                 String branch = scanner.nextLine();
-                Date date=getDate();
+                Date date=getDateDay();
                 if(date==null){
                     continue;
                 }
@@ -373,7 +373,7 @@ public class AuthorityScreen {
                 try{
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    Date date=getDate();
+                    Date date=getDateDay();
                     if(date==null){
                         continue;
                     }
@@ -392,7 +392,7 @@ public class AuthorityScreen {
                 try {
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    Date date=getDate();
+                    Date date=getDateDay();
                     if(date==null){
                         continue;
                     }
@@ -453,7 +453,7 @@ public class AuthorityScreen {
                 try{
                     System.out.println("what is the shift's branch");
                     String branch = scanner.nextLine();
-                    Date date=getDate();
+                    Date date=getDateDay();
                     if(date==null){
                         continue;
                     }
@@ -474,7 +474,7 @@ public class AuthorityScreen {
                 }
             }
             else if (actionNumber.equals("14")) {
-                Date date=getDate();
+                Date date=getDateDay();
                 if(date==null){
                     continue;
                 }
@@ -596,6 +596,21 @@ public class AuthorityScreen {
         Date date;
         try{
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+            String input = scanner.nextLine(); // read full line including spaces
+            date = sdf.parse(input);
+        } catch (Exception e){
+            System.out.println("illegal date");
+            return  null;
+        }
+        return date;
+    }
+    public Date getDateDay(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("what is the date");
+        System.out.println("format dd/MM/yyyy");
+        Date date;
+        try{
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
             String input = scanner.nextLine(); // read full line including spaces
             date = sdf.parse(input);
         } catch (Exception e){

@@ -154,7 +154,12 @@ public class ShiftBL {
                         if(howMuchWorkerYouNeed.get(role) > workersOfRole.size() - 1)
                             throw new RuntimeException("you cannot remove the worker since without him there won't be enough mandatory workers of role: "+role);
                     }
+
                     workersOfRole.remove(worker.getId());
+                    if(workersOfRole.size() == 0)
+                    {
+                        workers.remove(role);
+                    }
                     break;//can only be assigned once to shift
                 }
             }
