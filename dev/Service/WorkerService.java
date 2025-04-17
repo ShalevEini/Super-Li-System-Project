@@ -156,6 +156,14 @@ public class WorkerService {
 
         }
     }
+    public void LoadDefultData(){
+        try {
+            workerFacade.LoadDefultData();
+        }catch (Exception e){
+
+        }
+    }
+
 
 
 }

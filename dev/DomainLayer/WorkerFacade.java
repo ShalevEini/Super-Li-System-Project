@@ -13,6 +13,7 @@ public class WorkerFacade {
         workers  = new HashMap<>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
+        LoadDefultData();
     }
 
     public Worker getWorker(String id) {
@@ -269,9 +270,6 @@ public class WorkerFacade {
         return  w;
     }
     public void CreateExapmle(){
-        CreateBranch();
-        CreateRole();
-        CreateHR();
         CreateShiftManager();
         CreateWorker();
 
@@ -282,7 +280,9 @@ public class WorkerFacade {
     public void CreateRole(){
         roleFacade.CreateRoles();
     }
-    public void CreateHR(){
+    public void LoadDefultData(){
+        CreateRole();
+        CreateBranch();
         List<RoleBL> roles=new LinkedList<>();
         RoleBL role= roleFacade.getRole("HR");
         roles.add(role);
@@ -290,6 +290,7 @@ public class WorkerFacade {
         Worker w=new Worker("1","HR",b,"treasure solider","Gedera","1",
                 1000,"Full job",CreateDate(),roles,"1");
         workers.put("1",w);
+
     }
     public void CreateShiftManager(){
         List<RoleBL> roles=new LinkedList<>();
