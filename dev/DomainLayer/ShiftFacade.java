@@ -1,10 +1,6 @@
 package DomainLayer;
 
-import Service.Result;
-
-import java.time.LocalDate;
 import java.util.*;
-import java.util.zip.DataFormatException;
 
 public class ShiftFacade {
     private Dictionary<BranchBL,List<ShiftBL>> shiftList;
@@ -49,6 +45,12 @@ public class ShiftFacade {
         BranchBL currBranch = branchFacade.getBranch(branch);
         Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();
         boolean hasShiftManager = false;
+        try{
+            searchForShifts(currBranch, date, whichShift);
+            throw new RuntimeException("already exist in the date with same type");
+        } catch (Exception ignored){
+            //exception should occur, since wasnt invoked earlier it is an exception of not found shift, which should happen
+        }
         while(workerTypes.hasMoreElements()){
             String currRole = workerTypes.nextElement();
             if(!roleFacade.isExistingRole(currRole)){
