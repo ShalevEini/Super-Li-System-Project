@@ -85,9 +85,9 @@ public class ShiftBL {
     private boolean isRoleInRoles(String roleName, List<RoleBL> roles){
         boolean found = false;
         for(RoleBL curr: roles){
-            System.out.println(curr.getName()+" "+roleName);
+//            System.out.println(curr.getName()+" "+roleName);
             if(curr.getName().equals(roleName)){
-                System.out.println(curr.getName());
+//                System.out.println(curr.getName());
                 found = true;
                 break;
             }
