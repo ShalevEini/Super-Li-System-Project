@@ -91,7 +91,7 @@ public class AuthorityScreen {
                 }
             }
             else if(actionNumber.equals("2")){
-                Date date=getDate();
+                Date date=getDateDay();
                 if(date==null){
                     continue;
                 }
@@ -107,7 +107,7 @@ public class AuthorityScreen {
 
             } else if (actionNumber.equals("3")) {
                 try {
-                    Date date=getDate();
+                    Date date=getDateDay();
                     if(date==null){
                         continue;
                     }
@@ -162,7 +162,7 @@ public class AuthorityScreen {
                 }
             } else if(actionNumber.equals("3")){
                 System.out.println("please specify the date of shift in which you are shift manager");
-                Date date=getDate();
+                Date date=getDateDay();
                 if(date==null){
                     continue;
                 }
@@ -179,7 +179,7 @@ public class AuthorityScreen {
                 }
             } else if (actionNumber.equals("4")) {
                 try {
-                    Date date=getDate();
+                    Date date=getDateDay();
                     if(date==null){
                         continue;
                     }
