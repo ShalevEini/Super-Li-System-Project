@@ -355,8 +355,11 @@ public class AuthorityScreen {
                         if(legalShift)
                             System.out.println("criteria for the shift were met");
                         System.out.println("to finish choosing, press -1");
-                        if(scanner.nextLine().equals("-1"))
+                        if(scanner.nextLine().equals("-1")){
+                            System.out.println("finish choosing, press -2");
                             finish = true;
+
+                        }
                     }
                     if(!legalShift){
                         System.out.println("criteria were not met, you should try again!");
@@ -364,6 +367,7 @@ public class AuthorityScreen {
                     }
                 } catch (Exception e){
                     try{
+                        System.out.println(e.getMessage());
                         controller.deleteWorkersOfShift(date, type, branch);//error in adding to shify should revert the shift to beginning empty
                     } catch (Exception e1){
                         System.out.println(e1.getMessage());

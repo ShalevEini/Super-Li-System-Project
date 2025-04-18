@@ -88,7 +88,6 @@ public class ShiftBL {
             System.out.println(curr.getName()+" "+roleName);
             if(curr.getName().equals(roleName)){
                 System.out.println(curr.getName());
-
                 found = true;
                 break;
             }
@@ -122,10 +121,10 @@ public class ShiftBL {
         List<String> possibleWorkersOfRole = workers.get(role);
         if(workers.get(role) == null){
                 workers.put(role, new LinkedList<>());
-
         }
         workers.get(role).add(worker.getId());
     }
+
 
 //    public void AddWorkerToShift(Worker worker,String role){
 //        if(existsInShift(worker)){
