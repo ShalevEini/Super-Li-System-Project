@@ -432,6 +432,18 @@ public class AuthorityScreen {
 
                         if(controller.howMuchFromThisRole(role) < sum){
                             System.out.println("you don't have enough workers of this role!");
+                            System.out.println("do you still want to put worker in this role answer yes or no");
+                            String answer = scanner.nextLine();
+                            if(answer.equals("yes")){
+                                howMuchYouNeed.put(role, sum);
+
+                            }
+                            if(answer.equals("no")){
+                                finish = true;
+                            }
+                            System.out.println("type -1 to end or 1 to continue");
+                            finish = scanner.nextLine().equals("-1");
+
                             continue;
                         }
                         howMuchYouNeed.put(role, sum);
