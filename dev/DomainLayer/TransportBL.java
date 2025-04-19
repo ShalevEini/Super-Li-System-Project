@@ -52,7 +52,19 @@ public class TransportBL {
     public boolean validateWeight() {
         return actualWeight <= truck.getMaxWeight();
     }
+    public void updateTruck(TruckBL newTruck) {
+        if (!driver.canDriveTruck(newTruck)) {
+            throw new IllegalArgumentException("Driver's license doesn't match new truck requirements");
+        }
+        this.truck = newTruck;
+    }
 
+    public void updateDestinations(List<SiteBL> newDestinations) {
+        if (newDestinations == null || newDestinations.isEmpty()) {
+            throw new IllegalArgumentException("Transport must have at least one destination");
+        }
+        this.destinations = new ArrayList<>(newDestinations);
+    }
     // Getters
     public int getTransportId() {
         return transportId;
