@@ -572,10 +572,15 @@ public class AuthorityScreen {
             roles.remove(role);
         }
         for(String role:roles){
-            System.out.println(role+" , ");
+            if(!role.equals("HR")){
+                System.out.println(role+" , ");
+            }
         }
         System.out.println("write which role you want to add");
         String role = scanner.nextLine();
+        if(role.equals("HR")){
+            throw new RuntimeException("you can not be HR");
+        }
         WorkerModel w=controller.addWorkerRole(role,id);
         return  w;
     }
