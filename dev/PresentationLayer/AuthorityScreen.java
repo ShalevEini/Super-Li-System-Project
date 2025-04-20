@@ -581,7 +581,18 @@ public class AuthorityScreen {
                 stop =true;
             }
             else {
-                WorkerRoles.add(role);
+                boolean isExist=false;
+                for(String r:roles){
+                    if(r.equals(role)){
+                        WorkerRoles.add(role);
+                        isExist=true;
+                        break;
+                    }
+                }
+                if(!isExist){
+                    System.out.println("role not found");
+                }
+
             }
         }
         return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password);
