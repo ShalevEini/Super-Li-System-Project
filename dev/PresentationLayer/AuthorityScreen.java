@@ -337,6 +337,11 @@ public class AuthorityScreen {
                 if(type==null){
                     continue;
                 }
+                boolean isSubmit= controller.isSubmit(date,type,branch);
+                if(isSubmit){
+                    System.out.println("you already do assign to this shift");
+                    continue;
+                }
                 try{
                     ShiftModel shift=controller.ViewShiftHR(date,type,branch);
                     System.out.println(shift.howMuchWorkerYouNeed());
@@ -364,6 +369,8 @@ public class AuthorityScreen {
                     if(!legalShift){
                         System.out.println("criteria were not met, you should try again!");
                         controller.deleteWorkersOfShift(date, type, branch);
+                    }else {
+                        controller.submit(date, type, branch);
                     }
                 } catch (Exception e){
                     try{
@@ -477,6 +484,12 @@ public class AuthorityScreen {
                     if(type==null){
                         continue;
                     }
+                    boolean isSubmit= controller.isSubmit(date, type, branch);
+                    if(!isSubmit){
+                        System.out.println("first submit the shift then add workers");
+                        continue;
+                    }
+
                     System.out.println("enter worker id to view assignments");
                     String id = scanner.nextLine();
                     if(!controller.didWorkerAddInlay(id, date, branch , type))

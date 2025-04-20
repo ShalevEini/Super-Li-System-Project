@@ -244,4 +244,18 @@ public class ShiftFacade {
                 c1.get(Calendar.MONTH) == c2.get(Calendar.MONTH) &&
                 c1.get(Calendar.DAY_OF_MONTH) == c2.get(Calendar.DAY_OF_MONTH);
     }
+    public void submit(String branch, Date date, ShiftBL.shiftType shiftType){
+        BranchBL currBranch = branchFacade.getBranch(branch);
+        ShiftBL shiftBL = searchForShifts(currBranch, date, shiftType);
+        if(shiftBL.getISSubmit()){
+            throw new RuntimeException("you can only submit shift that no submit");
+        }
+        shiftBL.setSubmit(true);
+    }
+    public boolean isSubmit(String branch, Date date, ShiftBL.shiftType shiftType){
+        BranchBL currBranch = branchFacade.getBranch(branch);
+
+        ShiftBL shiftBL = searchForShifts(currBranch, date, shiftType);
+        return shiftBL.getISSubmit();
+    }
 }

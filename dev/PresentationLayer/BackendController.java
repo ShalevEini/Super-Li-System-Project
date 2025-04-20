@@ -191,5 +191,18 @@ public class BackendController {
     public void CreateData(){
         serviceFactory.CreateData();
     }
+    public void submit(Date date,ShiftBL.shiftType type,String branch){
+        Result<Boolean> result=serviceFactory.getShiftService().submit(date,type,branch);
+        if(result.getErrorMessage()!=null) {
+            System.out.println(result.getErrorMessage());
+        }
+    }
+    public boolean isSubmit(Date date,ShiftBL.shiftType type,String branch){
+        Result<Boolean> result=serviceFactory.getShiftService().isSubmit(branch,date,type);
+        if(result.getErrorMessage()!=null) {
+            System.out.println(result.getErrorMessage());
+        }
+        return result.getData();
+    }
 
 }

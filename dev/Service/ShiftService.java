@@ -125,5 +125,23 @@ public class ShiftService {
 
         }
     }
+    public Result<Boolean> submit(Date date,ShiftBL.shiftType type,String branch){
+        try {
+            sf.submit(branch, date, type);
+            return new Result<>(true);
+        }catch (Exception e){
+            return new Result<>(e.getMessage());
+        }
+    }
+    public Result<Boolean> isSubmit(String branch, Date date, ShiftBL.shiftType shiftType){
+        try {
+            boolean b= sf.isSubmit(branch, date, shiftType);
+            return new Result<>(b);
+        }catch (Exception e){
+            return new Result<>(e.getMessage());
+        }
+    }
+
+
 
 }
