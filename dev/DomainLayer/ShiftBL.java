@@ -239,11 +239,11 @@ public class ShiftBL {
         while (requiredRoles.hasMoreElements()){
             String role = requiredRoles.nextElement();
             if(workers.get(role) == null) {
-                System.out.println("1");
+//                System.out.println("1");
                 return false;
             }
             if(workers.get(role).size() < howMuchWorkerYouNeed.get(role)) {
-                System.out.println("2"+"role"+workers.get(role).size());
+//                System.out.println("2"+"role"+workers.get(role).size());
                 return false;
 
             }
