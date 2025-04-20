@@ -299,7 +299,12 @@ public class WorkerFacade {
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("2","2",b,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles,"2");
-        workers.put("2",w);
+        if(workers.get("2")==null){
+            workers.put("2",w);
+        }
+        else {
+            System.out.println("there is already worker with this id 2");
+        }
         List<RoleBL> roles1=new LinkedList<>();
         RoleBL role1= roleFacade.getRole("Shift manager");
         RoleBL role2= roleFacade.getRole("storekeeper");
@@ -308,7 +313,12 @@ public class WorkerFacade {
         BranchBL b1=branchFacade.getBranch("super1");
         Worker w1=new Worker("3","3",b1,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles1,"3");
-        workers.put("3",w1);
+        if(workers.get("3")==null){
+            workers.put("3",w1);
+        }
+        else {
+            System.out.println("there is already worker with this id 3");
+        }
     }
     public  void CreateWorker(){
         List<RoleBL> roles=new LinkedList<>();
@@ -317,15 +327,24 @@ public class WorkerFacade {
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("4","4",b,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles,"4");
-        workers.put("4",w);
-
+        if(workers.get("4")==null){
+            workers.put("4",w);
+        }
+        else {
+            System.out.println("there is already worker with this id 4");
+        }
         List<RoleBL> roles1=new LinkedList<>();
         RoleBL role1= roleFacade.getRole("cashier");
         roles1.add(role1);
         BranchBL b1=branchFacade.getBranch("super2");
         Worker w1=new Worker("5","5",b1,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles1,"5");
-        workers.put("5",w1);
+        if(workers.get("5")==null){
+            workers.put("5",w1);
+        }
+        else {
+            System.out.println("there is already worker with this id 5");
+        }
     }
     public Date CreateDate(){
         Date date = null;

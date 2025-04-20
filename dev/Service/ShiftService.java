@@ -122,7 +122,7 @@ public class ShiftService {
         try {
             sf.CreateExample();
         }catch (Exception e){
-
+            System.out.println(e.getMessage());
         }
     }
     public Result<Boolean> submit(Date date,ShiftBL.shiftType type,String branch){

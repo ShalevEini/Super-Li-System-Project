@@ -227,12 +227,23 @@ public class ShiftFacade {
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l=new Hashtable<>();
         l.put("storekeeper",1);
-        addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
+        try {
+            addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
+            System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for night");
+        }
+        catch (Exception e){
+
+        }
 
         cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l1=new Hashtable<>();
-        addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
+        try {
+            addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
+            System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for day");
+        }catch (Exception e){
+
+        }
     }
     public  boolean isSameDay(Date d1, Date d2) {
         Calendar c1 = Calendar.getInstance();
