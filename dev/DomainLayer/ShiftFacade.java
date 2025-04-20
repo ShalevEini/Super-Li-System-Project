@@ -228,20 +228,24 @@ public class ShiftFacade {
         Hashtable<String,Integer> l=new Hashtable<>();
         l.put("storekeeper",1);
         try {
-            addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
+            BranchBL b=branchFacade.getBranch("super1");
+            searchForShifts(b,cal1.getTime(), ShiftBL.shiftType.Night);
             System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for night");
         }
         catch (Exception e){
-
+            addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
         }
 
         cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
         Hashtable<String,Integer> l1=new Hashtable<>();
         try {
-            addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
+            BranchBL b=branchFacade.getBranch("super1");
+            searchForShifts(b,cal1.getTime(), ShiftBL.shiftType.Day);
+
             System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for day");
         }catch (Exception e){
+            addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
 
         }
     }

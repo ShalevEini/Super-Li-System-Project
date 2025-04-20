@@ -359,9 +359,9 @@ public class AuthorityScreen {
                         legalShift = controller.isShiftMeetingCriteria(date, type, branch);
                         if(legalShift)
                             System.out.println("criteria for the shift were met");
-                        System.out.println("to finish choosing, press -1");
-                        if(scanner.nextLine().equals("-1")){
-                            System.out.println("finish choosing, press -2");
+                        System.out.println("to finish choosing, write stop to continue press any other button");
+                        if(scanner.nextLine().equals("stop")){
+//                            System.out.println("finish choosing, press -2");
                             finish = true;
 
                         }
