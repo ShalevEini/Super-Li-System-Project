@@ -49,8 +49,8 @@ public class OrderBL {
         this.expectedDeliveryDate = deliveryDate;
     }
 
-    public int getQuantity(ItemBL i) {
-        return getItems().get(i);
+    public int getQuantity(ItemBL item) {
+        return items.getOrDefault(item, 0);
     }
 
     public int getSupplierId() {

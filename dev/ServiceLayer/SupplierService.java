@@ -1,6 +1,8 @@
 package ServiceLayer;
 
+import BuisnessLayer.Agreement;
 import BuisnessLayer.SupplierBL;
+import BuisnessLayer.SupplierContact;
 import BuisnessLayer.SupplierFacade;
 import Utils.DeliveryMethod;
 
@@ -24,5 +26,19 @@ public class SupplierService {
     public SupplierSL getSupplier(int id){
         SupplierBL supplierBL = supplierFacade.getSupplier(id);
         return new SupplierSL(supplierBL);
+    }
+
+    public void addContactToSupplier(int supplierId, SupplierContact contact) {
+        SupplierBL supplier = supplierFacade.getSupplier(supplierId);
+        if (supplier != null) {
+            supplier.addContact(contact);
+        }
+    }
+
+    public void setAgreementToSupplier(int supplierId, Agreement agreement) {
+        SupplierBL supplier = supplierFacade.getSupplier(supplierId);
+        if (supplier != null) {
+            supplier.setAgreement(agreement);
+        }
     }
 }

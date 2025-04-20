@@ -5,6 +5,7 @@ import BuisnessLayer.OrderBL;
 import BuisnessLayer.SupplierContact;
 import Utils.DeliveryMethod;
 import Utils.OrderStatus;
+
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,7 +35,7 @@ public class OrderSL {
         this.totalCost = 0.0;
     }
 
-    public OrderSL(OrderBL order){
+    public OrderSL(OrderBL order) {
         this.orderId = order.getOrderId();
         this.supplierId = order.getSupplierId();
         this.supplierName = order.getSupplierName();
@@ -46,6 +47,39 @@ public class OrderSL {
         this.totalCost = order.getTotalCost();
     }
 
+    // Getters
+    public int getOrderId() {
+        return orderId;
+    }
+
+    public int getSupplierId() {
+        return supplierId;
+    }
+
+    public String getSupplierName() {
+        return supplierName;
+    }
+
+    public SupplierContact getSupplierContact() {
+        return supplierContact;
+    }
+
+    public Date getOrderDate() {
+        return orderDate;
+    }
+
+    public Date getExpectedDeliveryDate() {
+        return expectedDeliveryDate;
+    }
+
+    public DeliveryMethod getDeliveryMethod() {
+        return deliveryMethod;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
     public Map<ItemBL, Integer> getItems() {
         return items;
     }
@@ -54,17 +88,30 @@ public class OrderSL {
         return totalCost;
     }
 
-    public void setTotalCost(double totalCost) {
-        this.totalCost = totalCost;
-    }
-
-    public void markAsDelivered(Date deliveryDate) {
-        this.status = OrderStatus.DELIVERED;
-        this.expectedDeliveryDate = deliveryDate;
-    }
-
     public int getQuantity(ItemBL i) {
         return getItems().get(i);
     }
 
+    // Setters
+    public void setSupplierContact(SupplierContact supplierContact) {
+        this.supplierContact = supplierContact;
+    }
+
+    public void setExpectedDeliveryDate(Date expectedDeliveryDate) {
+        this.expectedDeliveryDate = expectedDeliveryDate;
+    }
+
+    public void setStatus(OrderStatus status) {
+        this.status = status;
+    }
+
+    public void setTotalCost(double totalCost) {
+        this.totalCost = totalCost;
+    }
+
+    // Actions
+    public void markAsDelivered(Date deliveryDate) {
+        this.status = OrderStatus.DELIVERED;
+        this.expectedDeliveryDate = deliveryDate;
+    }
 }

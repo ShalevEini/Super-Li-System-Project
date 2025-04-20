@@ -5,10 +5,7 @@ import BuisnessLayer.OrderBL;
 import BuisnessLayer.OrderFacade;
 import Utils.DeliveryMethod;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 
 public class OrderService {
     private final OrderFacade orderFacade;
@@ -18,39 +15,36 @@ public class OrderService {
     }
 
     public OrderSL createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
-        OrderSL order = new OrderSL(orderFacade.createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod));
-        return order;
+        return new OrderSL(orderFacade.createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod));
     }
 
- /*   public void addItemToOrder(int orderId, ItemSL item, int quantity) {
-        orderFacade.addItemToOrder(orderId, , quantity);
+    public void addItemToOrder(int orderId, ItemSL item, int quantity) {
+        ItemBL itemBL = new ItemBL(item.getItemId(), item.getSupplierCatalogNumber(), orderFacade.getOrder(orderId).getSupplierId(), item.getPrice());
+        orderFacade.addItemToOrder(orderId, itemBL, quantity);
     }
-*/
+
 
     public OrderSL markOrderAsDelivered(int orderId, Date deliveryDate) {
         OrderBL orderBL = orderFacade.markOrderAsDelivered(orderId, deliveryDate);
-        OrderSL orderSL = new OrderSL(orderBL);
-        return orderSL;
+        return new OrderSL(orderBL);
 
     }
 
     public OrderSL getOrder(int orderId) {
         OrderBL orderBL = orderFacade.getOrder(orderId);
-        OrderSL orderSL = new OrderSL(orderBL);
-        return orderSL;
+        return new OrderSL(orderBL);
     }
 
-    /*public Collection<OrderSL> getAllOrders() {
-        Collection<OrderBL> ordersBL = orderFacade.getAllOrders();
-        Collection<OrderSL> ordersSL = new ArrayList<>();
-        for (OrderBL o: ordersBL){
-            Order
+    public Collection<OrderSL> getAllOrders() {
+        Collection<OrderSL> result = new ArrayList<>();
+        for (OrderBL orderBL : orderFacade.getAllOrders()) {
+            result.add(new OrderSL(orderBL));
         }
-    }*/
+        return result;
+    }
 
     public OrderSL updateTotalCost(int orderId){
         OrderBL orderBL = orderFacade.updateTotalCost(orderId);
-        OrderSL orderSL = new OrderSL(orderBL);
-        return orderSL;
+        return new OrderSL(orderBL);
     }
 }

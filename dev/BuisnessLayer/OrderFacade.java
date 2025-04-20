@@ -30,6 +30,7 @@ public class OrderFacade {
         if (order != null) {
             order.getItems().put(item, quantity);
         }
+        updateTotalCost(orderId);
     }
 
     public OrderBL markOrderAsDelivered(int orderId, Date deliveryDate) {
