@@ -10,19 +10,34 @@ public class ItemService {
         this.itemFacade = itemFacade;
     }
 
-    public ItemSL addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
-        ItemBL itemBL = itemFacade.addItem(itemId, supplierCatalogNumber, supplierId, price);
-        return new ItemSL(itemBL);
+    public Response<ItemSL> addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
+        try {
+            ItemBL itemBL = itemFacade.addItem(itemId, supplierCatalogNumber, supplierId, price);
+            return new Response<>(new ItemSL(itemBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
     }
 
-    public ItemSL getItem(int supplierId, int catalogNumber){
-        ItemBL itemBL = itemFacade.getItem(supplierId,catalogNumber);
-        return new ItemSL(itemBL);
+    public Response<ItemSL> getItem(int supplierId, int catalogNumber){
+        try {
+            ItemBL itemBL = itemFacade.getItem(supplierId, catalogNumber);
+            return new Response<>(new ItemSL(itemBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
     }
 
-    public ItemSL removeItem(int supplierId, int catalogNumber){
-        ItemBL itemBL = itemFacade.removeItem(supplierId,catalogNumber);
-        return new ItemSL(itemBL);
+    public Response<ItemSL> removeItem(int supplierId, int catalogNumber){
+        try {
+            ItemBL itemBL = itemFacade.removeItem(supplierId, catalogNumber);
+            return new Response<>(new ItemSL(itemBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
     }
 
 

@@ -7,26 +7,29 @@ import java.util.Map;
 public class ItemSL {
     private int itemId;
     private int supplierCatalogNumber;
+    private int supplierId;
     private double price;
-    private Map<Integer, Double> quantityDiscounts; // quantity -> discounted price
+    private Map<Integer, Double> discountPerUnits; // quantity -> discounted price
 
-    public ItemSL(int itemId, int supplierCatalogNumber, double price) {
+    public ItemSL(int itemId, int supplierCatalogNumber, int supplierId, double price) {
         this.itemId = itemId;
         this.supplierCatalogNumber = supplierCatalogNumber;
+        this.supplierId = supplierId;
         this.price = price;
-        this.quantityDiscounts = new HashMap<>();
+        this.discountPerUnits = new HashMap<>();
     }
 
-    public ItemSL(ItemBL itemBL){
+    public ItemSL(ItemBL itemBL) {
         this.itemId = itemBL.getItemId();
         this.price = itemBL.getPrice();
-        this.quantityDiscounts = itemBL.getQuantityDiscounts();
+        this.supplierId = itemBL.getSupplierId();
+        this.discountPerUnits = new HashMap<>(itemBL.getQuantityDiscounts());
         this.supplierCatalogNumber = itemBL.getSupplierCatalogNumber();
-
     }
 
+
     public void addQuantityDiscount(int quantity, double discountedPrice) {
-        quantityDiscounts.put(quantity, discountedPrice);
+        discountPerUnits.put(quantity, discountedPrice);
     }
 
     public int getItemId() {
@@ -54,6 +57,10 @@ public class ItemSL {
     }
 
     public Map<Integer, Double> getQuantityDiscounts() {
-        return quantityDiscounts;
+        return discountPerUnits;
+    }
+
+    public int getSupplierId() {
+        return supplierId;
     }
 }

@@ -4,10 +4,7 @@ import BuisnessLayer.ItemBL;
 import BuisnessLayer.ItemFacade;
 import BuisnessLayer.OrderBL;
 import BuisnessLayer.SupplierBL;
-import ServiceLayer.ItemSL;
-import ServiceLayer.OrderSL;
-import ServiceLayer.ServiceFactory;
-import ServiceLayer.SupplierSL;
+import ServiceLayer.*;
 import Utils.DeliveryMethod;
 
 import java.util.Date;
@@ -20,66 +17,95 @@ public class BackendController {
     }
 
 
-    //Supplier
-    public SupplierPL addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod){
-        SupplierSL supplierSL = serviceFactory.getSupplierService().addSupplier(id, name, bankAccount, deliveryMethod);
-        return new SupplierPL(supplierSL);
+    // Supplier
+    public Response<SupplierPL> addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod){
+        var response = serviceFactory.getSupplierService().addSupplier(id, name, bankAccount, deliveryMethod);
+        return response.getErrorMessage() == null ?
+                new Response<>(new SupplierPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
     }
 
-    public SupplierPL removeSupplier(int id){
-        SupplierSL supplierSL = serviceFactory.getSupplierService().removeSupplier(id);
-        return new SupplierPL(supplierSL);
+    public Response<SupplierPL> removeSupplier(int id){
+        var response = serviceFactory.getSupplierService().removeSupplier(id);
+        return response.getErrorMessage() == null ?
+                new Response<>(new SupplierPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
     }
 
-    public SupplierPL getSupplier(int id){
-        SupplierSL supplierSL = serviceFactory.getSupplierService().getSupplier(id);
-        return new SupplierPL(supplierSL);
+    public Response<SupplierPL> getSupplier(int id){
+        var response = serviceFactory.getSupplierService().getSupplier(id);
+        return response.getErrorMessage() == null ?
+                new Response<>(new SupplierPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
+    }
+
+    // Order
+    public Response<OrderPL> createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
+        var response = serviceFactory.getOrderService().createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod);
+        return response.getErrorMessage() == null ?
+                new Response<>(new OrderPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
+    }
+
+    public Response<OrderPL> markOrderAsDelivered(int orderId, Date deliveryDate) {
+        var response = serviceFactory.getOrderService().markOrderAsDelivered(orderId, deliveryDate);
+        return response.getErrorMessage() == null ?
+                new Response<>(new OrderPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
+    }
+
+    public Response<OrderPL> getOrder(int orderId) {
+        var response = serviceFactory.getOrderService().getOrder(orderId);
+        return response.getErrorMessage() == null ?
+                new Response<>(new OrderPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
+    }
+
+    public Response<OrderPL> updateTotalCost(int orderId){
+        var response = serviceFactory.getOrderService().updateTotalCost(orderId);
+        return response.getErrorMessage() == null ?
+                new Response<>(new OrderPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
+    }
+
+    public Response<Void> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
+        var itemResponse = getItem(supplierId, catalogNumber);
+        if (itemResponse.getErrorMessage() != null) {
+            return new Response<>(itemResponse.getErrorMessage());
+        }
+
+        ItemPL item = itemResponse.getData();
+        ItemSL itemSL = new ItemSL(item.getItemId(), item.getSupplierCatalogNumber(), item.getSupplierId(), item.getPrice());
+
+        var response = serviceFactory.getOrderService().addItemToOrder(orderId, itemSL, quantity);
+        if (response.getErrorMessage() != null) {
+            return new Response<>(response.getErrorMessage());
+        }
+
+        return new Response<>((Void) null);
     }
 
 
-    //Order
-    public OrderPL createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
-        OrderSL orderSL = serviceFactory.getOrderService().createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod);
-        return new OrderPL(orderSL);
+    // Item
+    public Response<ItemPL> addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
+        var response = serviceFactory.getItemService().addItem(itemId, supplierCatalogNumber, supplierId, price);
+        return response.getErrorMessage() == null ?
+                new Response<>(new ItemPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
     }
 
-    public OrderPL markOrderAsDelivered(int orderId, Date deliveryDate) {
-        OrderSL orderSL = serviceFactory.getOrderService().markOrderAsDelivered(orderId, deliveryDate);
-        return new OrderPL(orderSL);
-
+    public Response<ItemPL> getItem(int supplierId, int catalogNumber){
+        var response = serviceFactory.getItemService().getItem(supplierId, catalogNumber);
+        return response.getErrorMessage() == null ?
+                new Response<>(new ItemPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
     }
 
-    public OrderPL getOrder(int orderId) {
-        OrderSL orderSL = serviceFactory.getOrderService().getOrder(orderId);
-        return new OrderPL(orderSL);
+    public Response<ItemPL> removeItem(int supplierId, int catalogNumber){
+        var response = serviceFactory.getItemService().removeItem(supplierId, catalogNumber);
+        return response.getErrorMessage() == null ?
+                new Response<>(new ItemPL(response.getData())) :
+                new Response<>(response.getErrorMessage());
     }
-
-    public OrderPL updateTotalCost(int orderId){
-        OrderSL orderSL = serviceFactory.getOrderService().updateTotalCost(orderId);
-        return new OrderPL(orderSL);
-    }
-
-
-    //Item
-    public ItemPL addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
-        ItemSL itemSL = serviceFactory.getItemService().addItem(itemId, supplierCatalogNumber, supplierId, price);
-        return new ItemPL(itemSL);
-    }
-
-    public ItemPL getItem(int supplierId, int catalogNumber){
-        ItemSL itemSL = serviceFactory.getItemService().getItem(supplierId, catalogNumber);
-        return new ItemPL(itemSL);
-    }
-
-    public ItemPL removeItem(int supplierId, int catalogNumber){
-        ItemSL itemSL = serviceFactory.getItemService().removeItem(supplierId, catalogNumber);
-        return new ItemPL(itemSL);
-    }
-
-    public void addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
-        ItemSL itemSL = serviceFactory.getItemService().getItem(supplierId, catalogNumber);
-        serviceFactory.getOrderService().addItemToOrder(orderId, itemSL, quantity);
-    }
-
 
 }

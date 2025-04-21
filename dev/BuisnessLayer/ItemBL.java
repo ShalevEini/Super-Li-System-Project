@@ -8,18 +8,18 @@ public class ItemBL {
     private final int supplierCatalogNumber;
     private final int supplierId;
     private double price;
-    private Map<Integer, Double> quantityDiscounts;
+    private Map<Integer, Double> discountPerUnits;
 
     public ItemBL(int itemId, int supplierCatalogNumber, int supplierId, double price) {
         this.itemId = itemId;
         this.supplierCatalogNumber = supplierCatalogNumber;
         this.supplierId = supplierId;
         this.price = price;
-        this.quantityDiscounts = new HashMap<>();
+        this.discountPerUnits = new HashMap<>();
     }
 
     public void addDiscount(int quantity, double discountedPrice) {
-        quantityDiscounts.put(quantity, discountedPrice);
+        discountPerUnits.put(quantity, discountedPrice);
     }
 
     public int getSupplierId() {
@@ -31,7 +31,7 @@ public class ItemBL {
     }
 
     public Map<Integer, Double> getQuantityDiscounts() {
-        return quantityDiscounts;
+        return discountPerUnits;
     }
 
     public void setPrice(double price) {
@@ -43,7 +43,14 @@ public class ItemBL {
     }
 
     public double calculateCost(int quantity) {
-        return price * quantity;
+        double bestDiscount = 0.0;
+        for (Map.Entry<Integer, Double> entry : discountPerUnits.entrySet()) {
+            if (quantity >= entry.getKey()) {
+                bestDiscount = Math.max(bestDiscount, entry.getValue());
+            }
+        }
+        double effectivePrice = price * (1 - bestDiscount);
+        return effectivePrice * quantity;
     }
 
     public int getItemId() {
@@ -51,8 +58,8 @@ public class ItemBL {
     }
 
     public double getDiscount(int quantity) {
-        double discount = quantityDiscounts.get(quantity);
-        if (quantityDiscounts.get(quantity) == null){
+        double discount = discountPerUnits.get(quantity);
+        if (discountPerUnits.get(quantity) == null){
             return 0;
         }
         return discount;

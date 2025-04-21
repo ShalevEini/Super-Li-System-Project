@@ -20,17 +20,17 @@ public class ItemFacade {
     }
 
     public ItemBL addItem(int itemId, int supplierCatalogNumber, int supplierId, double price) {
+        if (items.containsKey(itemId))
+            throw new RuntimeException("Item already exists");
         ItemBL item = new ItemBL(itemId, supplierCatalogNumber, supplierId, price);
-        // Initialize the list for this supplier if it doesn't exist
         items.computeIfAbsent(supplierId, k -> new ArrayList<>()).add(item);
-
         return item;
     }
 
     public ItemBL getItem(int supplierId, int catalogNumber){
         List<ItemBL> itemList = items.get(supplierId);
         for (ItemBL item : itemList){
-            if (item.getSupplierCatalogNumber()==catalogNumber){
+            if (item.getSupplierCatalogNumber() == catalogNumber){
                 return item;
             }
         }
@@ -42,12 +42,15 @@ public class ItemFacade {
     }
     
     public List<ItemBL> getItemsOfSupplier(int supplierId){
+        if (!items.containsKey(supplierId))
+            throw new RuntimeException("Can't find supplier");
+        if (items.get(supplierId).isEmpty())
+            throw new RuntimeException("No items for this supplier");
         return items.get(supplierId);
     }
 
     public ItemBL removeItem(int supplierId, int catalogNumber){
-        List<ItemBL> list = items.get(supplierId);
-        if (list == null) return null;
+        List<ItemBL> list = getItemsOfSupplier(supplierId);
         ItemBL toRemove = null;
         for (ItemBL item : list){
             if (item.getSupplierCatalogNumber() == catalogNumber){
@@ -58,6 +61,8 @@ public class ItemFacade {
         if (toRemove != null) {
             list.remove(toRemove);
         }
+        else
+            throw new RuntimeException("Item was not found");
         return toRemove;
     }
 }

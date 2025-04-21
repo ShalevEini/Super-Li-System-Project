@@ -3,6 +3,7 @@ package ServiceLayer;
 import BuisnessLayer.ItemBL;
 import BuisnessLayer.OrderBL;
 import BuisnessLayer.OrderFacade;
+import BuisnessLayer.SupplierBL;
 import Utils.DeliveryMethod;
 
 import java.util.*;
@@ -14,37 +15,68 @@ public class OrderService {
         this.orderFacade = orderFacade;
     }
 
-    public OrderSL createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
-        return new OrderSL(orderFacade.createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod));
-    }
-
-    public void addItemToOrder(int orderId, ItemSL item, int quantity) {
-        ItemBL itemBL = new ItemBL(item.getItemId(), item.getSupplierCatalogNumber(), orderFacade.getOrder(orderId).getSupplierId(), item.getPrice());
-        orderFacade.addItemToOrder(orderId, itemBL, quantity);
-    }
-
-
-    public OrderSL markOrderAsDelivered(int orderId, Date deliveryDate) {
-        OrderBL orderBL = orderFacade.markOrderAsDelivered(orderId, deliveryDate);
-        return new OrderSL(orderBL);
-
-    }
-
-    public OrderSL getOrder(int orderId) {
-        OrderBL orderBL = orderFacade.getOrder(orderId);
-        return new OrderSL(orderBL);
-    }
-
-    public Collection<OrderSL> getAllOrders() {
-        Collection<OrderSL> result = new ArrayList<>();
-        for (OrderBL orderBL : orderFacade.getAllOrders()) {
-            result.add(new OrderSL(orderBL));
+    public Response<OrderSL> createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
+        try {
+            return new Response<>(new OrderSL(orderFacade.createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod)));
         }
-        return result;
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
     }
 
-    public OrderSL updateTotalCost(int orderId){
-        OrderBL orderBL = orderFacade.updateTotalCost(orderId);
-        return new OrderSL(orderBL);
+    public Response<Void> addItemToOrder(int orderId, ItemSL item, int quantity) {
+        try {
+            ItemBL itemBL = new ItemBL(item.getItemId(), item.getSupplierCatalogNumber(), item.getSupplierId(), item.getPrice());
+            for (var entry : item.getQuantityDiscounts().entrySet()) {
+                itemBL.addDiscount(entry.getKey(), entry.getValue());
+            }
+            orderFacade.addItemToOrder(orderId, itemBL, quantity);
+            return new Response<>((Void) null);
+        } catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+
+    public Response<OrderSL> markOrderAsDelivered(int orderId, Date deliveryDate) {
+        try {
+            OrderBL orderBL = orderFacade.markOrderAsDelivered(orderId, deliveryDate);
+            return new Response<>(new OrderSL(orderBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+
+    public Response<OrderSL> getOrder(int orderId) {
+        try {
+            OrderBL orderBL = orderFacade.getOrder(orderId);
+            return new Response<>(new OrderSL(orderBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+
+    public Response<Collection<OrderSL>> getAllOrders() {
+        try {
+            Collection<OrderSL> result = new ArrayList<>();
+            for (OrderBL orderBL : orderFacade.getAllOrders()) {
+                result.add(new OrderSL(orderBL));
+            }
+            return new Response<>(result);
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+
+    public Response<OrderSL> updateTotalCost(int orderId){
+        try {
+            OrderBL orderBL = orderFacade.updateTotalCost(orderId);
+            return new Response<>(new OrderSL(orderBL));
+        }
+        catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
     }
 }

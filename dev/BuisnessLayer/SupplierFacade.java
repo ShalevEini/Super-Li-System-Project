@@ -21,16 +21,22 @@ public class SupplierFacade {
     }
 
     public SupplierBL addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod){
+        if (suppliers.containsKey(id))
+            throw new RuntimeException("Supplier already exists");
         SupplierBL supplierBL = new SupplierBL(id, name, bankAccount, deliveryMethod);
         suppliers.putIfAbsent(supplierBL.getId(), supplierBL);
         return supplierBL;
     }
 
     public SupplierBL removeSupplier(int id){
+        if (!suppliers.containsKey(id))
+            throw new RuntimeException("Supplier does not exists");
         return suppliers.remove(id);
     }
 
     public SupplierBL getSupplier(int id){
+        if (!suppliers.containsKey(id))
+            throw new RuntimeException("Supplier does not exists");
         return suppliers.get(id);
     }
 

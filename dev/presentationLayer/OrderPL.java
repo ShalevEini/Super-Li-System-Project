@@ -48,11 +48,12 @@ public class OrderPL {
         this.totalCost = order.getTotalCost();
 
         this.items = new HashMap<>();
-        for (Map.Entry<BuisnessLayer.ItemBL, Integer> entry : order.getItems().entrySet()) {
-            ItemPL itemPL = new ItemPL(new ItemSL(entry.getKey()));
+        for (Map.Entry<ItemSL, Integer> entry : order.getItems().entrySet()) {
+            ItemPL itemPL = new ItemPL(entry.getKey());
             this.items.put(itemPL, entry.getValue());
         }
     }
+
 
     public Map<ItemPL, Integer> getItems() {
         return items;

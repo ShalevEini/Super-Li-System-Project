@@ -20,7 +20,7 @@ public class OrderSL {
     private final DeliveryMethod deliveryMethod;
     private OrderStatus status;
 
-    private final Map<ItemBL, Integer> items; // <Item, Quantity>
+    private final Map<ItemSL, Integer> items; // <Item, Quantity>
     private double totalCost;
 
     public OrderSL(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
@@ -43,8 +43,13 @@ public class OrderSL {
         this.orderDate = order.getOrderDate();
         this.deliveryMethod = order.getDeliveryMethod();
         this.status = order.getStatus();
-        this.items = order.getItems();
         this.totalCost = order.getTotalCost();
+
+        this.items = new HashMap<>();
+        for (Map.Entry<ItemBL, Integer> entry : order.getItems().entrySet()) {
+            ItemSL itemSL = new ItemSL(entry.getKey());
+            this.items.put(itemSL, entry.getValue());
+        }
     }
 
     // Getters
@@ -80,7 +85,7 @@ public class OrderSL {
         return status;
     }
 
-    public Map<ItemBL, Integer> getItems() {
+    public Map<ItemSL, Integer> getItems() {
         return items;
     }
 
@@ -88,8 +93,8 @@ public class OrderSL {
         return totalCost;
     }
 
-    public int getQuantity(ItemBL i) {
-        return getItems().get(i);
+    public int getQuantity(ItemSL item) {
+        return items.getOrDefault(item, 0);
     }
 
     // Setters

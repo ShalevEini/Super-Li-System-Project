@@ -1,5 +1,6 @@
 package presentationLayer;
 
+import ServiceLayer.Response;
 import Utils.DeliveryMethod;
 
 import java.util.Date;
@@ -43,8 +44,6 @@ public class MenuScreen {
         }
     }
 
-
-
     public void routeToRoleScreen(Role role) {
         switch (role) {
             case OrderManager -> OrderScreen();
@@ -67,27 +66,27 @@ public class MenuScreen {
 
             switch (action) {
                 case "1" -> {
-                    System.out.println("Enter ID:");
-                    int id = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter name:");
-                    String name = scanner.nextLine();
-                    System.out.println("Enter bank account:");
-                    String bank = scanner.nextLine();
-                    DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH; // or ask user
-                    controller.addSupplier(id, name, bank, method);
-                    System.out.println("Supplier added.");
+                    int id = readInt("Enter ID:", scanner);
+                    String name = readString("Enter name:", scanner);
+                    String bank = readString("Enter bank account:", scanner);
+                    DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH;
+                    var response = controller.addSupplier(id, name, bank, method);
+                    printResponse(response, "Supplier added.");
                 }
                 case "2" -> {
-                    System.out.println("Enter supplier ID to remove:");
-                    int id = Integer.parseInt(scanner.nextLine());
-                    controller.removeSupplier(id);
-                    System.out.println("Supplier removed.");
+                    int id = readInt("Enter supplier ID to remove:", scanner);
+                    var response = controller.removeSupplier(id);
+                    printResponse(response, "Supplier removed.");
                 }
                 case "3" -> {
-                    System.out.println("Enter supplier ID:");
-                    int id = Integer.parseInt(scanner.nextLine());
-                    var supplier = controller.getSupplier(id);
-                    System.out.println("Supplier: " + supplier.getName() + ", Bank: " + supplier.getBankAccount());
+                    int id = readInt("Enter supplier ID:", scanner);
+                    var response = controller.getSupplier(id);
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        var supplier = response.getData();
+                        System.out.println("Supplier: " + supplier.getName() + ", Bank: " + supplier.getBankAccount());
+                    }
                 }
                 case "4" -> {
                     System.out.println("Returning to main menu...");
@@ -97,7 +96,6 @@ public class MenuScreen {
             }
         }
     }
-
 
     public void OrderScreen() {
         Scanner scanner = new Scanner(System.in);
@@ -115,53 +113,47 @@ public class MenuScreen {
 
             switch (choice) {
                 case "1" -> {
-                    System.out.println("Enter Order ID:");
-                    int orderId = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter Supplier ID:");
-                    int supplierId = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter Supplier Name:");
-                    String name = scanner.nextLine();
-                    System.out.println("Enter Contact Name:");
-                    String contactName = scanner.nextLine();
-                    System.out.println("Enter Contact Email:");
-                    String email = scanner.nextLine();
-                    System.out.println("Enter Contact Phone:");
-                    String phone = scanner.nextLine();
+                    int orderId = readInt("Enter Order ID:", scanner);
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    String name = readString("Enter Supplier Name:", scanner);
+                    String contactName = readString("Enter Contact Name:", scanner);
+                    String email = readString("Enter Contact Email:", scanner);
+                    String phone = readString("Enter Contact Phone:", scanner);
                     DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH;
-                    controller.createOrder(orderId, supplierId, name, contactName, phone, email, new java.util.Date(), method);
-                    System.out.println("Order created.");
+                    var response = controller.createOrder(orderId, supplierId, name, contactName, phone, email, new Date(), method);
+                    printResponse(response, "Order created.");
                 }
                 case "2" -> {
-                    System.out.println("Enter Order ID:");
-                    int orderId = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter Supplier ID:");
-                    int supplierId = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter Item Catalog Number:");
-                    int catalog = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Enter Quantity:");
-                    int quantity = Integer.parseInt(scanner.nextLine());
-
-                    var item = controller.getItem(supplierId, catalog);
-                    controller.addItemToOrder(orderId, supplierId, catalog, quantity);
-                    System.out.println("Item added.");
+                    int orderId = readInt("Enter Order ID:", scanner);
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int catalog = readInt("Enter Item Catalog Number:", scanner);
+                    int quantity = readInt("Enter Quantity:", scanner);
+                    var response = controller.addItemToOrder(orderId, supplierId, catalog, quantity);
+                    printResponse(response, "Item added to order.");
                 }
                 case "3" -> {
-                    System.out.println("Enter Order ID:");
-                    int orderId = Integer.parseInt(scanner.nextLine());
-                    var order = controller.getOrder(orderId);
-                    System.out.println("Order #" + order.getOrderId() + " - Total: " + order.getTotalCost());
+                    int orderId = readInt("Enter Order ID:", scanner);
+                    var response = controller.getOrder(orderId);
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        var order = response.getData();
+                        System.out.println("Order #" + order.getOrderId() + " - Total: " + order.getTotalCost());
+                    }
                 }
                 case "4" -> {
-                    System.out.println("Enter Order ID:");
-                    int orderId = Integer.parseInt(scanner.nextLine());
-                    controller.markOrderAsDelivered(orderId, new java.util.Date());
-                    System.out.println("Marked as delivered.");
+                    int orderId = readInt("Enter Order ID:", scanner);
+                    var response = controller.markOrderAsDelivered(orderId, new Date());
+                    printResponse(response, "Order marked as delivered.");
                 }
                 case "5" -> {
-                    System.out.println("Enter Order ID:");
-                    int orderId = Integer.parseInt(scanner.nextLine());
-                    var order = controller.updateTotalCost(orderId);
-                    System.out.println("Updated total: " + order.getTotalCost());
+                    int orderId = readInt("Enter Order ID:", scanner);
+                    var response = controller.updateTotalCost(orderId);
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        System.out.println("Updated total: " + response.getData().getTotalCost());
+                    }
                 }
                 case "6" -> {
                     System.out.println("Returning to main menu...");
@@ -172,14 +164,60 @@ public class MenuScreen {
         }
     }
 
+    private <T> void printResponse(Response<T> response, String successMessage) {
+        if (response.getErrorMessage() != null) {
+            System.out.println(response.getErrorMessage());
+        } else {
+            System.out.println(successMessage);
+        }
+    }
 
+    private int readInt(String prompt, Scanner scanner) {
+        while (true) {
+            System.out.println(prompt);
+            String input = scanner.nextLine();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input, please enter a valid number.");
+            }
+        }
+    }
+
+    private double readDouble(String prompt, Scanner scanner) {
+        while (true) {
+            System.out.println(prompt);
+            String input = scanner.nextLine();
+            try {
+                return Double.parseDouble(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input, please enter a valid decimal number.");
+            }
+        }
+    }
+
+    private String readString(String prompt, Scanner scanner) {
+        System.out.println(prompt);
+        return scanner.nextLine();
+    }
 
     public void loadExampleData() {
-        /*SupplierPL supplier = controller.addSupplier(1, "Osem", "12345678", DeliveryMethod.DIRECT_TO_BRANCH);
-        ItemPL item = controller.addItem(101, 9001, 1, 10.0);
-        item.addQuantityDiscount(10, 0.10);
+        var supplierResponse = controller.addSupplier(1, "Osem", "12345678", DeliveryMethod.DIRECT_TO_BRANCH);
+        if (supplierResponse.getErrorMessage() != null) {
+            System.out.println(supplierResponse.getErrorMessage());
+            return;
+        }
+        var supplier = supplierResponse.getData();
 
-        OrderPL order = controller.createOrder(
+        var itemResponse = controller.addItem(101, 9001, supplier.getId(), 10.0);
+        if (itemResponse.getErrorMessage() != null) {
+            System.out.println(itemResponse.getErrorMessage());
+            return;
+        }
+        var item = itemResponse.getData();
+        item.addQuantityDiscount(10, 0.10); // הנחה לדוגמה (שינוי לוקלי באובייקט)
+
+        var orderResponse = controller.createOrder(
                 1001,
                 supplier.getId(),
                 supplier.getName(),
@@ -189,12 +227,27 @@ public class MenuScreen {
                 new Date(),
                 DeliveryMethod.DIRECT_TO_BRANCH
         );
+        if (orderResponse.getErrorMessage() != null) {
+            System.out.println(orderResponse.getErrorMessage());
+            return;
+        }
+        var order = orderResponse.getData();
 
-        controller.addItemToOrder(order.getOrderId(), supplier.getId(), item.getSupplierCatalogNumber(), 12);
+        var addItemResponse = controller.addItemToOrder(
+                order.getOrderId(),
+                supplier.getId(),
+                item.getSupplierCatalogNumber(),
+                12
+        );
+        if (addItemResponse.getErrorMessage() != null) {
+            System.out.println(addItemResponse.getErrorMessage());
+            return;
+        }
+
         controller.updateTotalCost(order.getOrderId());
         controller.markOrderAsDelivered(order.getOrderId(), new Date());
 
-        System.out.println("Example data loaded.");*/
+        System.out.println("Example data loaded successfully.");
     }
 
 }
