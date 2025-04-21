@@ -95,6 +95,7 @@ public class AuthorityScreen {
                 if(date==null){
                     continue;
                 }
+
                 ShiftBL.shiftType type=getShiftBL();
                 if(type==null){
                     continue;
@@ -292,6 +293,11 @@ public class AuthorityScreen {
                         System.out.println("illegal date");
                         continue;
                     }
+                    Date currDate = new Date();
+                    if(currDate.after(date1)){
+                        System.out.println("provided date for shift has already passed");
+                        continue;
+                    }
                     System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
                     if(type1 == null){
@@ -311,6 +317,11 @@ public class AuthorityScreen {
 
                     } catch (Exception e){
                         System.out.println("illegal date");
+                        continue;
+                    }
+                    Date currDate1 = new Date();
+                    if(currDate1.after(date2)){
+                        System.out.println("provided date for shift has already passed");
                         continue;
                     }
                     System.out.println("whichShift?\n1 - day shift\n2- night shift");
@@ -333,6 +344,12 @@ public class AuthorityScreen {
                 if(date==null){
                     continue;
                 }
+                Date currDate = new Date();
+                if(currDate.after(date)){
+                    System.out.println("provided date for shift has already passed");
+                    continue;
+                }
+
                 ShiftBL.shiftType type=getShiftBL();
                 if(type==null){
                     continue;
@@ -401,6 +418,11 @@ public class AuthorityScreen {
                     if(date==null){
                         continue;
                     }
+                    Date currDate = new Date();
+                    if(currDate.after(date)){
+                        System.out.println("provided date for shift has already passed");
+                        continue;
+                    }
 //                    System.out.println("whichShift?\n1 - day shift\n2- night shift");
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
@@ -420,6 +442,11 @@ public class AuthorityScreen {
                     if(date==null){
                         continue;
                     }
+                    Date currDate = new Date();
+                    if(currDate.after(date)){
+                        System.out.println("provided date for shift has already passed");
+                        continue;
+                    }
                     ShiftBL.shiftType type=getShiftBL();
                     if(type==null){
                         continue;
@@ -434,6 +461,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDate();
                     if(date==null){
+                        continue;
+                    }
+                    Date currDate = new Date();
+                    if(currDate.after(date)){
+                        System.out.println("provided date for shift has already passed");
                         continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();
@@ -491,6 +523,11 @@ public class AuthorityScreen {
                     String branch = scanner.nextLine();
                     Date date=getDateDay();
                     if(date==null){
+                        continue;
+                    }
+                    Date currDate = new Date();
+                    if(currDate.after(date)){
+                        System.out.println("provided date for shift has already passed");
                         continue;
                     }
                     ShiftBL.shiftType type=getShiftBL();

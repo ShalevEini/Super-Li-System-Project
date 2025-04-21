@@ -119,13 +119,13 @@ public class ShiftFacade {
         return shift.getUniqueWorkers();
     }
     public List<Worker> SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1, Date date2, ShiftBL.shiftType whichShift2, String branch2, String id1, String id2) {
-        checkIfDatePassed(date1);
+//        checkIfDatePassed(date1);
 
         BranchBL currBranch1 = branchFacade.getBranch(branch1);
         ShiftBL shift1 = searchForShifts(currBranch1, date1, whichShift1);
         Worker worker1 = workerFacade.getWorker(id1);
         String role2 =shift1.getWorkerRoleInShift(worker1);
-        checkIfDatePassed(date2);
+//        checkIfDatePassed(date2);
         BranchBL currBranch2 = branchFacade.getBranch(branch2);
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
@@ -167,7 +167,7 @@ public class ShiftFacade {
         return result;
     }
     public Worker removeWorkerFromShift(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
-        checkIfDatePassed(date);
+//        checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         ShiftBL shift = searchForShifts(currBranch, date, whichShift);
         if(!shift.WasTheShiftSubmitted())
@@ -251,6 +251,13 @@ public class ShiftFacade {
             addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
 
         }
+        cal1.set(2024, Calendar.MAY, 12, 12, 0, 0);
+        cal1.set(Calendar.MILLISECOND, 0);
+        Hashtable<String,Integer> l2=new Hashtable<>();
+        Hashtable<String,List<String>> l3=new Hashtable<>();
+
+        ShiftBL b=new ShiftBL(l3,cal1.getTime(),ShiftBL.shiftType.Day,branchFacade.getBranch("super1"),l2,7);
+        shiftList.get(branchFacade.getBranch("super1")).add(b);
     }
     public  boolean isSameDay(Date d1, Date d2) {
         Calendar c1 = Calendar.getInstance();
