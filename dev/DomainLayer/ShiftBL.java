@@ -56,6 +56,9 @@ public class ShiftBL {
     public BranchBL getBranch() {
         return branch;
     }
+    public List<String> getPotentialWorkers(){
+        return potentialWorkers;
+    }
 
     public void setBranch(BranchBL branch) {
         this.branch = branch;

@@ -141,6 +141,34 @@ public class ShiftService {
             return new Result<>(e.getMessage());
         }
     }
+    public Result<List<WorkerSL>> getAllthePosibleWorker(String branch, Date date, ShiftBL.shiftType shiftType){
+        try {
+            List<Worker> workersBL=sf.getAllthePosibleWorker(branch,date,shiftType);
+            List<WorkerSL> ListWorkerSL=new ArrayList<>();
+            for(Worker WorkerBL:workersBL){
+                ListWorkerSL.add(new WorkerSL(WorkerBL));
+            }
+            return new Result<>(ListWorkerSL);
+        }catch (Exception e){
+
+            return new Result<>(e.getMessage());
+
+        }
+    }
+    public Result<List<WorkerSL>> getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(String branch, Date date, ShiftBL.shiftType shiftType){
+        try {
+            List<Worker> workersBL=sf.getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(branch,date,shiftType);
+            List<WorkerSL> ListWorkerSL=new ArrayList<>();
+            for(Worker WorkerBL:workersBL){
+                ListWorkerSL.add(new WorkerSL(WorkerBL));
+            }
+            return new Result<>(ListWorkerSL);
+        }catch (Exception e){
+
+            return new Result<>(e.getMessage());
+
+        }
+    }
 
 
 

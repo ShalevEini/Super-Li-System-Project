@@ -343,15 +343,28 @@ public class AuthorityScreen {
                     continue;
                 }
                 try{
+
                     ShiftModel shift=controller.ViewShiftHR(date,type,branch);
+                    List<WorkerModel> canWork=controller.getAllthePosibleWorker(branch,date,type);
+                    List<WorkerModel> notWork =controller.getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(branch,date,type);
+                    System.out.println("this is the workers that submit inlay to this shift");
+                    printWorkers(canWork);
+                    System.out.println("this is the workers that not submit inlay to this shift");
+                    printWorkers(notWork);
                     System.out.println(shift.howMuchWorkerYouNeed());
                     boolean legalShift = false;
                     boolean finish = false;
                     while (!finish){
                         System.out.println("enter worker id to view assignments");
                         String id = scanner.nextLine();
-                        if(!controller.didWorkerAddInlay(id, date, branch , type))
-                            System.out.println("alert: "+id+" did not submit inlay to shift");
+                        if(!controller.didWorkerAddInlay(id, date, branch , type)) {
+                            System.out.println("alert: " + id + " did not submit inlay to shift");
+                            System.out.println("do you want to put him in the shift answer yes or no ");
+                            String answer = scanner.nextLine();
+                            if(!answer.equals("yes")){
+                                continue;
+                            }
+                        }
                         System.out.println("choose role in the shift for:" + id);
                         System.out.println(controller.getAllTheWorkersRoles(id));
                         String role = scanner.nextLine();
@@ -489,11 +502,23 @@ public class AuthorityScreen {
                         System.out.println("first submit the shift then add workers");
                         continue;
                     }
-
+                    ShiftModel shift=controller.ViewShiftHR(date,type,branch);
+                    List<WorkerModel> canWork=controller.getAllthePosibleWorker(branch,date,type);
+                    List<WorkerModel> notWork =controller.getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(branch,date,type);
+                    System.out.println("this is the workers that submit inlay to this shift");
+                    printWorkers(canWork);
+                    System.out.println("this is the workers that not submit inlay to this shift");
+                    printWorkers(notWork);
                     System.out.println("enter worker id to view assignments");
                     String id = scanner.nextLine();
-                    if(!controller.didWorkerAddInlay(id, date, branch , type))
-                        System.out.println("alert: "+id+" did not submit inlay to shift");
+                    if(!controller.didWorkerAddInlay(id, date, branch , type)) {
+                        System.out.println("alert: " + id + " did not submit inlay to shift");
+                        System.out.println("do you want to put him in the shift answer yes or no ");
+                        String answer = scanner.nextLine();
+                        if(!answer.equals("yes")){
+                            continue;
+                        }
+                    }
                     System.out.println("choose role in the shift for:" + id);
                     System.out.println(controller.getAllTheWorkersRoles(id));
                     String role = scanner.nextLine();
@@ -672,5 +697,31 @@ public class AuthorityScreen {
             System.out.println("illegal choice");
         }
         return type;
+    }
+    public void printWorkers(List<WorkerModel> workerModels){
+        for (WorkerModel w:workerModels){
+            List<RoleModel> roleModels=w.getRoles();
+            boolean isHR=false;
+            for (RoleModel r:roleModels){
+                if(r.getRoleName().equals("HR")){
+                    isHR=true;
+                    break;
+                }
+            }
+            if(isHR){
+                continue;
+            }
+
+            System.out.println("worker id : "+w.getId());
+            System.out.println("worker name: "+w.getName());
+            System.out.print("[");
+            for (RoleModel r:roleModels){
+                System.out.print(r+" ");
+            }
+            System.out.print("]");
+            System.out.println();
+        }
+        System.out.println();
+
     }
 }

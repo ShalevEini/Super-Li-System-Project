@@ -119,11 +119,13 @@ public class ShiftFacade {
         return shift.getUniqueWorkers();
     }
     public List<Worker> SwitchWorker(Date date1, ShiftBL.shiftType whichShift1, String branch1, Date date2, ShiftBL.shiftType whichShift2, String branch2, String id1, String id2) {
+        checkIfDatePassed(date1);
+
         BranchBL currBranch1 = branchFacade.getBranch(branch1);
         ShiftBL shift1 = searchForShifts(currBranch1, date1, whichShift1);
         Worker worker1 = workerFacade.getWorker(id1);
         String role2 =shift1.getWorkerRoleInShift(worker1);
-
+        checkIfDatePassed(date2);
         BranchBL currBranch2 = branchFacade.getBranch(branch2);
         ShiftBL shift2 = searchForShifts(currBranch2, date2, whichShift2);
         Worker worker2 = workerFacade.getWorker(id2);
@@ -165,6 +167,7 @@ public class ShiftFacade {
         return result;
     }
     public Worker removeWorkerFromShift(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
+        checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         ShiftBL shift = searchForShifts(currBranch, date, whichShift);
         if(!shift.WasTheShiftSubmitted())
@@ -273,4 +276,44 @@ public class ShiftFacade {
         ShiftBL shiftBL = searchForShifts(currBranch, date, shiftType);
         return shiftBL.getISSubmit();
     }
+    public List<Worker> getAllthePosibleWorker(String branch, Date date, ShiftBL.shiftType shiftType){
+        BranchBL branchBL=branchFacade.getBranch(branch);
+        ShiftBL shiftBL=searchForShifts(branchBL,date,shiftType);
+        List<String> wor=shiftBL.getPotentialWorkers();
+        List<Worker> PotentialWorkers=new ArrayList<>();
+        for (String id:wor){
+            Worker w=workerFacade.getWorker(id);
+            if(!shiftBL.isWorkerInShift(w)){
+                PotentialWorkers.add(w);
+            }
+        }
+        return  PotentialWorkers;
+    }
+    public List<Worker> getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(String branch, Date date, ShiftBL.shiftType shiftType){
+        BranchBL branchBL=branchFacade.getBranch(branch);
+        ShiftBL shiftBL=searchForShifts(branchBL,date,shiftType);
+        List<String> wor=shiftBL.getPotentialWorkers();
+        List<Worker> allTheWorkers=workerFacade.getAllWorkers();
+        List<Worker> theWorkers=new ArrayList<>();
+        for(Worker w:allTheWorkers){
+            boolean isFound=false;
+            if (w.getBranch().getName().equals(branch)){
+                for (String s:wor){
+                    if(s.equals(w.getId())){
+                        isFound=true;
+                    }
+                }
+                if(!isFound){
+                    if(!shiftBL.isWorkerInShift(w)){
+                        theWorkers.add(w);
+                    }
+                }
+            }
+
+        }
+        return  theWorkers;
+    }
+
+
+
 }

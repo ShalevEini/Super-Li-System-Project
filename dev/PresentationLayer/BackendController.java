@@ -204,5 +204,27 @@ public class BackendController {
         }
         return result.getData();
     }
+    public List<WorkerModel> getAllthePosibleWorker(String branch, Date date, ShiftBL.shiftType shiftType){
+        Result<List<WorkerSL>> result=serviceFactory.getShiftService().getAllthePosibleWorker(branch,date,shiftType);
+        if (result.getErrorMessage()!=null){
+            throw  new RuntimeException(result.getErrorMessage());
+        }
+        List<WorkerModel> workers =new ArrayList<>();
+        for (WorkerSL worker : result.getData()) {
+            workers.add(new WorkerModel(worker));
+        }
+        return workers;
+    }
 
+    public List<WorkerModel> getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(String branch, Date date, ShiftBL.shiftType shiftType){
+        Result<List<WorkerSL>> result=serviceFactory.getShiftService().getAllTheWorkerOfTheBranchWhoDidnotSubmitInlay(branch,date,shiftType);
+        if (result.getErrorMessage()!=null){
+            throw  new RuntimeException(result.getErrorMessage());
+        }
+        List<WorkerModel> workers =new ArrayList<>();
+        for (WorkerSL worker : result.getData()) {
+            workers.add(new WorkerModel(worker));
+        }
+        return workers;
+    }
 }
