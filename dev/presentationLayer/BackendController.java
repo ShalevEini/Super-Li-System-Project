@@ -75,7 +75,7 @@ public class BackendController {
         }
 
         ItemPL item = itemResponse.getData();
-        ItemSL itemSL = new ItemSL(item.getItemId(), item.getSupplierCatalogNumber(), item.getSupplierId(), item.getPrice());
+        ItemSL itemSL = new ItemSL(item.getItemName(), item.getSupplierId(), item.getSupplierCatalogNumber(), item.getPrice());
 
         var response = serviceFactory.getOrderService().addItemToOrder(orderId, itemSL, quantity);
         if (response.getErrorMessage() != null) {
@@ -87,8 +87,8 @@ public class BackendController {
 
 
     // Item
-    public Response<ItemPL> addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
-        var response = serviceFactory.getItemService().addItem(itemId, supplierCatalogNumber, supplierId, price);
+    public Response<ItemPL> addItem(String name, int supplierCatalogNumber, int supplierId, double price){
+        var response = serviceFactory.getItemService().addItem(name, supplierId, supplierCatalogNumber, price);
         return response.getErrorMessage() == null ?
                 new Response<>(new ItemPL(response.getData())) :
                 new Response<>(response.getErrorMessage());

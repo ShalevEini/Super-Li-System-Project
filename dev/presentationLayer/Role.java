@@ -2,5 +2,6 @@ package presentationLayer;
 
 public enum Role {
     OrderManager,
-    SupplierManager
-}
+    SupplierManager,
+    ItemManager
+    }

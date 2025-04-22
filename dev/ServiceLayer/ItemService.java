@@ -10,9 +10,9 @@ public class ItemService {
         this.itemFacade = itemFacade;
     }
 
-    public Response<ItemSL> addItem(int itemId, int supplierCatalogNumber, int supplierId, double price){
+    public Response<ItemSL> addItem(String name, int supplierCatalogNumber, int supplierId, double price){
         try {
-            ItemBL itemBL = itemFacade.addItem(itemId, supplierCatalogNumber, supplierId, price);
+            ItemBL itemBL = itemFacade.addItem(name, supplierId, supplierCatalogNumber, price);
             return new Response<>(new ItemSL(itemBL));
         }
         catch (Exception e) {

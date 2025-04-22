@@ -54,7 +54,6 @@ public class OrderPL {
         }
     }
 
-
     public Map<ItemPL, Integer> getItems() {
         return items;
     }
@@ -78,6 +77,67 @@ public class OrderPL {
 
     public int getOrderId() {
         return orderId;
+    }
+
+    public int getSupplierId() {
+        return supplierId;
+    }
+
+    public Date getOrderDate() {
+        return orderDate;
+    }
+
+    public DeliveryMethod getDeliveryMethod() {
+        return deliveryMethod;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public SupplierContact getSupplierContact() {
+        return supplierContact;
+    }
+
+    public String getSupplierName() {
+        return supplierName;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("================= ORDER SUMMARY =================\n");
+        sb.append("Order ID: ").append(orderId).append("\n");
+        sb.append("Supplier: ").append(supplierName).append(" (ID: ").append(supplierId).append(")\n");
+        sb.append("Order Date: ").append(orderDate).append("\n");
+        sb.append("Delivery Method: ").append(deliveryMethod).append("\n");
+        sb.append("Contact: ").append(supplierContact.getFullName())
+                .append(" | ").append(supplierContact.getEmail())
+                .append(" | ").append(supplierContact.getPhoneNumber()).append("\n");
+        sb.append("-------------------------------------------------\n");
+        sb.append("Items:\n");
+
+        for (Map.Entry<ItemPL, Integer> entry : items.entrySet()) {
+            var item = entry.getKey();
+            int quantity = entry.getValue();
+            double unitPrice = item.getPrice();
+            double discount = item.getQuantityDiscounts().getOrDefault(quantity, 0.0);
+            double effectivePrice = unitPrice * (1 - discount);
+            double subtotal = effectivePrice * quantity;
+
+            sb.append("  - ").append(item.getItemName()).append(" (Catalog: ").append(item.getSupplierCatalogNumber()).append(")\n");
+            sb.append("    Quantity: ").append(quantity).append("\n");
+            sb.append("    Unit Price: ").append(unitPrice).append("\n");
+            sb.append("    Discount: ").append((int) (discount * 100)).append("%\n");
+            sb.append("    Subtotal: ").append(subtotal).append("\n");
+        }
+
+        sb.append("-------------------------------------------------\n");
+        sb.append("Total Cost: ").append(totalCost).append("\n");
+        sb.append("Status: ").append(status).append("\n");
+        sb.append("===============================================\n");
+
+        return sb.toString();
     }
 
 }

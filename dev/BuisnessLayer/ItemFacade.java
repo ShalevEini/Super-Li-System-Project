@@ -19,22 +19,27 @@ public class ItemFacade {
         items = new HashMap<Integer, List<ItemBL>>();
     }
 
-    public ItemBL addItem(int itemId, int supplierCatalogNumber, int supplierId, double price) {
-        if (items.containsKey(itemId))
-            throw new RuntimeException("Item already exists");
-        ItemBL item = new ItemBL(itemId, supplierCatalogNumber, supplierId, price);
+    public ItemBL addItem(String name, int supplierCatalogNumber, int supplierId, double price) {
+        if (items.containsKey(supplierId)){
+            for (ItemBL item : items.get(supplierId)){
+                if (item.getSupplierCatalogNumber() == supplierCatalogNumber)
+                    throw new RuntimeException("Item already exists");
+            }
+        }
+        ItemBL item = new ItemBL(name, supplierId, supplierCatalogNumber, price);
         items.computeIfAbsent(supplierId, k -> new ArrayList<>()).add(item);
         return item;
     }
 
     public ItemBL getItem(int supplierId, int catalogNumber){
         List<ItemBL> itemList = items.get(supplierId);
+        boolean found = false;
         for (ItemBL item : itemList){
             if (item.getSupplierCatalogNumber() == catalogNumber){
                 return item;
             }
         }
-        return null;
+        throw new RuntimeException("Item not found");
     }
 
     public Map<Integer, List<ItemBL>> getItems() {
@@ -42,10 +47,8 @@ public class ItemFacade {
     }
     
     public List<ItemBL> getItemsOfSupplier(int supplierId){
-        if (!items.containsKey(supplierId))
-            throw new RuntimeException("Can't find supplier");
-        if (items.get(supplierId).isEmpty())
-            throw new RuntimeException("No items for this supplier");
+        if (!items.containsKey(supplierId) || items.get(supplierId).isEmpty())
+            throw new RuntimeException("No items found for supplier");
         return items.get(supplierId);
     }
 

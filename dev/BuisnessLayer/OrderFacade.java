@@ -30,12 +30,17 @@ public class OrderFacade {
     public void addItemToOrder(int orderId, ItemBL itemToAdd, int quantity) {
         OrderBL order = getOrder(orderId);
         Map<ItemBL, Integer> itemsOfOrder = order.getItems();
+        boolean found = false;
         for (ItemBL item : itemsOfOrder.keySet()){
-            if (item.getItemId() == itemToAdd.getItemId()){
+            if (item.getSupplierCatalogNumber() == itemToAdd.getSupplierCatalogNumber() && item.getSupplierId() == itemToAdd.getSupplierId()){
                 int oldQuantity = itemsOfOrder.get(item);
                 itemsOfOrder.put(item, oldQuantity + quantity);
+                found = true;
+                break;
             }
         }
+        if (!found)
+            itemsOfOrder.put(itemToAdd, quantity);
         updateTotalCost(orderId);
     }
 
@@ -71,22 +76,6 @@ public class OrderFacade {
         order.setTotalCost(newCost);
         return order;
 
-        /*OrderBL order = getOrder(orderId);
-        double newCost = 0;
-        double discount = 0;
-        Map<ItemBL, Integer> map = order.getItems();
-
-        for (Map.Entry<ItemBL, Integer> entry : map.entrySet()) {
-            double pricePerUnit = entry.getKey().getPrice();
-            int quantity = entry.getValue();
-            newCost += pricePerUnit * quantity;
-            //if (discount != 0){
-            //discount = entry.getKey().getDiscount(entry.getValue());
-              //  newCost=newCost*discount;
-            //}
-        }
-        order.setTotalCost(newCost);
-        return order;*/
     }
 
 

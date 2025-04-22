@@ -10,7 +10,7 @@ import java.util.Map;
 public class Agreement {
     private PaymentTerm paymentTerm;
     private List<Day> deliveryDays;
-    private Map<Integer, ItemBL> itemAgreements; //???????????
+    private Map<Integer, ItemBL> itemAgreements;
 
     public Agreement(PaymentTerm paymentTerm, List<Day> deliveryDays) {
         this.paymentTerm = paymentTerm;
@@ -18,9 +18,6 @@ public class Agreement {
         this.itemAgreements = new HashMap<>();
     }
 
-    public void addItemAgreement(ItemBL item) {
-        itemAgreements.put(item.getItemId(), item);
-    }
 
     public List<Day> getDeliveryDays() {
         return deliveryDays;

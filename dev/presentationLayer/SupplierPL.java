@@ -56,4 +56,14 @@ public class SupplierPL {
         return contacts;
     }
 
+    @Override
+    public String toString() {
+        return "Supplier: " + name +
+                "\n  ID: " + id +
+                "\n  Bank Account: " + bankAccount +
+                "\n  Delivery Method: " + deliveryMethod +
+                "\n  Contacts: " + (contacts.isEmpty() ? "None" : contacts.size() + " contact(s)");
+    }
+
+
 }

@@ -23,7 +23,8 @@ public class MenuScreen {
             System.out.println("Welcome! Choose role:");
             System.out.println("1. Order Manager");
             System.out.println("2. Supplier Manager");
-            System.out.println("3. Exit");
+            System.out.println("3. Item Manager");
+            System.out.println("4. Exit");
 
             String input = scanner.nextLine();
             Role role = null;
@@ -31,7 +32,8 @@ public class MenuScreen {
             switch (input) {
                 case "1" -> role = Role.OrderManager;
                 case "2" -> role = Role.SupplierManager;
-                case "3" -> {
+                case "3" -> role = Role.ItemManager;
+                case "4" -> {
                     System.out.println("Exiting system. Goodbye!");
                     stop = true;
                 }
@@ -48,6 +50,7 @@ public class MenuScreen {
         switch (role) {
             case OrderManager -> OrderScreen();
             case SupplierManager -> SupplierScreen();
+            case ItemManager -> ItemScreen();
         }
     }
 
@@ -85,7 +88,7 @@ public class MenuScreen {
                         System.out.println(response.getErrorMessage());
                     } else {
                         var supplier = response.getData();
-                        System.out.println("Supplier: " + supplier.getName() + ", Bank: " + supplier.getBankAccount());
+                        System.out.println(supplier);
                     }
                 }
                 case "4" -> {
@@ -137,8 +140,7 @@ public class MenuScreen {
                     if (response.getErrorMessage() != null) {
                         System.out.println(response.getErrorMessage());
                     } else {
-                        var order = response.getData();
-                        System.out.println("Order #" + order.getOrderId() + " - Total: " + order.getTotalCost());
+                        System.out.println(response.getData());
                     }
                 }
                 case "4" -> {
@@ -163,6 +165,59 @@ public class MenuScreen {
             }
         }
     }
+
+
+    public void ItemScreen() {
+        Scanner scanner = new Scanner(System.in);
+        boolean backToMainMenu = false;
+
+        while (!backToMainMenu) {
+            System.out.println("=== Item Menu ===");
+            System.out.println("1. Add Item");
+            System.out.println("2. Get Item by Supplier and Catalog Number");
+            System.out.println("3. Remove Item");
+            System.out.println("4. Back to Main Menu");
+
+            String action = scanner.nextLine();
+
+            switch (action) {
+                case "1" -> {
+                    String name = readString("Enter Item Name:", scanner);
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
+                    double price = readDouble("Enter Price:", scanner);
+
+                    var response = controller.addItem(name, catalogNumber, supplierId, price);
+                    printResponse(response, "Item added.");
+                }
+                case "2" -> {
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
+
+                    var response = controller.getItem(supplierId, catalogNumber);
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        var item = response.getData();
+                        System.out.println(item);
+                    }
+                }
+                case "3" -> {
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
+
+                    var response = controller.removeItem(supplierId, catalogNumber);
+                    printResponse(response, "Item removed.");
+                }
+                case "4" -> {
+                    System.out.println("Returning to main menu...");
+                    backToMainMenu = true;
+                }
+                default -> System.out.println("Invalid option.");
+            }
+        }
+    }
+
 
     private <T> void printResponse(Response<T> response, String successMessage) {
         if (response.getErrorMessage() != null) {
@@ -209,13 +264,13 @@ public class MenuScreen {
         }
         var supplier = supplierResponse.getData();
 
-        var itemResponse = controller.addItem(101, 9001, supplier.getId(), 10.0);
+        var itemResponse = controller.addItem("Pasta", 9001, supplier.getId(), 10.0);
         if (itemResponse.getErrorMessage() != null) {
             System.out.println(itemResponse.getErrorMessage());
             return;
         }
         var item = itemResponse.getData();
-        item.addQuantityDiscount(10, 0.10); // הנחה לדוגמה (שינוי לוקלי באובייקט)
+        item.addQuantityDiscount(10, 0.10);
 
         var orderResponse = controller.createOrder(
                 1001,
@@ -249,5 +304,4 @@ public class MenuScreen {
 
         System.out.println("Example data loaded successfully.");
     }
-
 }

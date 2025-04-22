@@ -3,16 +3,17 @@ package ServiceLayer;
 import BuisnessLayer.*;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class ItemSL {
-    private int itemId;
+    private String itemName;
     private int supplierCatalogNumber;
-    private int supplierId;
+    private final int supplierId;
     private double price;
-    private Map<Integer, Double> discountPerUnits; // quantity -> discounted price
+    private final Map<Integer, Double> discountPerUnits; // quantity -> discounted price
 
-    public ItemSL(int itemId, int supplierCatalogNumber, int supplierId, double price) {
-        this.itemId = itemId;
+    public ItemSL(String itemName, int supplierId, int supplierCatalogNumber, double price) {
+        this.itemName = itemName;
         this.supplierCatalogNumber = supplierCatalogNumber;
         this.supplierId = supplierId;
         this.price = price;
@@ -20,8 +21,8 @@ public class ItemSL {
     }
 
     public ItemSL(ItemBL itemBL) {
-        this.itemId = itemBL.getItemId();
         this.price = itemBL.getPrice();
+        this.itemName = itemBL.getItemName();
         this.supplierId = itemBL.getSupplierId();
         this.discountPerUnits = new HashMap<>(itemBL.getQuantityDiscounts());
         this.supplierCatalogNumber = itemBL.getSupplierCatalogNumber();
@@ -30,14 +31,6 @@ public class ItemSL {
 
     public void addQuantityDiscount(int quantity, double discountedPrice) {
         discountPerUnits.put(quantity, discountedPrice);
-    }
-
-    public int getItemId() {
-        return itemId;
-    }
-
-    public void setItemId(int itemId) {
-        this.itemId = itemId;
     }
 
     public int getSupplierCatalogNumber() {
@@ -63,4 +56,24 @@ public class ItemSL {
     public int getSupplierId() {
         return supplierId;
     }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ItemSL item = (ItemSL) o;
+        return supplierId == item.supplierId &&
+                supplierCatalogNumber == item.supplierCatalogNumber;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(supplierId, supplierCatalogNumber);
+    }
+
+
 }

@@ -26,7 +26,7 @@ public class OrderService {
 
     public Response<Void> addItemToOrder(int orderId, ItemSL item, int quantity) {
         try {
-            ItemBL itemBL = new ItemBL(item.getItemId(), item.getSupplierCatalogNumber(), item.getSupplierId(), item.getPrice());
+            ItemBL itemBL = new ItemBL(item.getItemName(), item.getSupplierId(), item.getSupplierCatalogNumber(), item.getPrice());
             for (var entry : item.getQuantityDiscounts().entrySet()) {
                 itemBL.addDiscount(entry.getKey(), entry.getValue());
             }

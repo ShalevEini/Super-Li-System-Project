@@ -2,16 +2,17 @@ package BuisnessLayer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class ItemBL {
-    private final int itemId;
+    private final String itemName;
     private final int supplierCatalogNumber;
     private final int supplierId;
     private double price;
-    private Map<Integer, Double> discountPerUnits;
+    private final Map<Integer, Double> discountPerUnits;
 
-    public ItemBL(int itemId, int supplierCatalogNumber, int supplierId, double price) {
-        this.itemId = itemId;
+    public ItemBL(String itemName, int supplierId, int supplierCatalogNumber, double price) {
+        this.itemName = itemName;
         this.supplierCatalogNumber = supplierCatalogNumber;
         this.supplierId = supplierId;
         this.price = price;
@@ -53,15 +54,27 @@ public class ItemBL {
         return effectivePrice * quantity;
     }
 
-    public int getItemId() {
-        return itemId;
+
+    public String getItemName() {
+        return itemName;
     }
 
     public double getDiscount(int quantity) {
-        double discount = discountPerUnits.get(quantity);
-        if (discountPerUnits.get(quantity) == null){
-            return 0;
-        }
-        return discount;
+        return discountPerUnits.getOrDefault(quantity, 0.0);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ItemBL item = (ItemBL) o;
+        return supplierId == item.supplierId &&
+                supplierCatalogNumber == item.supplierCatalogNumber;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(supplierId, supplierCatalogNumber);
+    }
+
 }
