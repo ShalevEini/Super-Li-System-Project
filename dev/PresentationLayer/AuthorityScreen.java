@@ -379,7 +379,12 @@ public class AuthorityScreen {
                             System.out.println("do you want to put him in the shift answer yes or no ");
                             String answer = scanner.nextLine();
                             if(!answer.equals("yes")){
+                                System.out.println("to finish choosing, write stop to continue press any other button");
+                                if(scanner.nextLine().equals("stop")){
+                                    finish = true;
+                                }
                                 continue;
+
                             }
                         }
                         System.out.println("choose role in the shift for:" + id);

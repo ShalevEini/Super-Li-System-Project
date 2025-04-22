@@ -290,7 +290,7 @@ public class ShiftFacade {
         List<Worker> PotentialWorkers=new ArrayList<>();
         for (String id:wor){
             Worker w=workerFacade.getWorker(id);
-            if(!shiftBL.isWorkerInShift(w)){
+            if(!shiftBL.isWorkerInShift(w)&&  !w.isFire()){
                 PotentialWorkers.add(w);
             }
         }
@@ -311,7 +311,7 @@ public class ShiftFacade {
                     }
                 }
                 if(!isFound){
-                    if(!shiftBL.isWorkerInShift(w)){
+                    if(!shiftBL.isWorkerInShift(w)&& !w.isFire()){
                         theWorkers.add(w);
                     }
                 }
