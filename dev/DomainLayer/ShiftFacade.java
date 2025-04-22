@@ -83,7 +83,7 @@ public class ShiftFacade {
         cal1.setTime(shift.getDate());
         cal1.set(cal1.get(Calendar.YEAR), cal1.get(Calendar.MONTH), cal1.get(Calendar.DATE), 16, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
-        cal1.set(Calendar.DATE, -7);//for this week's shift, submit until 16:00 thursday week before
+        cal1.add(Calendar.DATE, -7);//for this week's shift, submit until 16:00 thursday week before
         int currentDayOfWeek = cal1.get(Calendar.DAY_OF_WEEK);
         if(currentDayOfWeek > Calendar.THURSDAY) {
             int daysToRemove = currentDayOfWeek - Calendar.THURSDAY;
