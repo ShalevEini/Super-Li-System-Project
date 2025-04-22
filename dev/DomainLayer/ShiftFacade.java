@@ -56,6 +56,9 @@ public class ShiftFacade {
             throw new RuntimeException("already exist in the date with same type");
 
         }
+        if(HowMuchTimeTheShift<=0){
+            throw new RuntimeException("the length of the shift is not legal");
+        }
         while(workerTypes.hasMoreElements()){
             String currRole = workerTypes.nextElement();
             if(!roleFacade.isExistingRole(currRole)){
