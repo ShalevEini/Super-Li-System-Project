@@ -310,39 +310,49 @@ public class MenuScreen {
     }
 
     public void loadExampleData() {
-        var supplierResponse = controller.addSupplier(1, "Osem", "12345678", DeliveryMethod.DIRECT_TO_BRANCH);
-        if (supplierResponse.getErrorMessage() != null) {
-            System.out.println(supplierResponse.getErrorMessage());
-            return;
-        }
-        var supplier = supplierResponse.getData();
+        // Supplier 1
+        var s1 = controller.addSupplier(1, "Osem", "10", DeliveryMethod.DIRECT_TO_BRANCH);
+        if (s1.getErrorMessage() != null) return;
 
-        var itemResponse = controller.addItem("Pasta", 9001, supplier.getId(), 10.0);
-        if (itemResponse.getErrorMessage() != null) {
-            System.out.println(itemResponse.getErrorMessage());
-            return;
-        }
-        var item = itemResponse.getData();
-        item.addQuantityDiscount(10, 0.10);
+        // Supplier 2
+        var s2 = controller.addSupplier(2, "Tnuva", "20", DeliveryMethod.VIA_COMPANY_LOGISTICS);
+        if (s2.getErrorMessage() != null) return;
 
-        var orderResponse = controller.createOrder(
-                1001, supplier.getId(), supplier.getName(),
-                "Daniel Ofer", "050-0000000", "daniel@osem.co.il", new Date(), DeliveryMethod.DIRECT_TO_BRANCH
+        // Items
+        var i1 = controller.addItem("Pasta", 9001, 1, 10.0);
+        var i2 = controller.addItem("Milk", 9002, 2, 5.5);
+        var i3 = controller.addItem("Cheese", 9003, 2, 12.0);
+
+        if (i1.getErrorMessage() != null || i2.getErrorMessage() != null || i3.getErrorMessage() != null) return;
+
+
+        // Agreements
+        var a1 = new Agreement(1, 1, PaymentTerm.NET_30, List.of(Day.SUNDAY, Day.WEDNESDAY));
+        var a2 = new Agreement(2, 2, PaymentTerm.UPON_DELIVERY, List.of());
+
+        controller.addAgreement(a1);
+        controller.addAgreement(a2);
+
+        // Assign items to agreements (optional, if needed in your logic)
+        //controller.addItemToAgreement(1, 1, 9001);
+        //controller.addItemToAgreement(2, 2, 9002);
+        //controller.addItemToAgreement(2, 2, 9003);
+
+        // Order
+        var order = controller.createOrder(
+                1, 1, "Osem",
+                "Shalev", "050-0000000", "shalev@osem.co.il",
+                new Date(), DeliveryMethod.DIRECT_TO_BRANCH
         );
-        if (orderResponse.getErrorMessage() != null) {
-            System.out.println(orderResponse.getErrorMessage());
-            return;
-        }
-        var order = orderResponse.getData();
+        if (order.getErrorMessage() != null) return;
 
-        var addItemResponse = controller.addItemToOrder(order.getOrderId(), supplier.getId(), item.getSupplierCatalogNumber(), 12);
-        if (addItemResponse.getErrorMessage() != null) {
-            System.out.println(addItemResponse.getErrorMessage());
-            return;
-        }
+        var added = controller.addItemToOrder(1, 1, 9001, 12); // add pasta with discount
+        if (added.getErrorMessage() != null) return;
 
-        controller.updateTotalCost(order.getOrderId());
+        controller.updateTotalCost(1001);
 
-        System.out.println("Example data loaded successfully.");
+        System.out.println("Example data loaded successfully with:");
+
     }
+
 }
