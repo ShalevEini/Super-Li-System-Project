@@ -6,7 +6,7 @@ import java.util.*;
 
 public class OrderFacade {
     private static OrderFacade instance;
-    private final Map<Integer, OrderBL> orders;
+    private final Map<Integer, OrderBL> orders; //orderId, orderBL
 
     private OrderFacade() {
         this.orders = new HashMap<>();
@@ -27,22 +27,25 @@ public class OrderFacade {
         return order;
     }
 
-    public void addItemToOrder(int orderId, ItemBL itemToAdd, int quantity) {
+    public void addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
         OrderBL order = getOrder(orderId);
         Map<ItemBL, Integer> itemsOfOrder = order.getItems();
-        boolean found = false;
-        for (ItemBL item : itemsOfOrder.keySet()){
-            if (item.getSupplierCatalogNumber() == itemToAdd.getSupplierCatalogNumber() && item.getSupplierId() == itemToAdd.getSupplierId()){
+
+        ItemBL itemToAdd = ItemFacade.getInstance().getItem(supplierId, catalogNumber);
+
+        for (ItemBL item : itemsOfOrder.keySet()) {
+            if (item.equals(itemToAdd)) {
                 int oldQuantity = itemsOfOrder.get(item);
                 itemsOfOrder.put(item, oldQuantity + quantity);
-                found = true;
-                break;
+                updateTotalCost(orderId);
+                return;
             }
         }
-        if (!found)
-            itemsOfOrder.put(itemToAdd, quantity);
+
+        itemsOfOrder.put(itemToAdd, quantity);
         updateTotalCost(orderId);
     }
+
 
     public OrderBL markOrderAsDelivered(int orderId, Date deliveryDate) {
         OrderBL order = getOrder(orderId);
@@ -77,6 +80,25 @@ public class OrderFacade {
         return order;
 
     }
+
+    public void refreshOrders(int supplierId, int catalogNumber){
+        for (OrderBL order : orders.values()) {
+            for (ItemBL item : order.getItems().keySet()) {
+                if (item.getSupplierId() == supplierId && item.getSupplierCatalogNumber() == catalogNumber) {
+                    updateTotalCost(order.getOrderId());
+                    break;
+                }
+            }
+        }
+    }
+
+
+    //ONLY FOR TESTS
+    public void reset() {
+        orders.clear();
+    }
+
+
 
 
 

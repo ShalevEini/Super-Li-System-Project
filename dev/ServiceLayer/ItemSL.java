@@ -61,6 +61,11 @@ public class ItemSL {
         return itemName;
     }
 
+    public void addDiscount(int quantity, double discountedPrice) {
+        discountPerUnits.put(quantity, discountedPrice);
+    }
+
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

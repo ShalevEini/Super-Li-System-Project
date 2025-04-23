@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class ItemFacade {
     private static ItemFacade instance = null;
-    private final Map<Integer, List<ItemBL>> items;
+    private final Map<Integer, List<ItemBL>> items;  //suplierId, item
 
     public static ItemFacade getInstance(){
         if (instance == null)
@@ -68,4 +68,10 @@ public class ItemFacade {
             throw new RuntimeException("Item was not found");
         return toRemove;
     }
+
+    public void addDiscount(int supplierId, int catalogNumber, int quantity, double discount) {
+        ItemBL item = getItem(supplierId, catalogNumber);
+        item.addDiscount(quantity, discount);
+    }
+
 }

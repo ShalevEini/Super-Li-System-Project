@@ -1,9 +1,14 @@
 package presentationLayer;
 
+import BuisnessLayer.Agreement;
 import ServiceLayer.Response;
+import Utils.Day;
 import Utils.DeliveryMethod;
+import Utils.PaymentTerm;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Scanner;
 
 public class MenuScreen {
@@ -62,8 +67,9 @@ public class MenuScreen {
             System.out.println("=== Supplier Menu ===");
             System.out.println("1. Add Supplier");
             System.out.println("2. Remove Supplier");
-            System.out.println("3. View Supplier Details");
-            System.out.println("4. Back to Main Menu");
+            System.out.println("3. View Supplier");
+            System.out.println("4. Add Agreement");
+            System.out.println("5. Back to Main Menu");
 
             String action = scanner.nextLine();
 
@@ -87,11 +93,55 @@ public class MenuScreen {
                     if (response.getErrorMessage() != null) {
                         System.out.println(response.getErrorMessage());
                     } else {
-                        var supplier = response.getData();
-                        System.out.println(supplier);
+                        System.out.println(response.getData());
                     }
                 }
                 case "4" -> {
+                    int agreementId = readInt("Enter Agreement ID:", scanner);
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+
+                    var supplierCheck = controller.getSupplier(supplierId);
+                    if (supplierCheck.getErrorMessage() != null) {
+                        System.out.println("Supplier with ID " + supplierId + " does not exist.");
+                        break;
+                    }
+
+                    System.out.println("Choose Payment Term:");
+                    for (PaymentTerm pt : PaymentTerm.values()) {
+                        System.out.println("- " + pt.name());
+                    }
+                    String ptInput = readString("Enter payment term exactly as shown above:", scanner);
+                    PaymentTerm paymentTerm;
+                    try {
+                        paymentTerm = PaymentTerm.valueOf(ptInput.toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Invalid payment term.");
+                        break;
+                    }
+
+                    System.out.println("Enter delivery days separated by comma (e.g., SUNDAY,WEDNESDAY), or type NONE for no specific days:");
+                    String daysInput = scanner.nextLine().trim();
+                    List<Day> deliveryDays = new ArrayList<>();
+                    if (!daysInput.equalsIgnoreCase("NONE")) {
+                        for (String d : daysInput.split(",")) {
+                            try {
+                                deliveryDays.add(Day.valueOf(d.trim().toUpperCase()));
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Invalid day: " + d);
+                            }
+                        }
+
+                        if (deliveryDays.isEmpty()) {
+                            System.out.println("No valid delivery days provided.");
+                            break;
+                        }
+                    }
+
+                    Agreement agreement = new Agreement(agreementId, supplierId, paymentTerm, deliveryDays);
+                    var response = controller.addAgreement(agreement);
+                    printResponse(response, "Agreement added successfully.");
+                }
+                case "5" -> {
                     System.out.println("Returning to main menu...");
                     backToMainMenu = true;
                 }
@@ -99,6 +149,8 @@ public class MenuScreen {
             }
         }
     }
+
+
 
     public void OrderScreen() {
         Scanner scanner = new Scanner(System.in);
@@ -109,8 +161,7 @@ public class MenuScreen {
             System.out.println("2. Add Item to Order");
             System.out.println("3. View Order");
             System.out.println("4. Mark Order as Delivered");
-            System.out.println("5. Update Order Total Cost");
-            System.out.println("6. Back to Main Menu");
+            System.out.println("5. Back to Main Menu");
 
             String choice = scanner.nextLine();
 
@@ -137,27 +188,20 @@ public class MenuScreen {
                 case "3" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
                     var response = controller.getOrder(orderId);
+
                     if (response.getErrorMessage() != null) {
                         System.out.println(response.getErrorMessage());
                     } else {
                         System.out.println(response.getData());
                     }
                 }
+
                 case "4" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
                     var response = controller.markOrderAsDelivered(orderId, new Date());
                     printResponse(response, "Order marked as delivered.");
                 }
                 case "5" -> {
-                    int orderId = readInt("Enter Order ID:", scanner);
-                    var response = controller.updateTotalCost(orderId);
-                    if (response.getErrorMessage() != null) {
-                        System.out.println(response.getErrorMessage());
-                    } else {
-                        System.out.println("Updated total: " + response.getData().getTotalCost());
-                    }
-                }
-                case "6" -> {
                     System.out.println("Returning to main menu...");
                     return;
                 }
@@ -166,7 +210,6 @@ public class MenuScreen {
         }
     }
 
-
     public void ItemScreen() {
         Scanner scanner = new Scanner(System.in);
         boolean backToMainMenu = false;
@@ -174,9 +217,10 @@ public class MenuScreen {
         while (!backToMainMenu) {
             System.out.println("=== Item Menu ===");
             System.out.println("1. Add Item");
-            System.out.println("2. Get Item by Supplier and Catalog Number");
+            System.out.println("2. Get Item");
             System.out.println("3. Remove Item");
-            System.out.println("4. Back to Main Menu");
+            System.out.println("4. Add Discount to Item");
+            System.out.println("5. Back to Main Menu");
 
             String action = scanner.nextLine();
 
@@ -195,12 +239,7 @@ public class MenuScreen {
                     int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
 
                     var response = controller.getItem(supplierId, catalogNumber);
-                    if (response.getErrorMessage() != null) {
-                        System.out.println(response.getErrorMessage());
-                    } else {
-                        var item = response.getData();
-                        System.out.println(item);
-                    }
+                    printResponse(response, response.getData().toString());
                 }
                 case "3" -> {
                     int supplierId = readInt("Enter Supplier ID:", scanner);
@@ -210,6 +249,15 @@ public class MenuScreen {
                     printResponse(response, "Item removed.");
                 }
                 case "4" -> {
+                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
+                    int quantity = readInt("Enter Quantity for Discount:", scanner);
+                    double discount = readDouble("Enter Discount (e.g., 0.1 for 10%):", scanner);
+
+                    var response = controller.addDiscountToItem(supplierId, catalogNumber, quantity, discount);
+                    printResponse(response, "Discount added to item.");
+                }
+                case "5" -> {
                     System.out.println("Returning to main menu...");
                     backToMainMenu = true;
                 }
@@ -219,9 +267,14 @@ public class MenuScreen {
     }
 
 
+
     private <T> void printResponse(Response<T> response, String successMessage) {
         if (response.getErrorMessage() != null) {
             System.out.println(response.getErrorMessage());
+        } else if (response.getData() != null && !successMessage.endsWith(":")) {
+            System.out.println(successMessage);
+        } else if (response.getData() != null) {
+            System.out.println(successMessage + response.getData());
         } else {
             System.out.println(successMessage);
         }
@@ -273,14 +326,8 @@ public class MenuScreen {
         item.addQuantityDiscount(10, 0.10);
 
         var orderResponse = controller.createOrder(
-                1001,
-                supplier.getId(),
-                supplier.getName(),
-                "Daniel Ofer",
-                "050-0000000",
-                "daniel@osem.co.il",
-                new Date(),
-                DeliveryMethod.DIRECT_TO_BRANCH
+                1001, supplier.getId(), supplier.getName(),
+                "Daniel Ofer", "050-0000000", "daniel@osem.co.il", new Date(), DeliveryMethod.DIRECT_TO_BRANCH
         );
         if (orderResponse.getErrorMessage() != null) {
             System.out.println(orderResponse.getErrorMessage());
@@ -288,19 +335,13 @@ public class MenuScreen {
         }
         var order = orderResponse.getData();
 
-        var addItemResponse = controller.addItemToOrder(
-                order.getOrderId(),
-                supplier.getId(),
-                item.getSupplierCatalogNumber(),
-                12
-        );
+        var addItemResponse = controller.addItemToOrder(order.getOrderId(), supplier.getId(), item.getSupplierCatalogNumber(), 12);
         if (addItemResponse.getErrorMessage() != null) {
             System.out.println(addItemResponse.getErrorMessage());
             return;
         }
 
         controller.updateTotalCost(order.getOrderId());
-        controller.markOrderAsDelivered(order.getOrderId(), new Date());
 
         System.out.println("Example data loaded successfully.");
     }

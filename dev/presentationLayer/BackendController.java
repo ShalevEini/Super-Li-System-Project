@@ -1,9 +1,6 @@
 package presentationLayer;
 
-import BuisnessLayer.ItemBL;
-import BuisnessLayer.ItemFacade;
-import BuisnessLayer.OrderBL;
-import BuisnessLayer.SupplierBL;
+import BuisnessLayer.*;
 import ServiceLayer.*;
 import Utils.DeliveryMethod;
 
@@ -39,6 +36,16 @@ public class BackendController {
                 new Response<>(response.getErrorMessage());
     }
 
+    public Response<Void> addAgreement(Agreement agreement) {
+        try {
+            serviceFactory.getSupplierService().addAgreement(agreement);
+            return new Response<>((Void) null);
+        } catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+
+
     // Order
     public Response<OrderPL> createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, Date orderDate, DeliveryMethod deliveryMethod) {
         var response = serviceFactory.getOrderService().createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod);
@@ -69,20 +76,12 @@ public class BackendController {
     }
 
     public Response<Void> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
-        var itemResponse = getItem(supplierId, catalogNumber);
-        if (itemResponse.getErrorMessage() != null) {
-            return new Response<>(itemResponse.getErrorMessage());
-        }
+        return serviceFactory.getOrderService().addItemToOrder(orderId, supplierId, catalogNumber, quantity);
+    }
 
-        ItemPL item = itemResponse.getData();
-        ItemSL itemSL = new ItemSL(item.getItemName(), item.getSupplierId(), item.getSupplierCatalogNumber(), item.getPrice());
 
-        var response = serviceFactory.getOrderService().addItemToOrder(orderId, itemSL, quantity);
-        if (response.getErrorMessage() != null) {
-            return new Response<>(response.getErrorMessage());
-        }
-
-        return new Response<>((Void) null);
+    public Response<Void> refreshOrders(int supplierId, int catalogNumber) {
+        return serviceFactory.getOrderService().refreshOrders(supplierId, catalogNumber);
     }
 
 
@@ -107,5 +106,16 @@ public class BackendController {
                 new Response<>(new ItemPL(response.getData())) :
                 new Response<>(response.getErrorMessage());
     }
+
+    public Response<Void> addDiscountToItem(int supplierId, int catalogNumber, int quantity, double discount) {
+        var response = serviceFactory.getItemService().addDiscountToItem(supplierId, catalogNumber, quantity, discount);
+        var refreshResponse = refreshOrders(supplierId, catalogNumber);
+        if (refreshResponse.getErrorMessage() != null) {
+            System.out.println("Orders were not refreshed properly: " + refreshResponse.getErrorMessage());
+        }
+        return response;
+    }
+
+
 
 }

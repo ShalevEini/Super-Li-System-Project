@@ -24,18 +24,15 @@ public class OrderService {
         }
     }
 
-    public Response<Void> addItemToOrder(int orderId, ItemSL item, int quantity) {
+    public Response<Void> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
         try {
-            ItemBL itemBL = new ItemBL(item.getItemName(), item.getSupplierId(), item.getSupplierCatalogNumber(), item.getPrice());
-            for (var entry : item.getQuantityDiscounts().entrySet()) {
-                itemBL.addDiscount(entry.getKey(), entry.getValue());
-            }
-            orderFacade.addItemToOrder(orderId, itemBL, quantity);
+            orderFacade.addItemToOrder(orderId, supplierId, catalogNumber, quantity);
             return new Response<>((Void) null);
         } catch (Exception e) {
             return new Response<>(e.getMessage());
         }
     }
+
 
     public Response<OrderSL> markOrderAsDelivered(int orderId, Date deliveryDate) {
         try {
@@ -79,4 +76,15 @@ public class OrderService {
             return new Response<>(e.getMessage());
         }
     }
+
+    public Response<Void> refreshOrders(int supplierId, int catalogNumber) {
+        try {
+            orderFacade.refreshOrders(supplierId, catalogNumber);
+            return new Response<>((Void) null);
+        } catch (Exception e) {
+            return new Response<>("Failed to refresh orders: " + e.getMessage());
+        }
+    }
+
+
 }

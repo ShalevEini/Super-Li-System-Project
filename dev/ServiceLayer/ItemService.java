@@ -3,6 +3,8 @@ package ServiceLayer;
 import BuisnessLayer.*;
 import BuisnessLayer.ItemFacade;
 
+import javax.swing.*;
+
 public class ItemService {
     private final ItemFacade itemFacade;
 
@@ -39,6 +41,16 @@ public class ItemService {
             return new Response<>(e.getMessage());
         }
     }
+
+    public Response<Void> addDiscountToItem(int supplierId, int catalogNumber, int quantity, double discount) {
+        try {
+            itemFacade.addDiscount(supplierId, catalogNumber, quantity, discount);
+            return new Response<>((Void) null);
+        } catch (Exception e) {
+            return new Response<>("Failed to add discount: " + e.getMessage());
+        }
+    }
+
 
 
 }

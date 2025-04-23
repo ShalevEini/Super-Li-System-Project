@@ -1,19 +1,20 @@
 package ServiceLayer;
 
+import BuisnessLayer.Agreement;
 import BuisnessLayer.SupplierBL;
-import Utils.DeliveryMethod;
 import BuisnessLayer.SupplierContact;
+import Utils.DeliveryMethod;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class SupplierSL {
-    private final int id; // Company Registration Number
+    private final int id;
     private String name;
     private String bankAccount;
     private List<SupplierContact> contacts;
     private DeliveryMethod deliveryMethod;
-
+    private List<Agreement> agreements;
 
     public SupplierSL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
         this.id = id;
@@ -21,6 +22,7 @@ public class SupplierSL {
         this.bankAccount = bankAccount;
         this.contacts = new ArrayList<>();
         this.deliveryMethod = deliveryMethod;
+        this.agreements = new ArrayList<>();
     }
 
     public SupplierSL(SupplierBL s){
@@ -29,33 +31,22 @@ public class SupplierSL {
         this.bankAccount = s.getBankAccount();
         this.contacts = s.getContacts();
         this.deliveryMethod = s.getDeliveryMethod();
+        this.agreements = s.getAgreements();
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
 
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public void setName(String name) { this.name = name; }
 
-    public String getBankAccount() {
-        return bankAccount;
-    }
+    public String getBankAccount() { return bankAccount; }
 
-    public void setBankAccount(String bankAccount) {
-        this.bankAccount = bankAccount;
-    }
+    public void setBankAccount(String bankAccount) { this.bankAccount = bankAccount; }
 
-    public List<SupplierContact> getContacts() {
-        return contacts;
-    }
+    public List<SupplierContact> getContacts() { return contacts; }
 
-    public DeliveryMethod getDeliveryMethod() {
-        return deliveryMethod;
-    }
+    public DeliveryMethod getDeliveryMethod() { return deliveryMethod; }
+
+    public List<Agreement> getAgreements() { return agreements; }
 }

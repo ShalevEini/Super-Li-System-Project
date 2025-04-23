@@ -10,7 +10,7 @@ public class SupplierBL {
     private String name;
     private String bankAccount;
     private List<SupplierContact> contacts;
-    private Agreement agreement;
+    private List<Agreement> agreements;
     private DeliveryMethod deliveryMethod;
 
     public SupplierBL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
@@ -18,40 +18,38 @@ public class SupplierBL {
         this.name = name;
         this.bankAccount = bankAccount;
         this.contacts = new ArrayList<>();
+        this.agreements = new ArrayList<>();
         this.deliveryMethod = deliveryMethod;
-
     }
 
     public void addContact(SupplierContact contact) {
         contacts.add(contact);
     }
 
-    public void setAgreement(Agreement agreement) {
-        this.agreement = agreement;
+    public void addAgreement(Agreement agreement) {
+        agreements.add(agreement);
     }
 
-    public int getId() {
-        return id;
+    public int getId() { return id; }
+
+    public String getName() { return name; }
+
+    public String getBankAccount() { return bankAccount; }
+
+    public List<SupplierContact> getContacts() { return contacts; }
+
+    public DeliveryMethod getDeliveryMethod() { return deliveryMethod; }
+
+    public void setDeliveryMethod(DeliveryMethod deliveryMethod) { this.deliveryMethod = deliveryMethod; }
+
+    public Agreement getAgrreement(int id){
+        for (Agreement agreement : agreements) {
+            if (agreement.getAgreementId() == id) {
+                return agreement;
+            }
+        }
+        return null;
     }
 
-    public DeliveryMethod getDeliveryMethod() {
-        return deliveryMethod;
-    }
-
-    public Agreement getAgreement() {
-        return agreement;
-    }
-
-    public String getBankAccount() {
-        return bankAccount;
-    }
-
-    public List<SupplierContact> getContacts() {
-        return contacts;
-    }
-
-    public String getName() {
-        return name;
-    }
-
+    public List<Agreement> getAgreements() { return agreements; }
 }

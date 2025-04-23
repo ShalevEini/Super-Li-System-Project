@@ -1,36 +1,73 @@
 package ServiceLayer;
 
-import Utils.*;
+import Utils.Day;
+import Utils.PaymentTerm;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class AgreementSL {
+    private int agreementId;
+    private int supplierId;
     private PaymentTerm paymentTerm;
     private List<Day> deliveryDays;
-    private Map<Integer, ItemSL> itemAgreements;
+    private List<ItemSL> items;
 
-    public AgreementSL(PaymentTerm paymentTerm, List<Day> deliveryDays) {
+    public AgreementSL(int agreementId, int supplierId, PaymentTerm paymentTerm, List<Day> deliveryDays) {
+        this.agreementId = agreementId;
+        this.supplierId = supplierId;
         this.paymentTerm = paymentTerm;
         this.deliveryDays = deliveryDays;
-        this.itemAgreements = new HashMap<>();
+        this.items = new ArrayList<>();
     }
 
-
-    public PaymentTerm getPaymentTerm() {
-        return paymentTerm;
+    public void addDiscount(int supplierId, int catalogNumber, int quantity, double discountPercentage){
+        for (ItemSL item : items){
+            if (item.getSupplierCatalogNumber() == catalogNumber)
+                item.addDiscount(quantity, discountPercentage);
+        }
     }
 
     public List<Day> getDeliveryDays() {
         return deliveryDays;
     }
 
-    public Map<Integer, ItemSL> getItemAgreements() {
-        return itemAgreements;
+    public void addDeliveryDays(Day day) {
+        deliveryDays.add(day);
     }
 
+    public PaymentTerm getPaymentTerm() {
+        return paymentTerm;
+    }
 
+    public void setPaymentTerm(PaymentTerm paymentTerm) {
+        this.paymentTerm = paymentTerm;
+    }
 
+    public int getAgreementId(){
+        return agreementId;
+    }
+
+    public int getSupplierId() {
+        return supplierId;
+    }
+
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Agreement ID: ").append(agreementId).append("\n")
+                .append("Supplier ID: ").append(supplierId).append("\n")
+                .append("Payment Term: ").append(paymentTerm).append("\n");
+
+        sb.append("Delivery Days: ");
+        if (deliveryDays == null || deliveryDays.isEmpty()) {
+            sb.append("None\n");
+        } else {
+            for (Day day : deliveryDays) {
+                sb.append(day.name()).append(" ");
+            }
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
 }
-

@@ -9,7 +9,7 @@ public class ItemBL {
     private final int supplierCatalogNumber;
     private final int supplierId;
     private double price;
-    private final Map<Integer, Double> discountPerUnits;
+    private final Map<Integer, Double> discountPerUnits; //quantity , discount percent
 
     public ItemBL(String itemName, int supplierId, int supplierCatalogNumber, double price) {
         this.itemName = itemName;

@@ -3,25 +3,38 @@ package BuisnessLayer;
 import Utils.Day;
 import Utils.PaymentTerm;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 public class Agreement {
+    private int agreementId;
+    private int supplierId;
     private PaymentTerm paymentTerm;
     private List<Day> deliveryDays;
-    private Map<Integer, ItemBL> itemAgreements;
+    private List<ItemBL> items;
 
-    public Agreement(PaymentTerm paymentTerm, List<Day> deliveryDays) {
+    public Agreement(int agreementId, int supplierId, PaymentTerm paymentTerm, List<Day> deliveryDays) {
+        this.agreementId = agreementId;
+        this.supplierId = supplierId;
         this.paymentTerm = paymentTerm;
         this.deliveryDays = deliveryDays;
-        this.itemAgreements = new HashMap<>();
+        this.items = new ArrayList<>();
     }
 
-
+    public void addDiscountToItem(int catalogNumber, int quantity, double discountPercentage) {
+        for (ItemBL item : items) {
+            if (item.getSupplierCatalogNumber() == catalogNumber) {
+                item.addDiscount(quantity, discountPercentage);
+                return;
+            }
+        }
+        throw new RuntimeException("Item with catalog number " + catalogNumber + " not found in this agreement.");
+    }
     public List<Day> getDeliveryDays() {
         return deliveryDays;
     }
+
     public void addDeliveryDays(Day day) {
         deliveryDays.add(day);
     }
@@ -34,5 +47,34 @@ public class Agreement {
         this.paymentTerm = paymentTerm;
     }
 
+    public int getAgreementId(){
+        return agreementId;
+    }
 
+    public int getSupplierId() {
+        return supplierId;
+    }
+
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Agreement ID: ").append(agreementId).append("\n")
+                .append("Supplier ID: ").append(supplierId).append("\n")
+                .append("Payment Term: ").append(paymentTerm).append("\n");
+
+        sb.append("Delivery Days: ");
+        if (deliveryDays == null || deliveryDays.isEmpty()) {
+            sb.append("None\n");
+        } else {
+            for (Day day : deliveryDays) {
+                sb.append(day.name()).append(" ");
+            }
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    public Collection<ItemBL> getItems() {
+        return items;
+    }
 }

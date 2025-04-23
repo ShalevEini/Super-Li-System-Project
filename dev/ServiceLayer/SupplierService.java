@@ -1,9 +1,6 @@
 package ServiceLayer;
 
-import BuisnessLayer.Agreement;
-import BuisnessLayer.SupplierBL;
-import BuisnessLayer.SupplierContact;
-import BuisnessLayer.SupplierFacade;
+import BuisnessLayer.*;
 import Utils.DeliveryMethod;
 
 public class SupplierService {
@@ -56,15 +53,25 @@ public class SupplierService {
         }
     }
 
-    public Response<Void> setAgreementToSupplier(int supplierId, Agreement agreement) {
+    public Response<Void> addAgreement(Agreement agreement){
         try {
-            SupplierBL supplier = supplierFacade.getSupplier(supplierId);
-            if (supplier != null)
-                supplier.setAgreement(agreement);
+            supplierFacade.addAgreement(agreement);
             return new Response<>((Void) null);
         }
         catch (Exception e) {
-            return new Response<>("Failed to set agreement: " + e.getMessage());
+            return new Response<>("Failed to add agreement: " + e.getMessage());
         }
     }
+
+    public Response<Void> addItemToAgreement(int supplierId, int agreementId, int catalogNumber) {
+        try {
+            supplierFacade.addItemToAgreement(supplierId, agreementId, catalogNumber);
+            return new Response<>((Void) null);
+        } catch (Exception e) {
+            return new Response<>("Failed to add item to agreement: " + e.getMessage());
+        }
+    }
+
+
+
 }
