@@ -214,12 +214,12 @@ public class AuthorityScreen {
             System.out.println("5.Add Worker Role");
             System.out.println("6.Add Role");
             System.out.println("7.Add Branch");
-            System.out.println("8.Switch Workers");
-            System.out.println("9.Assign Workers");
-            System.out.println("10.Remove worker from shift");
+            System.out.println("8.Switch Workers after the shift was assign");
+            System.out.println("9.Assign Workers to shift before the shift was assign");
+            System.out.println("10.Remove worker from shift after the shift was assign");
             System.out.println("11.Delete shift");
             System.out.println("12.Add shift");
-            System.out.println("13.Add Worker to shift");
+            System.out.println("13.Add Worker to shift after the shift was assign");
             System.out.println("14.View shift");
             System.out.println("choose the number of the action you want to do");
             String actionNumber = scanner.nextLine();
