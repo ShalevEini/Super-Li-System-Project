@@ -16,12 +16,11 @@ public class DefectReport {
         this.startDate = startDate;
         this.endDate = endDate;
         ItemFacade IF = ItemFacade.getInstance();
-        for (String itemName : IF.getDefectItems()) {
-            if (IF.getDefectItem(itemName).getDate().before(startDate) || IF.getDefectItem(itemName).getDate().after(endDate)) {
+        for (DefectItem item : IF.getDefectItems()) {
+            if (item.getDate().before(startDate) || item.getDate().after(endDate)) {
                 continue;
             }
-            DefectItem item = IF.getDefectItem(itemName);
-            this.items.put(itemName, item);
+            this.items.put(item.getName(), item);
         }
     }
 

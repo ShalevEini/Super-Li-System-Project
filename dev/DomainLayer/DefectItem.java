@@ -10,10 +10,11 @@ public class DefectItem {
 
     public DefectItem(String name, Date date, int amount) {
         this.name = name;
-        this.date = date;
+        //date rounding to the nearest day
+        this.date = new Date(date.getTime() / (1000 * 60 * 60 * 24) * (1000 * 60 * 60 * 24));
         this.amount = amount;
     }
-    
+
     public String getName() {
         return name;
     }

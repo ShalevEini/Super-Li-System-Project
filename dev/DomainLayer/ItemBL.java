@@ -1,7 +1,5 @@
 package DomainLayer;
 
-import PresentationLayer.ItemPL;
-
 public class ItemBL {
     private String name;
     private String location;

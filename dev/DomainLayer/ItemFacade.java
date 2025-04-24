@@ -1,11 +1,11 @@
 package DomainLayer;
-import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
 public class ItemFacade {
     private Map<String, ItemBL> items;
-    private Map<String, DefectItem> DefectItems;
+    private List<DefectItem> DefectItems;
 
     //singleton instance
     private static ItemFacade instance = null;
@@ -25,8 +25,8 @@ public class ItemFacade {
         return Map.copyOf(items);
     }
 
-    public List<String> getDefectItems() {
-        return Arrays.asList(DefectItems.keySet().toArray(new String[0]));
+    public List<DefectItem> getDefectItems() {
+        return DefectItems;
     }
 
     public ItemBL getItem(String itemName) {
@@ -38,13 +38,14 @@ public class ItemFacade {
         return item;
     }
 
-    public DefectItem getDefectItem(String itemName) {
-        DefectItem defectItem = DefectItems.get(itemName);
-        if (defectItem == null) {
-            System.out.println("Defect item not found: " + itemName);
-            return null;
+    public DefectItem getDefectItem(String itemName, Date date) {
+        for (DefectItem defectItem : DefectItems) {
+            if (defectItem.getName().equals(itemName) && defectItem.getDate().getTime()==(date.getTime() / (1000 * 60 * 60 * 24) * (1000 * 60 * 60 * 24))) {
+                return defectItem;
+            }
         }
-        return defectItem;
+        System.out.println("Defect item not found: " + itemName);
+        return null;
     }
 
     public void addItem(ItemBL item) {
@@ -57,6 +58,20 @@ public class ItemFacade {
             return;
         }
         items.put(item.getName(), item);
+    }
+
+    public void addDefectItem(DefectItem defectItem) {
+        if (defectItem == null) {
+            System.out.println("Defect item cannot be null");
+            return;
+        }
+        for (DefectItem existingItem : DefectItems) {
+            if (existingItem.getName().equals(defectItem.getName()) && existingItem.getDate().equals(defectItem.getDate())) {
+                existingItem.increaseAmount(defectItem.getAmount());
+                return;
+            }
+        }
+        DefectItems.add(defectItem);
     }
 
     public void setDiscount(String itemName, float discount) {
