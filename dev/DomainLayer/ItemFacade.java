@@ -1,8 +1,33 @@
 package DomainLayer;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class ItemFacade {
     private Map<String, ItemBL> items;
+    private Map<String, DefectItem> DefectItems;
+
+    //singleton instance
+    private static ItemFacade instance = null;
+
+    private ItemFacade() {
+        this.items = new java.util.HashMap<>();
+    }
+
+    public static ItemFacade getInstance() {
+        if (instance == null) {
+            instance = new ItemFacade();
+        }
+        return instance;
+    }
+
+    public Map<String, ItemBL> getItems() {
+        return Map.copyOf(items);
+    }
+
+    public List<String> getDefectItems() {
+        return Arrays.asList(DefectItems.keySet().toArray(new String[0]));
+    }
 
     public ItemBL getItem(String itemName) {
         ItemBL item = items.get(itemName);
@@ -11,6 +36,15 @@ public class ItemFacade {
             return null;
         }
         return item;
+    }
+
+    public DefectItem getDefectItem(String itemName) {
+        DefectItem defectItem = DefectItems.get(itemName);
+        if (defectItem == null) {
+            System.out.println("Defect item not found: " + itemName);
+            return null;
+        }
+        return defectItem;
     }
 
     public void addItem(ItemBL item) {

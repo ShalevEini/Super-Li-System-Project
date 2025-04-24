@@ -4,6 +4,21 @@ import java.util.Map;
 public class CategoryFacade {
     private Map<String, CategoryBL> categories;
 
+    //singleton instance
+    private static CategoryFacade instance = null;
+
+    private CategoryFacade() {
+        this.categories = new java.util.HashMap<>();
+    }
+    
+    public static CategoryFacade getInstance() {
+        if (instance == null) {
+            instance = new CategoryFacade();
+        }
+        return instance;
+    }
+
+
     public CategoryBL getCategory(String name) {
         if (name == null || name.isEmpty()) {
             System.out.println("Category name cannot be null or empty");
