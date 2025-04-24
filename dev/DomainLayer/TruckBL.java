@@ -41,4 +41,7 @@ public class TruckBL {
     public String getRequiredLicenseType() {
         return requiredLicenseType;
     }
+
+
+
 }

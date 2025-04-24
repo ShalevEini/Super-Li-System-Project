@@ -1,5 +1,6 @@
 package Service;
 
 public class ItemSL {
-    // Define item details
+    String itemName;
+    int weight;
 }

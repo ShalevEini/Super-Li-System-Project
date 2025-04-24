@@ -75,7 +75,4 @@ public class TransportSL {
     }
 
 
-    public void saveTransport(TransportSL transport) {
-        // save to DB or file system
-    }
 }
