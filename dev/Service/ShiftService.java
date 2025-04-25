@@ -18,7 +18,7 @@ public class ShiftService {
             throw new RuntimeException("provided date for shift has already passed");
         }
     }
-    public Result<ShiftSL> addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+    public Result<ShiftSL> addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
         try{
             checkIfDatePassed(date);
             Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();

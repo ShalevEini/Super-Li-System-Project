@@ -40,7 +40,7 @@ public class ShiftFacade {
     }
 
 
-    public ShiftBL addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+    public ShiftBL addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
         checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);
         Enumeration<String> workerTypes = howMuchWorkerYouNeed.keys();

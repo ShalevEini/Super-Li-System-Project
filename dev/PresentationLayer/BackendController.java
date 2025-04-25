@@ -86,7 +86,7 @@ public class BackendController {
         }
         return new BranchModel(result.getData());
     }
-    public ShiftModel addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+    public ShiftModel addShift(Date date, ShiftBL.shiftType whichShift, String branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
         Result<ShiftSL> result = serviceFactory.getShiftService().addShift(date, whichShift, branch, howMuchWorkerYouNeed,HowMuchTimeTheShift);
         if(result.getErrorMessage()!=null)
             throw new RuntimeException(result.getErrorMessage());

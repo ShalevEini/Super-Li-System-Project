@@ -19,7 +19,7 @@ public class ShiftModel {
     private ShiftBL.shiftType whichShift;
     private BranchModel branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
-    private int time;
+    private double time;
 
     public ShiftModel(ShiftSL shiftSL) {
         this.workers = shiftSL.getWorkers();
@@ -69,10 +69,10 @@ public class ShiftModel {
     public void setHowMuchWorkerYouNeed(Dictionary<String, Integer> howMuchWorkerYouNeed) {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
     }
-    public int getTime() {
+    public double getTime() {
         return time;
     }
-    public void setTime(int time) {
+    public void setTime(double time) {
         this.time = time;
     }
     @Override

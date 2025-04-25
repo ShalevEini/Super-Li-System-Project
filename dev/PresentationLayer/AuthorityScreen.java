@@ -516,7 +516,7 @@ public class AuthorityScreen {
                         howMuchYouNeed.put("Shift manager",1);//must have at least 1 shift manager
                     }
                     System.out.println("How Much Time The Shift ");
-                    int time = scanner.nextInt();
+                    double time = scanner.nextDouble();
                     scanner.nextLine();
                     controller.addShift(date, type, branch, howMuchYouNeed,time);
                 } catch (Exception e){

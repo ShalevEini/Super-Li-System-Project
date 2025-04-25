@@ -14,11 +14,11 @@ public class ShiftBL {
     private shiftType whichShift;
     private BranchBL branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
-    private int HowMuchTimeTheShift;
+    private double HowMuchTimeTheShift;
     private  boolean isSubmit=false;
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
-                 BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,int HowMuchTimeTheShift) {
+                 BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
@@ -184,10 +184,10 @@ public class ShiftBL {
             }
         }
     }
-    public int getHowMuchTimeTheShift(){
+    public double getHowMuchTimeTheShift(){
         return HowMuchTimeTheShift;
     }
-    public void SethowMuchTimeTheShift(int HowMuchTimeTheShift){
+    public void SethowMuchTimeTheShift(double HowMuchTimeTheShift){
         this.HowMuchTimeTheShift = HowMuchTimeTheShift;
     }
     private boolean idInIdList(String id, List<String> idList){
