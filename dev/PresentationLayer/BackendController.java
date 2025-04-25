@@ -23,8 +23,8 @@ public class BackendController {
     public void removeTransport(int id) {
         factory.getTransportService().removeTransport(id);
     }
-
+    /*
     public void CreateData() {
-        // Here you can add sample transports if needed
     }
+     */
 }

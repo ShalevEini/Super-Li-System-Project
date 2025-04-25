@@ -9,7 +9,7 @@ public class TransportScreen {
 
     public void start() {
         System.out.println("=== Welcome to Transportation Module ===");
-        controller.CreateData();
+        //controller.CreateData();
 
         boolean stop = false;
         while (!stop) {
@@ -155,6 +155,10 @@ public class TransportScreen {
 
     private Date parseDate(String str) throws Exception {
         return new java.text.SimpleDateFormat("yyyy-MM-dd").parse(str);
+    }
+    public static void main(String[] args) {
+        TransportScreen screen = new TransportScreen();
+        screen.start();
     }
 
 }
