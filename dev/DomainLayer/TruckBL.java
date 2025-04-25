@@ -1,47 +1,27 @@
 package DomainLayer;
 
 public class TruckBL {
-    private int truckID;
-    private String licensePlate;
+    private String licenseNumber;
     private String model;
     private double netWeight;
     private double maxWeight;
-    private String requiredLicenseType;
 
-    public TruckBL(int truckID, String licensePlate, String model, double netWeight, double maxWeight, String requiredLicenseType) {
-        this.truckID = truckID;
-        this.licensePlate = licensePlate;
+    public TruckBL(String licenseNumber, String model, double netWeight, double maxWeight) {
+        this.licenseNumber = licenseNumber;
         this.model = model;
         this.netWeight = netWeight;
         this.maxWeight = maxWeight;
-        this.requiredLicenseType = requiredLicenseType;
     }
 
-    // Getters
+    public String getLicenseNumber() { return licenseNumber; }
+    public void setLicenseNumber(String licenseNumber) { this.licenseNumber = licenseNumber; }
 
-    public int getTruckID() {
-        return truckID;
-    }
-    public String getLicensePlate() {
-        return licensePlate;
-    }
+    public String getModel() { return model; }
+    public void setModel(String model) { this.model = model; }
 
-    public String getModel() {
-        return model;
-    }
+    public double getNetWeight() { return netWeight; }
+    public void setNetWeight(double netWeight) { this.netWeight = netWeight; }
 
-    public double getNetWeight() {
-        return netWeight;
-    }
-
-    public double getMaxWeight() {
-        return maxWeight;
-    }
-
-    public String getRequiredLicenseType() {
-        return requiredLicenseType;
-    }
-
-
-
+    public double getMaxWeight() { return maxWeight; }
+    public void setMaxWeight(double maxWeight) { this.maxWeight = maxWeight; }
 }

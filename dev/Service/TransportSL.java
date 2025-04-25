@@ -1,78 +1,66 @@
 package Service;
 
-import java.time.LocalDateTime;
+import DomainLayer.*;
+
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class TransportSL {
-    private LocalDateTime dateTime;
-    private SiteSL source;
-    private List<SiteSL> destinations;
+    private Date date;
+    private String departureTime;
     private TruckSL truck;
     private DriverSL driver;
+    private SiteSL source;
+    private List<SiteSL> destinations;
+    private TransportDocumentSL document;
+    private ShippingAreaSL shippingArea;
 
+    public TransportSL(TransportBL transport) {
+        this.date = transport.getDate();
+        this.departureTime = transport.getDepartureTime();
+        this.truck = new TruckSL(transport.getTruck());
+        this.driver = new DriverSL(transport.getDriver());
+        this.source = new SiteSL(transport.getSource());
 
-    public TransportSL(LocalDateTime dateTime, TruckSL truck, DriverSL driver,
-                     SiteSL source, List<SiteSL> destinations) {
-        this.dateTime = dateTime;
-        this.truck = truck;
-        this.driver = driver;
-        this.source = source;
-        this.destinations = destinations;
+        this.destinations = new ArrayList<>();
+        for (SiteBL site : transport.getDestinations()) {
+            this.destinations.add(new SiteSL(site));
+        }
+
+        this.document = new TransportDocumentSL(transport.getDocument());
+        this.shippingArea = new ShippingAreaSL(transport.getShippingArea());
     }
-    public LocalDateTime getDateTime() {
-        return dateTime;
+
+    public Date getDate() {
+        return date;
     }
-    public void setDateTime(LocalDateTime dateTime) {
-        this.dateTime = dateTime;
+
+    public String getDepartureTime() {
+        return departureTime;
     }
+
     public TruckSL getTruck() {
         return truck;
     }
-    public void setTruck(TruckSL truck) {
-        this.truck = truck;
-    }
+
     public DriverSL getDriver() {
         return driver;
     }
-    public void setDriver(DriverSL driver) {
-        this.driver = driver;
-    }
+
     public SiteSL getSource() {
         return source;
     }
-    public void setSource(SiteSL source) {
-        this.source = source;
-    }
+
     public List<SiteSL> getDestinations() {
         return destinations;
     }
-    public void setDestinations(List<SiteSL> destinations) {
-        this.destinations = destinations;
-    }
-    public void addDestination(SiteSL destination) {
-        this.destinations.add(destination);
+
+    public TransportDocumentSL getDocument() {
+        return document;
     }
 
-    public void updateTruck(TruckSL newTruck) {
-        this.truck = newTruck;
+    public ShippingAreaSL getShippingArea() {
+        return shippingArea;
     }
-    public void updateDestinations(List<SiteSL> newDestinations) {
-        this.destinations = newDestinations;
-    }
-
-
-    public boolean assignTruckToTransport(TransportSL transport, TruckSL truck) {
-        return truck.getMaxWeight() >= truck.getNetWeight();
-    }
-
-    public boolean assignDriverToTransport(TransportSL transport, DriverSL driver, TruckSL truck) {
-        return driver.getLicenseType().equals(truck.getRequiredLicenseType());
-    }
-
-    public boolean validateTransport(TransportSL transport) {
-        // example logic
-        return transport.getSource() != null && !transport.getDestinations().isEmpty();
-    }
-
-
 }

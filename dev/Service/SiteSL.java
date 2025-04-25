@@ -1,15 +1,27 @@
 package Service;
 
+import DomainLayer.SiteBL;
+
 public class SiteSL {
     private String address;
-    private int phoneNumber;
-    private String contact;
+    private String phoneNumber;
+    private String contactPerson;
 
-    public SiteSL(String address, int phoneNumber, String contact) {
-        this.address = address;
-        this.phoneNumber = phoneNumber;
-        this.contact = contact;
+    public SiteSL(SiteBL site) {
+        this.address = site.getAddress();
+        this.phoneNumber = site.getPhoneNumber();
+        this.contactPerson = site.getContactPerson();
     }
 
-    // Getters and Setters
+    public String getAddress() {
+        return address;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public String getContactPerson() {
+        return contactPerson;
+    }
 }

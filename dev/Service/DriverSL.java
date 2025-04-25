@@ -1,26 +1,27 @@
 package Service;
 
+import DomainLayer.DriverBL;
+
 public class DriverSL {
+    private String id;
     private String name;
     private String licenseType;
 
-    public DriverSL(String name, String licenseType) {
-        this.name = name;
-        this.licenseType = licenseType;
+    public DriverSL(DriverBL driver) {
+        this.id = driver.getId();
+        this.name = driver.getName();
+        this.licenseType = driver.getLicenseType();
     }
 
-    // Getters, setters, constructor(s)
+    public String getId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
-    public void setName(String name) {
-        this.name = name;
-    }
+
     public String getLicenseType() {
         return licenseType;
     }
-    public void setLicenseType(String licenseType) {
-        this.licenseType = licenseType;
-    }
-
 }

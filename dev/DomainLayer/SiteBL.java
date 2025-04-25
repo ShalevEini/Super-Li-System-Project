@@ -2,25 +2,21 @@ package DomainLayer;
 
 public class SiteBL {
     private String address;
-    private int phoneNumber;
-    private String contact;
+    private String phoneNumber;
+    private String contactPerson;
 
-    public SiteBL(String address, int phoneNumber, String contact) {
+    public SiteBL(String address, String phoneNumber, String contactPerson) {
         this.address = address;
         this.phoneNumber = phoneNumber;
-        this.contact = contact;
+        this.contactPerson = contactPerson;
     }
 
-    // Getters and Setters
-    public String getAddress() {
-        return address;
-    }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
-    public int getPhoneNumber() {
-        return phoneNumber;
-    }
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
-    public String getContact() {
-        return contact;
-    }
+    public String getContactPerson() { return contactPerson; }
+    public void setContactPerson(String contactPerson) { this.contactPerson = contactPerson; }
 }

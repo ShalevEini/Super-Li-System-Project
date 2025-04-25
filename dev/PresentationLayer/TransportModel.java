@@ -1,40 +1,48 @@
 package PresentationLayer;
 
-import java.util.Date;
+import Service.TransportSL;
+import Service.SiteSL;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class TransportModel {
-    private Date date;
+    private String departureTime;
     private TruckModel truck;
     private DriverModel driver;
     private SiteModel source;
     private List<SiteModel> destinations;
-    private double actualWeight;
-    private List<String> itemIds;
+    private TransportDocumentModel document;
+    private ShippingAreaModel shippingArea;
 
-    public TransportModel(Date date, TruckModel truck, DriverModel driver,
-                         SiteModel source, List<SiteModel> destinations,
-                         double actualWeight, List<String> itemIds) {
-        this.date = date;
-        this.truck = truck;
-        this.driver = driver;
-        this.source = source;
-        this.destinations = destinations;
-        this.actualWeight = actualWeight;
-        this.itemIds = itemIds;
-        validateWeight();
-    }
+    public TransportModel(TransportSL transport) {
+        this.departureTime = transport.getDepartureTime();
+        this.truck = new TruckModel(transport.getTruck());
+        this.driver = new DriverModel(transport.getDriver());
+        this.source = new SiteModel(transport.getSource());
 
-    private void validateWeight() {
-        if (actualWeight > truck.getMaxWeight()) {
-            throw new IllegalArgumentException("Actual weight exceeds truck's maximum weight!");
+        this.destinations = new ArrayList<>();
+        for (SiteSL site : transport.getDestinations()) {
+            this.destinations.add(new SiteModel(site));
         }
+
+        this.document = new TransportDocumentModel(transport.getDocument());
+        this.shippingArea = new ShippingAreaModel(transport.getShippingArea());
     }
 
     public String toString() {
-        return "Transport [Date: " + date + ", Truck: " + truck +
-                ", Driver: " + driver + ", Source: " + source +
-                ", Destinations: " + destinations +
-                ", Actual Weight: " + actualWeight + ", Items: " + itemIds + "]";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Transport:\n")
+                .append("Time: ").append(departureTime).append("\n")
+                .append("Truck: ").append(truck).append("\n")
+                .append("Driver: ").append(driver).append("\n")
+                .append("Source: ").append(source).append("\n")
+                .append("Shipping Area: ").append(shippingArea).append("\n")
+                .append("Destinations:\n");
+        for (SiteModel site : destinations) {
+            sb.append("- ").append(site).append("\n");
+        }
+        sb.append(document.toString());
+        return sb.toString();
     }
 }

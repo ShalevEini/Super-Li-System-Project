@@ -1,6 +1,21 @@
 package Service;
 
+import DomainLayer.ItemBL;
+
 public class ItemSL {
-    String itemName;
-    int weight;
+    private String name;
+    private double weight;
+
+    public ItemSL(ItemBL item) {
+        this.name = item.getName();
+        this.weight = item.getWeight();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getWeight() {
+        return weight;
+    }
 }

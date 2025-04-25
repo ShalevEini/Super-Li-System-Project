@@ -1,30 +1,19 @@
 package PresentationLayer;
 
+import Service.SiteSL;
+
 public class SiteModel {
     private String address;
     private String phoneNumber;
-    private String contactName;
+    private String contactPerson;
 
-    public SiteModel(String address, String phoneNumber, String contactName) {
-        this.address = address;
-        this.phoneNumber = phoneNumber;
-        this.contactName = contactName;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public String getContactName() {
-        return contactName;
+    public SiteModel(SiteSL site) {
+        this.address = site.getAddress();
+        this.phoneNumber = site.getPhoneNumber();
+        this.contactPerson = site.getContactPerson();
     }
 
     public String toString() {
-        return "Site [Address: " + address + ", Phone: " + phoneNumber +
-                ", Contact: " + contactName + "]";
+        return address + ", " + contactPerson + " (" + phoneNumber + ")";
     }
 }

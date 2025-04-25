@@ -1,15 +1,22 @@
 package DomainLayer;
 
 public class ShippingAreaBL {
-    private String areaName;
-    private String description;
-    private String contact;
+    private String name;
 
-    public ShippingAreaBL(String areaName, String description, String contact) {
-        this.areaName = areaName;
-        this.description = description;
-        this.contact = contact;
+    public ShippingAreaBL(String name) {
+        this.name = name;
     }
 
-    // Getters and Setters
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "Shipping Area: " + name;
+    }
 }

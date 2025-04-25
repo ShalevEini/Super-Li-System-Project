@@ -1,15 +1,15 @@
 package Service;
 
-public class ShippingAreaSL {
-    private String areaName;
-    private String description;
-    private String contact;
+import DomainLayer.ShippingAreaBL;
 
-    public ShippingAreaSL(String areaName, String description, String contact) {
-        this.areaName = areaName;
-        this.description = description;
-        this.contact = contact;
+public class ShippingAreaSL {
+    private String name;
+
+    public ShippingAreaSL(ShippingAreaBL area) {
+        this.name = area.getName();
     }
 
-    // Getters and Setters
+    public String getName() {
+        return name;
+    }
 }

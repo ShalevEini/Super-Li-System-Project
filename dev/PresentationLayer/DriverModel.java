@@ -1,23 +1,19 @@
 package PresentationLayer;
 
+import Service.DriverSL;
+
 public class DriverModel {
+    private String id;
     private String name;
     private String licenseType;
 
-    public DriverModel(String name, String licenseType) {
-        this.name = name;
-        this.licenseType = licenseType;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getLicenseType() {
-        return licenseType;
+    public DriverModel(DriverSL driver) {
+        this.id = driver.getId();
+        this.name = driver.getName();
+        this.licenseType = driver.getLicenseType();
     }
 
     public String toString() {
-        return "Driver [Name: " + name + ", License Type: " + licenseType + "]";
+        return name + " (" + licenseType + ")";
     }
 }

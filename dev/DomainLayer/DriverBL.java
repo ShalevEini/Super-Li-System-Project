@@ -1,24 +1,22 @@
 package DomainLayer;
 
 public class DriverBL {
+    private String id;
     private String name;
     private String licenseType;
 
-    public DriverBL(String name, String licenseType) {
+    public DriverBL(String id, String name, String licenseType) {
+        this.id = id;
         this.name = name;
         this.licenseType = licenseType;
     }
 
-    public boolean canDriveTruck(TruckBL truck) {
-        return this.licenseType.equals(truck.getRequiredLicenseType());
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    // Getters
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public String getLicenseType() {
-        return licenseType;
-    }
+    public String getLicenseType() { return licenseType; }
+    public void setLicenseType(String licenseType) { this.licenseType = licenseType; }
 }

@@ -1,85 +1,36 @@
 package DomainLayer;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
-import java.util.ArrayList;
 
 public class TransportBL {
-    private LocalDateTime dateTime;
-    private SiteBL source;
-    private List<SiteBL> destinations;
+    private Date date;
+    private String departureTime;
     private TruckBL truck;
     private DriverBL driver;
-    private double actualWeight;
-    private List<String> itemIds;
-    private String shippingZone;
-    private int transportId;
+    private SiteBL source;
+    private List<SiteBL> destinations;
+    private TransportDocumentBL document;
+    private ShippingAreaBL shippingArea;
 
-    public TransportBL(int transportId, LocalDateTime dateTime, TruckBL truck, DriverBL driver,
-                       SiteBL source, List<SiteBL> destinations, String shippingZone) {
-        this.transportId = transportId;
-        this.dateTime = dateTime;
+    public TransportBL(Date date, String departureTime, TruckBL truck, DriverBL driver, SiteBL source,
+                       List<SiteBL> destinations, TransportDocumentBL document, ShippingAreaBL shippingArea) {
+        this.date = date;
+        this.departureTime = departureTime;
         this.truck = truck;
         this.driver = driver;
         this.source = source;
         this.destinations = destinations;
-        this.itemIds = new ArrayList<>();
-        this.shippingZone = shippingZone;
-        validateTransport();
+        this.document = document;
+        this.shippingArea = shippingArea;
     }
 
-    private void validateTransport() {
-        if (!driver.canDriveTruck(truck)) {
-            throw new IllegalArgumentException("Driver's license doesn't match truck requirements");
-        }
-        if (destinations == null || destinations.isEmpty()) {
-            throw new IllegalArgumentException("Transport must have at least one destination");
-        }
+    public Date getDate() {
+        return date;
     }
 
-    public void setActualWeight(double weight) {
-        if (weight > truck.getMaxWeight()) {
-            throw new IllegalArgumentException("Weight exceeds truck's maximum capacity");
-        }
-        this.actualWeight = weight;
-    }
-
-    public void addItem(String itemId) {
-        itemIds.add(itemId);
-    }
-
-    public boolean validateWeight() {
-        return actualWeight <= truck.getMaxWeight();
-    }
-    public void updateTruck(TruckBL newTruck) {
-        if (!driver.canDriveTruck(newTruck)) {
-            throw new IllegalArgumentException("Driver's license doesn't match new truck requirements");
-        }
-        this.truck = newTruck;
-    }
-
-    public void updateDestinations(List<SiteBL> newDestinations) {
-        if (newDestinations == null || newDestinations.isEmpty()) {
-            throw new IllegalArgumentException("Transport must have at least one destination");
-        }
-        this.destinations = new ArrayList<>(newDestinations);
-    }
-    // Getters
-    public int getTransportId() {
-        return transportId;
-    }
-
-    public LocalDateTime getDateTime() {
-        return dateTime;
-    }
-
-    public SiteBL getSource() {
-        return source;
-    }
-
-    public List<SiteBL> getDestinations() {
-        return destinations;
+    public String getDepartureTime() {
+        return departureTime;
     }
 
     public TruckBL getTruck() {
@@ -90,17 +41,23 @@ public class TransportBL {
         return driver;
     }
 
-    public double getActualWeight() {
-        return actualWeight;
+    public SiteBL getSource() {
+        return source;
     }
 
-    public List<String> getItemIds() {
-        return itemIds;
+    public List<SiteBL> getDestinations() {
+        return destinations;
     }
 
-    public String getShippingZone() {
-        return shippingZone;
+    public TransportDocumentBL getDocument() {
+        return document;
     }
 
-    public
+    public ShippingAreaBL getShippingArea() {
+        return shippingArea;
+    }
+
+    public void setShippingArea(ShippingAreaBL shippingArea) {
+        this.shippingArea = shippingArea;
+    }
 }

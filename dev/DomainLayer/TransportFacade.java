@@ -1,23 +1,25 @@
 package DomainLayer;
-
-import com.sun.jdi.connect.Transport;
-
-import java.util.Dictionary;
-import java.util.Hashtable;
+import java.util.*;
 
 public class TransportFacade {
-    private Dictionary<String, Transport> transports;
+    private Hashtable<Integer, TransportBL> transports = new Hashtable<>();
 
-    public TransportFacade() {
-        this.transports = new Hashtable<String, Transport>();
+    public TransportBL addTransport(int id, TransportBL transport) {
+        if(transports.containsKey(id))
+            throw new RuntimeException("Transport already exists.");
+        transports.put(id, transport);
+        return transport;
     }
 
-    public Transport getTransport(String transportId) {
-        return transports.get(transportId);
+    public TransportBL getTransport(int id) {
+        if(!transports.containsKey(id))
+            throw new RuntimeException("Transport not found.");
+        return transports.get(id);
     }
 
-    public void addTransport(String transportId, Transport transport) {
-        transports.put(transportId, transport);
+    public void removeTransport(int id) {
+        if(!transports.containsKey(id))
+            throw new RuntimeException("Transport not found.");
+        transports.remove(id);
     }
 }
-
