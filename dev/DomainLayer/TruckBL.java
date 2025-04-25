@@ -1,10 +1,15 @@
 package DomainLayer;
 
+import General.LicenseType;
+
+import java.util.List;
+
 public class TruckBL {
     private String licenseNumber;
     private String model;
     private double netWeight;
     private double maxWeight;
+    private final List<LicenseType>
 
     public TruckBL(String licenseNumber, String model, double netWeight, double maxWeight) {
         this.licenseNumber = licenseNumber;
@@ -24,4 +29,8 @@ public class TruckBL {
 
     public double getMaxWeight() { return maxWeight; }
     public void setMaxWeight(double maxWeight) { this.maxWeight = maxWeight; }
+
+    public List<LicenseType> getTruckLicenseTypes() {
+        return null;
+    }
 }

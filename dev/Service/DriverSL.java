@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.DriverBL;
+import DomainLayer.WorkersBL.DriverBL;
 
 public class DriverSL {
     private String id;
