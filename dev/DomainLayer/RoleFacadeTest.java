@@ -48,9 +48,10 @@ class RoleFacadeTest {
     }
 
     @Test
-    void getRole_NonExistingRole_ReturnsNull() {
-        RoleBL role = roleFacade.getRole("unknown");
-        assertNull(role);
+    void getRole_NonExistingRole_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            roleFacade.getRole("unknown");
+        });
     }
 
     @Test

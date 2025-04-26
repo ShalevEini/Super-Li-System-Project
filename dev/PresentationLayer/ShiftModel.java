@@ -22,11 +22,15 @@ public class ShiftModel {
     private double time;
 
     public ShiftModel(ShiftSL shiftSL) {
+
         this.workers = shiftSL.getWorkers();
         this.date = shiftSL.getDate();
         this.whichShift = shiftSL.getWhichShift();
         this.branch = new BranchModel(shiftSL.getBranch());
+        System.out.println(shiftSL.getHowMuchWorkerYouNeed().size());
         this.howMuchWorkerYouNeed = shiftSL.getHowMuchWorkerYouNeed();
+        System.out.println(howMuchWorkerYouNeed.size());
+
         this.time = shiftSL.getTime();
     }
 
@@ -75,7 +79,7 @@ public class ShiftModel {
     public void setTime(double time) {
         this.time = time;
     }
-    @Override
+//    @Override
     public String toString(){
         StringBuilder sb = new StringBuilder();
         sb.append("Shift Details:\n");
@@ -85,6 +89,7 @@ public class ShiftModel {
         sb.append("Branch: ").append(branch).append("\n");
         sb.append("Workers:\n");
         for (Enumeration<String> e = workers.keys(); e.hasMoreElements(); ) {
+//            System.out.println("we are here");
             String role = e.nextElement();
             sb.append("  ").append(role).append(": ").append(workers.get(role)).append("\n");
         }

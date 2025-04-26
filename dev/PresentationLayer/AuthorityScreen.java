@@ -587,7 +587,7 @@ public class AuthorityScreen {
                 System.out.println("enter branch");
                 String branch = scanner.nextLine();
                 try {
-                    System.out.println(controller.ViewShiftHR(date, type, branch));
+                    System.out.println(controller.ViewShiftHR(date, type, branch).toString());
 
                 }catch (Exception e){
                     System.out.println(e.getMessage());
