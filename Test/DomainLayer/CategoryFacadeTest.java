@@ -3,6 +3,8 @@ package DomainLayer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.ArrayList;
+import java.util.List;
 
 class CategoryFacadeTest {
 
@@ -21,7 +23,9 @@ class CategoryFacadeTest {
 
     @Test
     void testAddCategory() {
-        CategoryBL category = new CategoryBL("Electronics");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL category = new CategoryBL("Electronics", items, subcategories);
         categoryFacade.addCategory(category);
 
         assertEquals(category, categoryFacade.getCategory("Electronics"), "Category should be added successfully");
@@ -29,7 +33,9 @@ class CategoryFacadeTest {
 
     @Test
     void testAddCategoryAlreadyExists() {
-        CategoryBL category = new CategoryBL("Electronics");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL category = new CategoryBL("Electronics", items, subcategories);
         categoryFacade.addCategory(category);
         categoryFacade.addCategory(category);
 
@@ -49,7 +55,9 @@ class CategoryFacadeTest {
 
     @Test
     void testSetDiscountValid() {
-        CategoryBL category = new CategoryBL("Electronics");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL category = new CategoryBL("Electronics", items, subcategories);
         categoryFacade.addCategory(category);
 
         categoryFacade.setDiscount("Electronics", 0.2f);
@@ -58,7 +66,9 @@ class CategoryFacadeTest {
 
     @Test
     void testSetDiscountInvalid() {
-        CategoryBL category = new CategoryBL("Electronics");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL category = new CategoryBL("Electronics", items, subcategories);
         categoryFacade.addCategory(category);
 
         categoryFacade.setDiscount("Electronics", 1.5f);
@@ -73,8 +83,13 @@ class CategoryFacadeTest {
 
     @Test
     void testAddSubCategory() {
-        CategoryBL parentCategory = new CategoryBL("Electronics");
-        CategoryBL subCategory = new CategoryBL("Phones");
+        List<String> parentItems = new ArrayList<>();
+        List<String> parentSubcategories = new ArrayList<>();
+        CategoryBL parentCategory = new CategoryBL("Electronics", parentItems, parentSubcategories);
+
+        List<String> subItems = new ArrayList<>();
+        List<String> subSubcategories = new ArrayList<>();
+        CategoryBL subCategory = new CategoryBL("Phones", subItems, subSubcategories);
 
         categoryFacade.addCategory(parentCategory);
         categoryFacade.addSubCategory("Electronics", subCategory);
@@ -85,7 +100,9 @@ class CategoryFacadeTest {
 
     @Test
     void testAddSubCategoryParentNotFound() {
-        CategoryBL subCategory = new CategoryBL("Phones");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL subCategory = new CategoryBL("Phones", items, subcategories);
         categoryFacade.addSubCategory("NonExistent", subCategory);
 
         assertNull(categoryFacade.getCategory("Phones"), "Subcategory should not be added if parent does not exist");
@@ -93,7 +110,9 @@ class CategoryFacadeTest {
 
     @Test
     void testAddSubCategoryNull() {
-        CategoryBL parentCategory = new CategoryBL("Electronics");
+        List<String> items = new ArrayList<>();
+        List<String> subcategories = new ArrayList<>();
+        CategoryBL parentCategory = new CategoryBL("Electronics", items, subcategories);
         categoryFacade.addCategory(parentCategory);
 
         categoryFacade.addSubCategory("Electronics", null);
