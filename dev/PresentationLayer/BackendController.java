@@ -1,6 +1,7 @@
 package PresentationLayer;
 
-import DomainLayer.*;
+import DomainLayer.ShipmentsBL.TransportBL;
+import PresentationLayer.ShipmentsPL.TransportModel;
 import Service.*;
 
 public class BackendController {

@@ -1,6 +1,6 @@
 package DomainLayer.WorkersBL;
 
-import DomainLayer.TruckBL;
+import DomainLayer.ShipmentsBL.TruckBL;
 import General.LicenseType;
 import General.Role;
 import PresentationLayer.WorkersModel.DriverModel;

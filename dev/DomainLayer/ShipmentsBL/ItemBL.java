@@ -1,4 +1,4 @@
-package DomainLayer;
+package DomainLayer.ShipmentsBL;
 
 public class ItemBL {
     private String name;
@@ -7,6 +7,11 @@ public class ItemBL {
     public ItemBL(String name, double weight) {
         this.name = name;
         this.weight = weight;
+    }
+
+    public ItemBL(ItemBL item) {
+        this.name = item.getName();
+        this.weight = item.getWeight();
     }
 
     public String getName() { return name; }

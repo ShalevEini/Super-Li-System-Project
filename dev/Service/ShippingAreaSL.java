@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.ShippingAreaBL;
+import DomainLayer.ShipmentsBL.ShippingAreaBL;
 
 public class ShippingAreaSL {
     private String name;

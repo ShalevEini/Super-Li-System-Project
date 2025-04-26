@@ -1,4 +1,4 @@
-package DomainLayer;
+package DomainLayer.ShipmentsBL;
 
 public class SiteBL {
     private String address;
@@ -9,6 +9,12 @@ public class SiteBL {
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.contactPerson = contactPerson;
+    }
+
+    public SiteBL(SiteBL site) {
+        this.address = site.getAddress();
+        this.phoneNumber = site.getPhoneNumber();
+        this.contactPerson = site.getContactPerson();
     }
 
     public String getAddress() { return address; }

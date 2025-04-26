@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.TruckBL;
+import DomainLayer.ShipmentsBL.TruckBL;
 
 public class TruckSL {
     private String licenseNumber;

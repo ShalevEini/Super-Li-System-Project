@@ -1,4 +1,4 @@
-package PresentationLayer;
+package PresentationLayer.ShipmentsPL;
 
 import Service.SiteSL;
 

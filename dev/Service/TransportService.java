@@ -1,12 +1,12 @@
 package Service;
 
-import DomainLayer.TransportBL;
-import DomainLayer.TransportFacade;
+import DomainLayer.ShipmentsBL.TransportBL;
+import DomainLayer.FacadeBL;
 
 public class TransportService {
-    private TransportFacade transportFacade;
+    private FacadeBL transportFacade;
 
-    public TransportService(TransportFacade transportFacade) {
+    public TransportService(FacadeBL transportFacade) {
         this.transportFacade = transportFacade;
     }
 

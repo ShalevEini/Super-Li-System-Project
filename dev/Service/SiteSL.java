@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.SiteBL;
+import DomainLayer.ShipmentsBL.SiteBL;
 
 public class SiteSL {
     private String address;

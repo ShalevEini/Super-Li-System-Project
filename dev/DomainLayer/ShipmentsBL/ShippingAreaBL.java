@@ -1,6 +1,6 @@
-package DomainLayer;
+package DomainLayer.ShipmentsBL;
 
-public class ShippingAreaBL {
+public class ShippingAreaBL {//DELETE
     private String name;
 
     public ShippingAreaBL(String name) {

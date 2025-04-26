@@ -1,8 +1,18 @@
 package DomainLayer;
+import DomainLayer.ShipmentsBL.TransportBL;
+import DomainLayer.ShipmentsBL.TruckBL;
+import DomainLayer.WorkersBL.WorkerBL;
+
 import java.util.*;
 
-public class TransportFacade {
+public class FacadeBL {
+
+    //Singleton
+    private static FacadeBL instance = null;
+
     private Hashtable<Integer, TransportBL> transports = new Hashtable<>();
+    private final Map<String, TruckBL> trucks = new HashMap<>();
+    private final Map<Integer, WorkerBL> workers = new HashMap<>();
 
     public TransportBL addTransport(int id, TransportBL transport) {
         if(transports.containsKey(id))

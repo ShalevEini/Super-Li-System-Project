@@ -1,6 +1,6 @@
 package Service;
 
-import DomainLayer.ItemBL;
+import DomainLayer.ShipmentsBL.ItemBL;
 
 public class ItemSL {
     private String name;

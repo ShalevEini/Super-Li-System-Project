@@ -1,7 +1,7 @@
 package Service;
 
-import DomainLayer.ItemBL;
-import DomainLayer.TransportDocumentBL;
+import DomainLayer.ShipmentsBL.ItemBL;
+import DomainLayer.ShipmentsBL.TransportDocumentBL;
 
 import java.util.ArrayList;
 import java.util.List;

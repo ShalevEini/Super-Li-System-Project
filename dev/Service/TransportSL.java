@@ -1,6 +1,7 @@
 package Service;
 
-import DomainLayer.*;
+import DomainLayer.ShipmentsBL.SiteBL;
+import DomainLayer.ShipmentsBL.TransportBL;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -17,7 +18,7 @@ public class TransportSL {
     private ShippingAreaSL shippingArea;
 
     public TransportSL(TransportBL transport) {
-        this.date = transport.getDate();
+        this.date = transport.getDateTime();
         this.departureTime = transport.getDepartureTime();
         this.truck = new TruckSL(transport.getTruck());
         this.driver = new DriverSL(transport.getDriver());
