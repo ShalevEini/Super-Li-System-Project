@@ -1,7 +1,7 @@
 package DomainLayer.WorkersBL;
 
 import General.Role;
-import PresentationLayer.WorkersModel.WorkerModel;
+import PresentationLayer.WorkersModels.WorkerModel;
 
 public abstract class WorkerBL {
     private final int id;
@@ -18,7 +18,7 @@ public abstract class WorkerBL {
         this.role = role;
     }
 
-    public WorkerBL(WorkerBL worker) {
+    public WorkerBL(WorkerModel worker) {
         this.id = worker.getId();
         this.name = worker.getName();
         this.phoneNumber = worker.getPhoneNumber();

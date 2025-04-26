@@ -1,8 +1,7 @@
-package PresentationLayer.WorkersModel;
+package PresentationLayer.WorkersModels;
 
 import General.LicenseType;
 import General.Role;
-import Service.DriverSL;
 
 import java.util.ArrayList;
 import java.util.List;

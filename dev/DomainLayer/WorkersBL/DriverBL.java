@@ -3,8 +3,8 @@ package DomainLayer.WorkersBL;
 import DomainLayer.ShipmentsBL.TruckBL;
 import General.LicenseType;
 import General.Role;
-import PresentationLayer.WorkersModel.DriverModel;
-import PresentationLayer.WorkersModel.WorkerModel;
+import PresentationLayer.WorkersModels.DriverModel;
+import PresentationLayer.WorkersModels.WorkerModel;
 
 import java.util.List;
 
@@ -16,7 +16,7 @@ public class DriverBL extends WorkerBL {
         this.licenses = licenses;
     }
 
-   public DriverBL(DriverBL driver) {
+   public DriverBL(DriverModel driver) {
         super(driver.getId(), driver.getName(), driver.getAddress(), driver.getPhoneNumber(), Role.DRIVER);
         this.licenses = driver.licenses;
     }

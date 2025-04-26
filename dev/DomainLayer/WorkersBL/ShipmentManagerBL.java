@@ -1,6 +1,7 @@
 package DomainLayer.WorkersBL;
 
 import General.Role;
+import PresentationLayer.WorkersModels.ShipmentManagerModel;
 
 public class ShipmentManagerBL extends WorkerBL{
 
@@ -8,7 +9,7 @@ public class ShipmentManagerBL extends WorkerBL{
         super(id, name, address, phoneNumber, Role.SHIPMENT_MANAGER);
     }
 
-    public ShipmentManagerBL(ShipmentManagerBL shipmentManagerBL) {
-        super(shipmentManagerBL.getId(), shipmentManagerBL.getName(), shipmentManagerBL.getAddress(), shipmentManagerBL.getPhoneNumber(), Role.SHIPMENT_MANAGER);
+    public ShipmentManagerBL(ShipmentManagerModel shipmentManager) {
+        super(shipmentManager.getId(), shipmentManager.getName(), shipmentManager.getAddress(), shipmentManager.getPhoneNumber(), Role.SHIPMENT_MANAGER);
     }
 }

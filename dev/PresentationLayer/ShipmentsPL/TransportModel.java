@@ -1,8 +1,6 @@
 package PresentationLayer.ShipmentsPL;
 
-import PresentationLayer.WorkersModel.DriverModel;
-import Service.TransportSL;
-import Service.SiteSL;
+import PresentationLayer.WorkersModels.DriverModel;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -80,6 +78,11 @@ public class TransportModel {
         }
         throw new IllegalArgumentException("Destination not in the transport list");
     }
+
+    public void setTruck(TruckModel truck) {
+        this.truck = truck;
+    }
+}
 
 //    public String toString() {
 //        StringBuilder sb = new StringBuilder();

@@ -1,6 +1,7 @@
 package DomainLayer.WorkersBL;
 
 import General.Role;
+import PresentationLayer.WorkersModels.SystemManagerModel;
 
 public class SystemManagerBL extends WorkerBL {
 
@@ -8,7 +9,7 @@ public class SystemManagerBL extends WorkerBL {
         super(id, name, address, phoneNumber, Role.SYSTEM_MANAGER);
     }
 
-    public SystemManagerBL(SystemManagerBL systemManagerBL) {
-        super(systemManagerBL.getId(), systemManagerBL.getName(), systemManagerBL.getAddress(), systemManagerBL.getPhoneNumber(), Role.SYSTEM_MANAGER);
+    public SystemManagerBL(SystemManagerModel systemManager) {
+        super(systemManager.getId(), systemManager.getName(), systemManager.getAddress(), systemManager.getPhoneNumber(), Role.SYSTEM_MANAGER);
     }
 }
