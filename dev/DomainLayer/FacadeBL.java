@@ -14,6 +14,21 @@ public class FacadeBL {
     private final Map<String, TruckBL> trucks = new HashMap<>();
     private final Map<Integer, WorkerBL> workers = new HashMap<>();
 
+    private FacadeBL() {
+        // Private constructor to prevent instantiation
+    }
+    public static FacadeBL getInstance() {
+        if (instance == null) {
+            instance = new FacadeBL();
+        }
+        return instance;
+    }
+
+    public void clear() {
+        transports.clear();
+        trucks.clear();
+        workers.clear();
+    }
     public TransportBL addTransport(int id, TransportBL transport) {
         if(transports.containsKey(id))
             throw new RuntimeException("Transport already exists.");

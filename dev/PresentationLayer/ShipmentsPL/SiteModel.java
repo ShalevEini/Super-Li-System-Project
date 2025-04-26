@@ -13,6 +13,16 @@ public class SiteModel {
         this.contactPerson = site.getContactPerson();
     }
 
+    public String getAddress() {
+        return address;
+    }
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+    public String getContactPerson() {
+        return contactPerson;
+    }
+
     public String toString() {
         return address + ", " + contactPerson + " (" + phoneNumber + ")";
     }
