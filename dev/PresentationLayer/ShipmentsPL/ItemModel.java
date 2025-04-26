@@ -1,14 +1,13 @@
 package PresentationLayer.ShipmentsPL;
 
-import Service.ItemSL;
 
 public class ItemModel {
     private String name;
     private double weight;
 
-    public ItemModel(ItemSL item) {
-        this.name = item.getName();
-        this.weight = item.getWeight();
+    public ItemModel(String name, double weight) {
+        this.name = name;
+        this.weight = weight;
     }
 
     public String getName() {

@@ -52,7 +52,7 @@ public class DriverScreen implements Screen {
                     TransportModel shipment = shipments.get(i);
                     System.out.println((i + 1) + ". " +
                             shipment.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) +
-                            " | Truck Plate: " + shipment.getTruck().getLicensePlate() +
+                            " | Truck Plate: " + shipment.getTruck() +
                             " | Origin Site: " + shipment.getSource().getAddress() +
                             " | Weight: " + shipment.getShipmentWeight() + "kg");
                 }
@@ -97,7 +97,7 @@ public class DriverScreen implements Screen {
 
     public void shipmentInfo(TransportModel shipment) {
         System.out.println("Shipment date-time " + shipment.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-        System.out.println("Truck plate: " + shipment.getTruck().getLicensePlate());
+        System.out.println("Truck plate: " + shipment.getTruck());
         System.out.println("Origin site: " + shipment.getSource().getAddress());
         System.out.println("Weight leaving: " + shipment.getShipmentWeight() + "kg");
         System.out.println("Destinations:");

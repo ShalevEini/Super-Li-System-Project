@@ -1,32 +1,29 @@
 package DomainLayer.ShipmentsBL;
 
+import PresentationLayer.ShipmentsPL.ItemModel;
+import PresentationLayer.ShipmentsPL.TransportDocumentModel;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class TransportDocumentBL {
-    private int documentNumber;
     private Map<ItemBL, Integer> items;//item-quantity
     private SiteBL destination;
 
-    public TransportDocumentBL(int documentNumber, Map<ItemBL,Integer> items, SiteBL destination) {
-        this.documentNumber = documentNumber;
+    public TransportDocumentBL( Map<ItemBL,Integer> items, SiteBL destination) {
         this.items = new HashMap<>(items);
         this.destination = destination;
     }
 
-    public TransportDocumentBL(TransportDocumentBL transportDocument) {
-        this.documentNumber = transportDocument.getDocumentNumber();
+    public TransportDocumentBL(TransportDocumentModel transportDocument) {
         this.destination = new SiteBL(transportDocument.getDestination());
         this.items = new HashMap<>();
-        for (Map.Entry<ItemBL, Integer> entry : transportDocument.getItems().entrySet()) {
+        for (Map.Entry<ItemModel, Integer> entry : transportDocument.getItems().entrySet()) {
             ItemBL item = new ItemBL(entry.getKey());
             int quantity = entry.getValue();
             items.put(item, quantity);
         }
     }
-
-    public int getDocumentNumber() { return documentNumber; }
-    public void setDocumentNumber(int documentNumber) { this.documentNumber = documentNumber; }
 
     public Map<ItemBL, Integer> getItems() {
         return items;

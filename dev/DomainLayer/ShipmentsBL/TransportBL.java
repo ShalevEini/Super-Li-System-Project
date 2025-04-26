@@ -1,50 +1,56 @@
 package DomainLayer.ShipmentsBL;
 
 import DomainLayer.WorkersBL.DriverBL;
+import PresentationLayer.ShipmentsPL.TransportDocumentModel;
+import PresentationLayer.ShipmentsPL.TransportModel;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class TransportBL {
     private LocalDateTime dateTime;
-    private TruckBL truck;
-    private DriverBL driver;
+    private String truckLicensePlate;
+    private String driverName;
     private SiteBL source;
     private List<TransportDocumentBL> destinations;
-    private double currentWeight;
+    private double shipmentWeight;
 
-    public TransportBL(LocalDateTime date, TruckBL truck, DriverBL driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight) {
+    public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight) {
         this.dateTime = date;
-        this.truck = truck;
-        this.driver = driver;
+        this.truckLicensePlate = truck;
+        this.driverName = driver;
         this.source = source;
         this.destinations = destinations;
-        this.currentWeight = currentWeight;
+        this.shipmentWeight = currentWeight;
     }
 
-    public TransportBL(TransportBL transport) {
+    public TransportBL(TransportModel transport) {
         this.dateTime = transport.getDateTime();
-        this.truck = new TruckBL(transport.getTruck());
-        this.driver = new DriverBL(transport.getDriver());
+        this.truckLicensePlate = transport.getTruck();
+        this.driverName = transport.getDriver();
         this.source = new SiteBL(transport.getSource());
-        this.destinations = List.copyOf(transport.getDestinations());
-        this.currentWeight = transport.getCurrentWeight();
+        this.destinations = new ArrayList<>();
+        for (TransportDocumentModel destination : transport.getDestinations()) {
+            destinations.add(new TransportDocumentBL(destination));
+        }
+        this.shipmentWeight = transport.getShipmentWeight();
     }
 
-    public double getCurrentWeight() {
-        return currentWeight;
+    public double getShipmentWeight() {
+        return shipmentWeight;
     }
 
     public LocalDateTime getDateTime() {
         return dateTime;
     }
 
-    public TruckBL getTruck() {
-        return truck;
+    public String getTruck() {
+        return truckLicensePlate;
     }
 
-    public DriverBL getDriver() {
-        return driver;
+    public String getDriverName() {
+        return driverName;
     }
 
     public SiteBL getSource() {

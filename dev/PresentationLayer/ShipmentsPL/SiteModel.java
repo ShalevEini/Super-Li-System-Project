@@ -1,16 +1,15 @@
 package PresentationLayer.ShipmentsPL;
 
-import Service.SiteSL;
 
 public class SiteModel {
     private String address;
     private String phoneNumber;
     private String contactPerson;
 
-    public SiteModel(SiteSL site) {
-        this.address = site.getAddress();
-        this.phoneNumber = site.getPhoneNumber();
-        this.contactPerson = site.getContactPerson();
+    public SiteModel(String address, String phoneNumber, String contactPerson) {
+        this.address = address;
+        this.phoneNumber = phoneNumber;
+        this.contactPerson = contactPerson;
     }
 
     public String getAddress() {

@@ -1,5 +1,6 @@
 package PresentationLayer.ShipmentsPL;
 
+import DomainLayer.ShipmentsBL.SiteBL;
 import PresentationLayer.WorkersModels.DriverModel;
 
 import java.time.LocalDateTime;
@@ -8,31 +9,35 @@ import java.util.List;
 
 public class TransportModel {
     private LocalDateTime dateTime;
-    private TruckModel truck;
-    private DriverModel driver;
+    private String truckLicensePlate;
+    private String driverName;
     private SiteModel source;
     private List<TransportDocumentModel> destinations;
     private double shipmentWeight;
 
-    public TransportModel(LocalDateTime dateTime, TruckModel truck, DriverModel driver, SiteModel source, List<TransportDocumentModel> destinations) {
+    public TransportModel(LocalDateTime dateTime, String truck, String driverName, SiteModel source, List<TransportDocumentModel> destinations) {
         this.dateTime = dateTime;
-        this.truck = truck;
-        this.driver = driver;
+        this.truckLicensePlate = truck;
+        this.driverName = driverName;
         this.source = source;
         this.destinations = new ArrayList<>(destinations);
         this.shipmentWeight = getShipmentWeight();
+    }
+
+    public String getTruckLicensePlate() {
+        return truckLicensePlate;
     }
 
     public LocalDateTime getDateTime() {
         return dateTime;
     }
 
-    public TruckModel getTruck() {
-        return truck;
+    public String getTruck() {
+        return truckLicensePlate;
     }
 
-    public DriverModel getDriver() {
-        return driver;
+    public String getDriver() {
+        return driverName;
     }
 
     public SiteModel getSource() {
@@ -40,7 +45,7 @@ public class TransportModel {
     }
 
     public List<TransportDocumentModel> getDestinations() {
-        return destinations;
+        return List.copyOf(destinations);
     }
 
     public double getShipmentWeight() {
@@ -58,9 +63,9 @@ public class TransportModel {
         this.shipmentWeight = shipmentWeight;
     }
 
-    public void removeItem(SiteModel Site, String itemName, int quantity) {
+    public void removeItem(SiteBL Site, String itemName, int quantity) {
         for (TransportDocumentModel destination : destinations) {
-            if (destination.getDestination().equals(Site)) {
+            if (destination.getDestination().getAddress().equals(Site.getAddress())) {
                 double weightDiff = destination.removeItem(itemName, quantity);
                 shipmentWeight -= weightDiff;
                 return;
@@ -79,8 +84,8 @@ public class TransportModel {
         throw new IllegalArgumentException("Destination not in the transport list");
     }
 
-    public void setTruck(TruckModel truck) {
-        this.truck = truck;
+    public void setTruck(String truck) {
+        this.truckLicensePlate = truck;
     }
 }
 

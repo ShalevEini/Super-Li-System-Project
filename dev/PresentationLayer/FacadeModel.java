@@ -152,7 +152,7 @@ public class FacadeModel {
         }
     }
 
-    public boolean canDriveTruck(int driverID, int truckLicensePlate) {
+    public boolean canDriveTruck(int driverID, String truckLicensePlate) {
         try {
             return facadeBL.canDriveTruck(driverID, truckLicensePlate);
         } catch (Exception e) {
@@ -183,7 +183,7 @@ public class FacadeModel {
     public void removeItemsFromShipment(TransportModel transportModel, String address, String itemName, int quantity) {
         try {
             SiteModel site = getSiteByAddress(address);
-            facadeBL.removeItemFromShipment(site, itemName, quantity);
+            facadeBL.removeItemFromShipment(transportModel, address, itemName, quantity);
             System.out.println("Items removed successfully.");
         } catch (Exception e) {
             System.out.println("Error removing items from shipment: " + e.getMessage());
@@ -191,11 +191,11 @@ public class FacadeModel {
         }
     }
 
-    public TransportModel changeTruck(TransportModel transportModel, int truckPlate) {
+    public TransportModel changeTruck(TransportModel transportModel, String truckPlate) {
         try {
             TruckModel truck = facadeBL.getTruck(truckPlate);
             if(truck != null) {
-                transportModel.setTruck(truck);
+                transportModel.setTruck(truckPlate);
                 System.out.println("Truck changed successfully.");
                 return transportModel;
             }
@@ -210,7 +210,7 @@ public class FacadeModel {
     }
 
 
-    public boolean isTruckAvailable(int licensePlate, LocalDateTime dateTime) {
+    public boolean isTruckAvailable(String licensePlate, LocalDateTime dateTime) {
         try {
             return facadeBL.isTruckAvailable(licensePlate, dateTime);
         } catch (Exception e) {
@@ -247,12 +247,31 @@ public class FacadeModel {
     //ITEMS AT DESTINATION
 
 
-    public TruckModel getTruck(int truckPlate) {
+    public TruckModel getTruck(String truckPlate) {
         try {
             return facadeBL.getTruck(truckPlate);
         } catch (Exception e) {
             System.out.println("Error getting truck: " + e.getMessage());
             return null;
+        }
+    }
+
+    public List<String> getAvailableTrucks(LocalDateTime dateTime, int weight) {
+        try {
+            return facadeBL.getAvailableTrucks(dateTime, weight);
+        } catch (Exception e) {
+            System.out.println("Error getting available trucks: " + e.getMessage());
+            return List.of();
+        }
+    }
+
+
+    public List<String> getAllSites() {
+        try {
+            return facadeBL.getAllSites();
+        } catch (Exception e) {
+            System.out.println("Error getting all sites: " + e.getMessage());
+            return List.of();
         }
     }
 }

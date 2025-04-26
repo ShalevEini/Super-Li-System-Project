@@ -1,5 +1,7 @@
 package DomainLayer.ShipmentsBL;
 
+import PresentationLayer.ShipmentsPL.ItemModel;
+
 public class ItemBL {
     private String name;
     private double weight;
@@ -9,7 +11,7 @@ public class ItemBL {
         this.weight = weight;
     }
 
-    public ItemBL(ItemBL item) {
+    public ItemBL(ItemModel item) {
         this.name = item.getName();
         this.weight = item.getWeight();
     }

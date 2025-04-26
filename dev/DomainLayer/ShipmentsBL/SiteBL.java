@@ -1,5 +1,7 @@
 package DomainLayer.ShipmentsBL;
 
+import PresentationLayer.ShipmentsPL.SiteModel;
+
 public class SiteBL {
     private String address;
     private String phoneNumber;
@@ -11,7 +13,7 @@ public class SiteBL {
         this.contactPerson = contactPerson;
     }
 
-    public SiteBL(SiteBL site) {
+    public SiteBL(SiteModel site) {
         this.address = site.getAddress();
         this.phoneNumber = site.getPhoneNumber();
         this.contactPerson = site.getContactPerson();

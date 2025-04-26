@@ -1,20 +1,15 @@
 package PresentationLayer.ShipmentsPL;
 
-import Service.TransportDocumentSL;
-import Service.ItemSL;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class TransportDocumentModel {
-    private int documentNumber;
     private Map<ItemModel, Integer> items;
     private SiteModel destination;
 
-    public TransportDocumentModel(int documentNumber, Map<ItemModel, Integer> items, SiteModel destination) {
-        this.documentNumber = documentNumber;
+    public TransportDocumentModel(Map<ItemModel, Integer> items, SiteModel destination) {
         this.items = new HashMap<>(items);
         this.destination = destination;
     }
@@ -25,14 +20,6 @@ public class TransportDocumentModel {
 
     public void setItems(Map<ItemModel, Integer> items) {
         this.items = items;
-    }
-
-    public int getDocumentNumber() {
-        return documentNumber;
-    }
-
-    public void setDocumentNumber(int documentNumber) {
-        this.documentNumber = documentNumber;
     }
 
     public SiteModel getDestination() {
@@ -74,15 +61,13 @@ public class TransportDocumentModel {
         return weightDiff;
     }
 
-
-
-    public String toString() {
-        StringBuilder sb = new StringBuilder("Document #" + documentNumber + "\nItems:\n");
-        for(Map.Entry<ItemModel, Integer> entry : items.entrySet()) {
+    public int getItemQuantities(String itemName) {
+        for (Map.Entry<ItemModel, Integer> entry : items.entrySet()) {
             ItemModel item = entry.getKey();
-            int quantity = entry.getValue();
-            sb.append(item.toString()).append(" (").append(quantity).append(")\n");
+            if (item.getName().equals(itemName)) {
+                return entry.getValue();
+            }
         }
-        return sb.toString();
+        return 0;
     }
 }
