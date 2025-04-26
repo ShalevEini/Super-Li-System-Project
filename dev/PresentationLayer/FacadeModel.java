@@ -18,15 +18,14 @@ import java.util.Map;
 public class FacadeModel {
     private static FacadeModel instance = null;
 
-    private final FacadeBL facadeBL;
-    private final String ADMIN_U="admin";
-    private final int ADMIN_ID= 1111;
-    private final String ADMIN_ADD="admin address";
-    private final String ADMIN_PHONE="0501231234";
-
+    private final FacadeBL facade;
+    private final String ADMIN_USERNAME = "admin";
+    private final int ADMIN_ID = 1111;
+    private final String ADMIN_ADDRESS = "admin address";
+    private final String ADMIN_PHONE = "0501231234";
 
     private FacadeModel() {
-        this.facadeBL = FacadeBL.getInstance();
+        this.facade = FacadeBL.getInstance();
     }
 
     public static FacadeModel getInstance() {
@@ -37,33 +36,42 @@ public class FacadeModel {
     }
 
     public void clear() {
-        facadeBL.clear();
+        facade.clear();
+    }
+
+    public void loadExampleData() {
+        try {
+            facade.loadData();
+            System.out.println("✅ Example data loaded.");
+        } catch (Exception e) {
+            System.out.println("Failed to load example data: " + e.getMessage());
+        }
     }
 
     public void setAdmin() {
-        try{
-            SystemManagerModel admin = new SystemManagerModel(ADMIN_ID, ADMIN_U, ADMIN_ADD, ADMIN_PHONE);
-            facadeBL.addAdmin(admin.getId(), admin);
+        try {
+            SystemManagerModel admin = new SystemManagerModel(ADMIN_ID, ADMIN_USERNAME, ADMIN_ADDRESS, ADMIN_PHONE);
+            facade.addAdmin(admin.getId(), admin);
             System.out.println("Admin added successfully.");
         } catch (Exception e) {
             System.out.println("Error setting admin: " + e.getMessage());
         }
     }
 
-    public void workerSignUp(int id, String name, String phoneNumber, String address , Role role, List<LicenseType> licenseTypes) {
+    public void workerSignUp(int id, String name, String phoneNumber, String address, Role role, List<LicenseType> licenseTypes) {
         try {
             workerDetailsValidation(id, phoneNumber);
-            switch (role){
+            switch (role) {
                 case DRIVER -> {
-                    if(licenseTypes == null || licenseTypes.isEmpty()) {
+                    if (licenseTypes == null || licenseTypes.isEmpty()) {
                         throw new IllegalArgumentException("Driver must have at least one license type.");
                     }
                     DriverModel driver = new DriverModel(id, name, address, phoneNumber, licenseTypes);
-                    facadeBL.addWorker(driver);
+                    facade.addWorker(driver);
                 }
                 case SHIPMENT_MANAGER -> {
                     ShipmentManagerModel shipmentManager = new ShipmentManagerModel(id, name, address, phoneNumber);
-                    facadeBL.addWorker(shipmentManager);
+                    facade.addWorker(shipmentManager);
                 }
                 default -> throw new IllegalArgumentException("Invalid role: " + role);
             }
@@ -77,17 +85,15 @@ public class FacadeModel {
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be a positive integer.");
         }
-        if (phoneNumber.isEmpty() || !phoneNumber.startsWith("05")) {
+        if (phoneNumber == null || phoneNumber.length() != 10 || !phoneNumber.startsWith("05")) {
             throw new IllegalArgumentException("Phone number invalid. Must start with 05 and be 10 digits.");
         }
-        if(facadeBL.getWorker(id) != null) {
-            throw new IllegalArgumentException("Worker already exists.");
-        }
+        facade.getWorker(id);
     }
 
-    public void removeWorker(int id, Role role){
+    public void removeWorker(int id, Role role) {
         try {
-            facadeBL.removeWorker(id, role);
+            facade.removeWorker(id, role);
             System.out.println("Worker removed successfully.");
         } catch (Exception e) {
             System.out.println("Error removing worker: " + e.getMessage());
@@ -95,19 +101,19 @@ public class FacadeModel {
         }
     }
 
-    public WorkerModel login(int userID){
+    public WorkerModel login(int userID) {
         try {
-            return facadeBL.getWorker(userID);
+            return facade.getWorker(userID);
         } catch (Exception e) {
             System.out.println("Error logging in: " + e.getMessage());
             throw e;
         }
     }
 
-    public void addTruck(String licensePlate, String model, int maxWeight, List<LicenseType> licenseTypes) {
+    public void addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licenseTypes) {
         try {
             TruckModel truck = new TruckModel(licenseTypes, maxWeight, model, licensePlate);
-            facadeBL.addTruck(truck);
+            facade.addTruck(truck);
             System.out.println("Truck added successfully.");
         } catch (Exception e) {
             System.out.println("Error adding truck: " + e.getMessage());
@@ -115,9 +121,9 @@ public class FacadeModel {
         }
     }
 
-    public void removeTruck(int truckLicensePlate) {
+    public void removeTruck(String truckLicensePlate) {
         try {
-            facadeBL.removeTruck(truckLicensePlate);
+            facade.removeTruck(truckLicensePlate);
             System.out.println("Truck removed successfully.");
         } catch (Exception e) {
             System.out.println("Error removing truck: " + e.getMessage());
@@ -127,16 +133,16 @@ public class FacadeModel {
 
     public List<TransportModel> getShipmentsByDriver(int id) {
         try {
-            return facadeBL.getShipments(id);
+            return facade.getShipments(id);
         } catch (Exception e) {
             System.out.println("Error getting shipments: " + e.getMessage());
             throw e;
         }
     }
 
-    public List<String> getOrigins(){
+    public List<String> getOrigins() {
         try {
-            return facadeBL.getOrigins();
+            return facade.getOrigins();
         } catch (Exception e) {
             System.out.println("Error getting origin addresses: " + e.getMessage());
             throw e;
@@ -145,35 +151,34 @@ public class FacadeModel {
 
     public String getDriverName(int id) {
         try {
-            return facadeBL.getDriverName(id);
+            return facade.getDriverName(id);
         } catch (Exception e) {
-            System.out.println("Error getting workers: " + e.getMessage());
+            System.out.println("Error getting worker name: " + e.getMessage());
             throw e;
         }
     }
 
     public boolean canDriveTruck(int driverID, String truckLicensePlate) {
         try {
-            return facadeBL.canDriveTruck(driverID, truckLicensePlate);
+            return facade.canDriveTruck(driverID, truckLicensePlate);
         } catch (Exception e) {
-            System.out.println("Error checking if driver can drive truck: " + e.getMessage());
+            System.out.println("Error checking driver truck compatibility: " + e.getMessage());
             return false;
         }
     }
 
-
     public SiteModel getSiteByAddress(String address) {
         try {
-            return facadeBL.getSiteByAddress(address);
+            return facade.getSiteByAddress(address);
         } catch (Exception e) {
-            System.out.println("Error getting site by address: " + e.getMessage());
+            System.out.println("Error retrieving site: " + e.getMessage());
             throw e;
         }
     }
 
-    public boolean addShipment(TransportModel transportModel){
+    public boolean addShipment(TransportModel transportModel) {
         try {
-            return facadeBL.addShipment(transportModel);
+            return facade.addShipment(transportModel);
         } catch (Exception e) {
             System.out.println("Error adding shipment: " + e.getMessage());
             throw e;
@@ -183,7 +188,7 @@ public class FacadeModel {
     public void removeItemsFromShipment(TransportModel transportModel, String address, String itemName, int quantity) {
         try {
             SiteModel site = getSiteByAddress(address);
-            facadeBL.removeItemFromShipment(transportModel, address, itemName, quantity);
+            facade.removeItemFromShipment(transportModel, address, itemName, quantity);
             System.out.println("Items removed successfully.");
         } catch (Exception e) {
             System.out.println("Error removing items from shipment: " + e.getMessage());
@@ -193,13 +198,12 @@ public class FacadeModel {
 
     public TransportModel changeTruck(TransportModel transportModel, String truckPlate) {
         try {
-            TruckModel truck = facadeBL.getTruck(truckPlate);
-            if(truck != null) {
+            TruckModel truck = facade.getTruck(truckPlate);
+            if (truck != null) {
                 transportModel.setTruck(truckPlate);
                 System.out.println("Truck changed successfully.");
                 return transportModel;
-            }
-            else {
+            } else {
                 System.out.println("Truck not found.");
                 return null;
             }
@@ -209,10 +213,9 @@ public class FacadeModel {
         }
     }
 
-
     public boolean isTruckAvailable(String licensePlate, LocalDateTime dateTime) {
         try {
-            return facadeBL.isTruckAvailable(licensePlate, dateTime);
+            return facade.isTruckAvailable(licensePlate, dateTime);
         } catch (Exception e) {
             System.out.println("Error checking truck availability: " + e.getMessage());
             return false;
@@ -223,54 +226,48 @@ public class FacadeModel {
         try {
             SiteModel site = getSiteByAddress(address);
             if (site != null) {
-               transportModel.removeDestination(site);
-               System.out.println("Site removed successfully.");
-            }
-            else
+                transportModel.removeDestination(site);
+                System.out.println("Site removed successfully.");
+            } else {
                 System.out.println("Site not found.");
+            }
         } catch (Exception e) {
             System.out.println("Error removing site from shipment: " + e.getMessage());
         }
     }
 
-
-
     public List<String> getDestinationAddresses(TransportModel transportModel) {
         try {
-            return facadeBL.getDestinationAddresses(transportModel);
+            return facade.getDestinationAddresses(transportModel);
         } catch (Exception e) {
-            System.out.println("Error getting destination address: " + e.getMessage());
+            System.out.println("Error getting destination addresses: " + e.getMessage());
             return List.of();
         }
     }
 
-    //ITEMS AT DESTINATION
-
-
     public TruckModel getTruck(String truckPlate) {
         try {
-            return facadeBL.getTruck(truckPlate);
+            return facade.getTruck(truckPlate);
         } catch (Exception e) {
-            System.out.println("Error getting truck: " + e.getMessage());
+            System.out.println("Error retrieving truck: " + e.getMessage());
             return null;
         }
     }
 
     public List<String> getAvailableTrucks(LocalDateTime dateTime, int weight) {
         try {
-            return facadeBL.getAvailableTrucks(dateTime, weight);
+            return facade.getAvailableTrucks(dateTime, weight);
         } catch (Exception e) {
-            System.out.println("Error getting available trucks: " + e.getMessage());
+            System.out.println("Error retrieving available trucks: " + e.getMessage());
             return List.of();
         }
     }
 
-
     public List<String> getAllSites() {
         try {
-            return facadeBL.getAllSites();
+            return facade.getAllSites();
         } catch (Exception e) {
-            System.out.println("Error getting all sites: " + e.getMessage());
+            System.out.println("Error retrieving all sites: " + e.getMessage());
             return List.of();
         }
     }

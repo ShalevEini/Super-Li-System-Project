@@ -1,5 +1,12 @@
+import PresentationLayer.FacadeModel;
+import PresentationLayer.GUI_PL;
+
 public class main {
     public static void main(String[] args) {
-        System.out.println("Hello, World!");
+        FacadeModel facadeModel = FacadeModel.getInstance();
+        facadeModel.loadExampleData();
+
+        GUI_PL gui = new GUI_PL(facadeModel);
+        gui.launchApplication();
     }
 }

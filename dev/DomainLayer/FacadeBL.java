@@ -139,7 +139,7 @@ public class FacadeBL {
         trucks.put(truck.getLicensePlate(), truckBL);
     }
 
-    public void removeTruck(int truckLicensePlate) {
+    public void removeTruck(String truckLicensePlate) {
         trucks.remove(truckLicensePlate);
     }
 
@@ -308,4 +308,58 @@ public class FacadeBL {
         }
         return allSites;
     }
+
+    public void loadData() {
+        // === Workers ===
+        DriverBL driver1 = new DriverBL(1, "David Driver", "123 Main St", "0541234567", List.of(LicenseType.C, LicenseType.A));
+        ShipmentManagerBL shipmentManager1 = new ShipmentManagerBL(2, "Samantha Ship", "456 Ship St", "0501234567");
+        SystemManagerBL systemManager1 = new SystemManagerBL(3, "Alice Admin", "789 Admin Ave", "0521234567");
+
+        workers.put(driver1.getId(), driver1);
+        workers.put(shipmentManager1.getId(), shipmentManager1);
+        workers.put(systemManager1.getId(), systemManager1);
+
+        // === Trucks ===
+        TruckBL truck1 = new TruckBL("12345", "Volvo VNR", 16000, List.of(LicenseType.C));
+        TruckBL truck2 = new TruckBL("67890", "Mercedes Actros", 18000, List.of(LicenseType.C, LicenseType.B));
+
+        trucks.put(truck1.getLicenseNumber(), truck1);
+        trucks.put(truck2.getLicenseNumber(), truck2);
+
+        // === Sites ===
+        SiteBL site1 = new SiteBL("123 Main St", "03-1234567", "Tom Contact");
+        SiteBL site2 = new SiteBL("456 Second St", "04-7654321", "Lisa Contact");
+
+        sites.put(site1.getAddress(), site1);
+        sites.put(site2.getAddress(), site2);
+
+        // === Items for Shipment ===
+        ItemBL tomatoes = new ItemBL("Tomatoes", 2.5);
+        ItemBL apples = new ItemBL("Apples", 1.5);
+
+        Map<ItemBL, Integer> destinationItems1 = new HashMap<>();
+        destinationItems1.put(tomatoes, 100); // 250kg
+
+        Map<ItemBL, Integer> destinationItems2 = new HashMap<>();
+        destinationItems2.put(apples, 200); // 300kg
+
+        TransportDocumentBL destination1 = new TransportDocumentBL(destinationItems1, site1);
+        TransportDocumentBL destination2 = new TransportDocumentBL(destinationItems2, site2);
+
+        List<TransportDocumentBL> transportDestinations = new ArrayList<>();
+        transportDestinations.add(destination1);
+        transportDestinations.add(destination2);
+
+        TransportBL shipment = new TransportBL(
+                LocalDateTime.now().plusDays(1),
+                truck1.getLicenseNumber(),
+                driver1.getName(),
+                site1,
+                transportDestinations,
+                550 // dummy shipment weight
+        );
+
+        transports.put(0, shipment); // Transport ID 0
+    }
+
 }

@@ -1,9 +1,10 @@
 package PresentationLayer.Screens;
 
 import DomainLayer.FacadeBL;
-import DomainLayer.ShipmentsBL.SiteBL;
+import General.LicenseType;
 import General.Pair;
 import PresentationLayer.FacadeModel;
+import PresentationLayer.ShipmentsPL.ItemModel;
 import PresentationLayer.ShipmentsPL.SiteModel;
 import PresentationLayer.ShipmentsPL.TransportDocumentModel;
 import PresentationLayer.ShipmentsPL.TransportModel;
@@ -13,247 +14,231 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 
 public class ShipmentManagerScreen implements Screen {
-    private final ShipmentManagerModel shipmentManagerModel;
-    private final FacadeModel facadeModel = FacadeModel.getInstance();
 
-    public ShipmentManagerScreen(ShipmentManagerModel shipmentManagerModel) {
-        this.shipmentManagerModel = shipmentManagerModel;
+    private final ShipmentManagerModel manager;
+    private final FacadeModel system = FacadeModel.getInstance();
+
+    public ShipmentManagerScreen(ShipmentManagerModel manager) {
+        this.manager = manager;
     }
 
     @Override
     public void show() {
-        Scanner scanner = new Scanner(System.in);
-        while (true){
-            System.out.println("------ SHIPMENT MANAGER SCREEN ------");
-            System.out.println("1. View all shipments");
-            System.out.println("2. Add shipment");
-            System.out.println("3. Add Truck");
-            System.out.println("4. Delete truck");
-            System.out.println("5. Exit");
-            System.out.print("Choose an option: ");
-
-            String choice = scanner.nextLine();
-
-            switch (choice) {
-                case "1":
-                    viewAllShipments();
-                    break;
-                case "2":
-                    addShipment(scanner);
-                    break;
-                case "3":
-                    addTruck(scanner);
-                    break;
-                case "4":
-                    deleteTruck(scanner);
-                    break;
-                case "5":
-                    return;
-                default:
-                    System.out.println("Invalid choice, please try again.");
-            }
+        Scanner reader = new Scanner(System.in);
+        while (true) {
+            displayOptions();
+            String selection = reader.nextLine().trim();
+            if (!processSelection(selection, reader)) break;
         }
     }
 
-    private void viewAllShipments() {
+    private void displayOptions() {
+        System.out.println("\n*** Shipment Manager Menu ***");
+        System.out.println("1. View Shipments");
+        System.out.println("2. Create Shipment");
+        System.out.println("3. Add Truck");
+        System.out.println("4. Remove Truck");
+        System.out.println("5. Exit");
+        System.out.print("Your choice: ");
+    }
+
+    private boolean processSelection(String selection, Scanner reader) {
+        return switch (selection) {
+            case "1" -> { viewShipments(); yield true; }
+            case "2" -> { createNewShipment(reader); yield true; }
+            case "3" -> { addTruck(reader); yield true; }
+            case "4" -> { removeTruck(reader); yield true; }
+            case "5" -> false;
+            default -> {
+                System.out.println("[!] Invalid input, try again.");
+                yield true;
+            }
+        };
+    }
+
+    private void viewShipments() {
         try {
-            List<TransportModel> shipments = facadeModel.getShipmentsByDriver(shipmentManagerModel.getId());
-            if (shipments.isEmpty()) {
-                System.out.println("No shipments found for this shipment manager.");
+            List<TransportModel> shipmentRecords = system.getShipmentsByDriver(manager.getId());
+            if (shipmentRecords.isEmpty()) {
+                System.out.println("No shipments recorded.");
                 return;
             }
-            System.out.println("Shipments:");
-            for (TransportModel shipment : shipments) {
-                System.out.println("------------------------------------");
-                System.out.println("Shipment Date: " + shipment.getDateTime());
-                System.out.println("Truck License Plate: " + shipment.getTruck());
-                System.out.println("Driver Name: " + shipment.getDriver());
-                System.out.println("Source Address: " + shipment.getSource().getAddress());
-                System.out.println("Destinations:");
-                for (TransportDocumentModel destination : shipment.getDestinations()) {
-                    System.out.println("- " + destination.getDestination().getAddress());
-                }
-                System.out.println("Total Weight: " + shipment.getShipmentWeight() + " kg");
+            for (TransportModel record : shipmentRecords) {
+                displayShipment(record);
             }
-            System.out.println("------------------------------------");
         } catch (Exception e) {
-            System.out.println("Error viewing shipments: " + e.getMessage());
+            System.out.println("Error retrieving shipments: " + e.getMessage());
         }
     }
 
+    private void displayShipment(TransportModel shipment) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n--- Shipment Details ---\n");
+        sb.append("Date: ").append(shipment.getDateTime()).append("\n");
+        sb.append("Truck: ").append(shipment.getTruck()).append("\n");
+        sb.append("Driver: ").append(shipment.getDriver()).append("\n");
+        sb.append("Source: ").append(shipment.getSource().getAddress()).append("\n");
+        sb.append("Weight: ").append(shipment.getShipmentWeight()).append(" kg\n");
+        sb.append("Destinations:\n");
+        for (TransportDocumentModel doc : shipment.getDestinations()) {
+            sb.append("  - ").append(doc.getDestination().getAddress()).append("\n");
+        }
+        System.out.println(sb);
+    }
 
-    private void addShipment(Scanner scanner) {
-        System.out.println("---- ADD SHIPMENT ----");
+    private void createNewShipment(Scanner reader) {
+        System.out.println("\n[Create Shipment]");
 
-        LocalDateTime dateTime = getCorrectDateTimeForShipment(scanner);
+        LocalDateTime dateTime = askDateTime(reader);
         if (dateTime == null) return;
 
+        String plate = askTruck(reader, dateTime);
+        if (plate == null) return;
 
-        String licensePlate = getCorrectTruckLicensePlate(scanner, dateTime);
-        if (licensePlate == "null") return;
+        Pair<Integer, String> driver = askDriver(reader);
+        if (driver == null) return;
 
-        Pair<Integer, String> driverNameAndID = getCorrectDriverNameAndID(scanner);
-        if(driverNameAndID==null ) return;
+        if (!system.canDriveTruck(driver.getFirst(), plate)) {
+            System.out.println("Driver not licensed for selected truck.");
+            return;
+        }
 
-        int driverId = driverNameAndID.getFirst();
-        String driverName = driverNameAndID.getSecond();
+        SiteModel sourceSite = askSourceSite(reader);
+        if (sourceSite == null) return;
 
-        if(validDriver(scanner, driverId, licensePlate)) return;
+        List<TransportDocumentModel> destinations = askDestinations(reader, sourceSite);
+        if (destinations == null) return;
 
-        SiteModel source = getCorrectSource(scanner);
-        if(source == null) return;
+        TransportModel shipment = new TransportModel(dateTime, plate, driver.getSecond(), sourceSite, destinations);
+        boolean success = system.addShipment(shipment);
 
-        List<TransportDocumentModel> destinations = getCorrectDestinations(scanner, source);
-
-        TransportModel shipment = new TransportModel(dateTime, licensePlate, driverName, source, destinations);
+        System.out.println(success ? "Shipment added successfully!" : "Failed to add shipment.");
     }
 
-    private LocalDateTime getCorrectDateTimeForShipment(Scanner scanner) {
-        for (int i=0; i<5; i++){
-            LocalDateTime dateTime = getCorrectDateTime(scanner);
-            if (dateTime != null || !dateTime.isAfter(LocalDateTime.now())) {
-                return dateTime;
-            } else {
-                System.out.println("Invalid date/time. try again");
-            }
-        }
-        System.out.println("Too many invalid attempts");
-        return null;
-    }
+    private LocalDateTime askDateTime(Scanner reader) {
+        try {
+            System.out.print("Provide shipment date (yyyy-MM-dd): ");
+            LocalDate date = LocalDate.parse(reader.nextLine().trim());
 
-    private LocalDateTime getCorrectDateTime(Scanner scanner) {
-        LocalTime time = null;
-        for (int i=0; i<5; i++){
-            System.out.println("Enter shipment time (HH:MM):");
-            String timeInput = scanner.nextLine();
-            try {
-                time = LocalTime.parse(timeInput, DateTimeFormatter.ofPattern("HH:mm"));
-                break;
-            } catch (Exception e) {
-                System.out.println("Invalid time format. Please try again.");
-            }
-        }
-        if(time == null){
-            System.out.println("Too many invalid attempts");
+            System.out.print("Provide shipment time (HH:mm): ");
+            LocalTime time = LocalTime.parse(reader.nextLine().trim());
+
+            return LocalDateTime.of(date, time);
+        } catch (Exception e) {
+            System.out.println("Invalid date or time format.");
             return null;
         }
+    }
 
-        LocalDate date = null;
-        for (int i=0; i<5; i++){
-            System.out.println("Enter shipment date (YYYY-MM-DD):");
-            String dateInput = scanner.nextLine();
-            try {
-                date = LocalDate.parse(dateInput, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-                break;
-            } catch (Exception e) {
-                System.out.println("Invalid date format. Please try again.");
-            }
+    private String askTruck(Scanner reader, LocalDateTime dateTime) {
+        System.out.print("Enter truck plate number: ");
+        String input = reader.nextLine().trim();
+        if (!input.isEmpty() && system.isTruckAvailable(input, dateTime)) {
+            return input;
         }
-        if (date == null){
-            System.out.println("Too many invalid attempts");
+        System.out.println("Truck unavailable or invalid input.");
+        return null;
+    }
+
+    private Pair<Integer, String> askDriver(Scanner reader) {
+        System.out.print("Insert driver ID: ");
+        try {
+            int id = Integer.parseInt(reader.nextLine().trim());
+            String name = system.getDriverName(id);
+            return new Pair<>(id, name);
+        } catch (Exception e) {
+            System.out.println("Error fetching driver.");
             return null;
         }
-        return LocalDateTime.of(date, time);
     }
 
-    private String getCorrectTruckLicensePlate(Scanner scanner, LocalDateTime shipmentDateTime) {
-        System.out.print("Enter truck license plate (numbers only): ");
-        for (int i=0; i < 5; i++) {
-            String licensePlate = scanner.nextLine().trim();
-            if (licensePlate.isEmpty() || !licensePlate.matches("\\d+")) {
-                System.out.println("Invalid input. License plate must be numbers only and not empty.");
-                continue;
-            } else if (facadeModel.isTruckAvailable(licensePlate, shipmentDateTime)) {
-                return licensePlate;
-            }
-            System.out.println("Truck not available, try again.");
+    private SiteModel askSourceSite(Scanner reader) {
+        List<String> locations = system.getAllSites();
+        if (locations == null || locations.isEmpty()) {
+            System.out.println("No available sites found.");
+            return null;
         }
-        System.out.println("Too many invalid attempts.");
-        return null;
-    }
-
-    private Pair<Integer,String> getCorrectDriverNameAndID(Scanner scanner) {
-        System.out.print("Enter driver ID: ");
-        for (int i = 0; i < 5; i++) {
-            int driverID;
-            String input = scanner.nextLine().trim();
-            try {
-                driverID = Integer.parseInt(input);
-                return new Pair<>(driverID, facadeModel.getDriverName(driverID));
-            } catch (NumberFormatException e) {
-                System.out.println("DriverID must be a number. Try again.");
-            } catch (IllegalArgumentException e) {
-                System.out.println("Driver not found. Try again.");
-            }
+        for (int i = 0; i < locations.size(); i++) {
+            System.out.println(i + " - " + locations.get(i));
         }
-        System.out.println("Too many invalid attempts.");
-        return null;
+        System.out.print("Pick a source address by number: ");
+        int index = Integer.parseInt(reader.nextLine().trim());
+        return (index >= 0 && index < locations.size()) ? system.getSiteByAddress(locations.get(index)) : null;
     }
 
-    private boolean validDriver(Scanner scanner, int driverID, String licensePlate) {
-        for (int i=0; i<5; i++){
-            if (facadeModel.canDriveTruck(driverID, licensePlate)) {
-                return true;
+    private List<TransportDocumentModel> askDestinations(Scanner reader, SiteModel origin) {
+        List<String> destinations = new ArrayList<>(system.getAllSites());
+        destinations.remove(origin.getAddress());
+
+        List<TransportDocumentModel> result = new ArrayList<>();
+        while (!destinations.isEmpty()) {
+            for (int i = 0; i < destinations.size(); i++) {
+                System.out.println(i + " - " + destinations.get(i));
             }
-            Pair<Integer, String> driverNameAndID = getCorrectDriverNameAndID(scanner);
-            if (driverNameAndID == null) {
-                return false;
-            }
-            driverID = driverNameAndID.getFirst();
+            System.out.print("Select destination number: ");
+            int idx = Integer.parseInt(reader.nextLine().trim());
+
+            SiteModel selectedSite = system.getSiteByAddress(destinations.get(idx));
+            Map<ItemModel, Integer> items = gatherItems(reader);
+            result.add(new TransportDocumentModel(items, selectedSite));
+
+            destinations.remove(idx);
+            System.out.print("Add another destination? (yes/no): ");
+            if (!reader.nextLine().equalsIgnoreCase("yes")) break;
         }
-        System.out.println("Too many invalid attempts.");
-        return false;
+        return result.isEmpty() ? null : result;
     }
 
-    private SiteModel getCorrectSource(Scanner scanner) {
-        System.out.print("Enter source address: ");
-        for (int i=0; i<5; i++) {
-            SiteModel source = getSite(scanner);
-        }
-    }
-
-    private SiteModel getSite(Scanner scanner) {
+    private Map<ItemModel, Integer> gatherItems(Scanner reader) {
+        Map<ItemModel, Integer> itemsMap = new HashMap<>();
         while (true) {
-            List<String> sources = facadeModel.getAllSites();
-            if (sources.isEmpty() || sources == null) {
+            System.out.print("Item name (leave empty to stop): ");
+            String itemName = reader.nextLine().trim();
+            if (itemName.isEmpty()) break;
 
-                    System.out.println("No sources available.");
-                    return null;
-            }
-            int index = 0;
-            System.out.println("Available sources:");
-            for (String source : sources) {
-                System.out.println((index++) + ". " + source);
-            }
-            System.out.print("Enter the index of the source: ");
-            String input = readToInt(scanner);
-            }
+            System.out.print("Item weight (kg): ");
+            double weight = Double.parseDouble(reader.nextLine().trim());
+
+            System.out.print("Quantity: ");
+            int quantity = Integer.parseInt(reader.nextLine().trim());
+
+            itemsMap.put(new ItemModel(itemName, weight), quantity);
         }
+        return itemsMap;
     }
 
-    private int readToInt(Scanner scanner){
-        while (true) {
+    private void addTruck(Scanner reader) {
+        System.out.println("\n[Register Truck]");
+        System.out.print("Truck Plate Number: ");
+        String plate = reader.nextLine().trim();
+
+        System.out.print("Truck Model: ");
+        String model = reader.nextLine().trim();
+
+        System.out.print("Truck Max Weight: ");
+        double capacity = Double.parseDouble(reader.nextLine().trim());
+
+        System.out.print("Truck License Types (separate by space): ");
+        String[] types = reader.nextLine().split(" ");
+
+        List<LicenseType> licenses = new ArrayList<>();
+        for (String t : types) {
             try {
-                return Integer.parseInt(scanner.nextLine().trim);
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a number.");
-            }
+                licenses.add(LicenseType.valueOf(t.toUpperCase()));
+            } catch (Exception ignored) {}
         }
+
+        system.addTruck(plate, model, capacity, licenses);
+        System.out.println("Truck successfully registered.");
     }
 
-    private void addTruck() {
-        System.out.println("Adding a new truck...");
-        // Implement the logic to add a new truck
+    private void removeTruck(Scanner reader) {
+        System.out.print("Enter truck plate to delete: ");
+        String plate = reader.nextLine().trim();
+        system.removeTruck(plate);
+        System.out.println("Truck removed.");
     }
-
-    private void deleteTruck() {
-        System.out.println("Deleting a truck...");
-        // Implement the logic to delete a truck
-    }
-
 }
