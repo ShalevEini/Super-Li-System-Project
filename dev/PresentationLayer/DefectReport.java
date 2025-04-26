@@ -38,7 +38,7 @@ public class DefectReport {
         StringBuilder sb = new StringBuilder();
         sb.append("Defect Report from ").append(startDate).append(" to ").append(endDate).append("\n");
         for (Map.Entry<String, DefectItem> entry : items.entrySet()) {
-            sb.append(entry.getKey()).append(": ").append(entry.getValue().getAmount()).append("\n");
+            sb.append(entry.getKey()).append(": ").append(entry.getValue().getAmount()).append(", ").append(entry.getValue().getDate()).append("\n");
         }
         return sb.toString();
     }

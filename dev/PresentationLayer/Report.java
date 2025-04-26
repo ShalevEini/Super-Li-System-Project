@@ -1,4 +1,5 @@
 package PresentationLayer;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,18 +30,18 @@ public class Report {
         return itemPLs;
     }
 
-    public Map<String, ItemPL> getAllItems(){
+    public Map<String, ItemPL> getAllItems() {
         ItemFacade IF = ItemFacade.getInstance();
         Map<String, ItemBL> itemBLs = IF.getItems();
         Map<String, ItemPL> itemPLs = convertToPL(itemBLs);
         return itemPLs;
     }
 
-    public List<String> getAllItemAlerts(){
+    public List<String> getAllItemAlerts() {
         List<String> itemAlerts = new ArrayList<>();
         for (Map.Entry<String, ItemPL> entry : items.entrySet()) {
             ItemPL item = entry.getValue();
-            if(item.getShelfCount() + item.getWarehouseCount() < item.getMinAmount()) {
+            if (item.getShelfCount() + item.getWarehouseCount() < item.getMinAmount()) {
                 itemAlerts.add(item.getName());
             }
         }
@@ -50,11 +51,15 @@ public class Report {
     // Shortages report constructor
     public Report() {
         this.items = getAllItems();
-        for(Map.Entry<String, ItemPL> entry : items.entrySet()) {
+        List<String> itemsToRemove = new ArrayList<>();
+        for (Map.Entry<String, ItemPL> entry : items.entrySet()) {
             ItemPL item = entry.getValue();
-            if(item.getShelfCount() + item.getWarehouseCount() >= item.getMinAmount()) {
-                items.remove(item.getName());
+            if (item.getShelfCount() + item.getWarehouseCount() >= item.getMinAmount()) {
+                itemsToRemove.add(item.getName());
             }
+        }
+        for (String itemName : itemsToRemove) {
+            items.remove(itemName);
         }
         this.itemAlerts = new ArrayList<>();
     }
@@ -66,8 +71,8 @@ public class Report {
         ItemFacade IF = ItemFacade.getInstance();
         for (String category : categories) {
             if (CF.getCategory(category) != null) {
-                List<String> itemsInCategory = CF.getCategory(category).getItems();
-                for (String itemName: itemsInCategory) {
+                List<String> itemsInCategory = CF.getCategory(category).getAllItems();
+                for (String itemName : itemsInCategory) {
                     ItemPL item = new ItemPL(IF.getItem(itemName));
                     items.put(itemName, item);
                 }
@@ -76,13 +81,11 @@ public class Report {
         itemAlerts = getAllItemAlerts();
     }
 
-
-
     public String toString() {
         StringBuilder report = new StringBuilder();
         report.append("Item Report\n");
         report.append("===========\n");
-        
+
         for (Map.Entry<String, ItemPL> entry : items.entrySet()) {
             ItemPL item = entry.getValue();
             report.append("Item Name: ").append(item.getName()).append("\n");
@@ -90,12 +93,13 @@ public class Report {
             report.append("Warehouse Count: ").append(item.getWarehouseCount()).append("\n");
             report.append("Minimum Amount: ").append(item.getMinAmount()).append("\n\n");
         }
-        
-        report.append("Alerts:\n");
-        for (String alert : itemAlerts) {
-            report.append(alert).append("\n");
+        if (!itemAlerts.isEmpty()) {
+            report.append("Alerts:\n");
+            for (String alert : itemAlerts) {
+                report.append(alert).append("\n");
+            }
         }
-        
+
         return report.toString();
     }
 }

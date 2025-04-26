@@ -12,6 +12,7 @@ public class ItemFacade {
 
     private ItemFacade() {
         this.items = new java.util.HashMap<>();
+        this.DefectItems = new java.util.ArrayList<>();
     }
 
     public static ItemFacade getInstance() {
@@ -44,7 +45,6 @@ public class ItemFacade {
                 return defectItem;
             }
         }
-        System.out.println("Defect item not found: " + itemName);
         return null;
     }
 

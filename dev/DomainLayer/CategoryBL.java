@@ -1,4 +1,5 @@
 package DomainLayer;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CategoryBL {
@@ -20,6 +21,21 @@ public class CategoryBL {
 
     public List<String> getItems() {
         return items;
+    }
+
+    public List<String> getAllItems(){
+        List<String> Allitems = new ArrayList<>();
+        Allitems.addAll(items);
+        if(subcategories.isEmpty()){
+            return items;
+        }
+        for (String subcategory : subcategories) {
+            CategoryBL subcategoryObj = CategoryFacade.getInstance().getCategory(subcategory);
+            if (subcategoryObj != null) {
+                Allitems.addAll(subcategoryObj.getAllItems());
+            }
+        }
+        return Allitems;
     }
 
     public List<String> getSubcategories() {
