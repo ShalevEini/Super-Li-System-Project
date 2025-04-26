@@ -483,6 +483,12 @@ public class AuthorityScreen {
                     while(!finish){
                         System.out.println("enter new role to have limit");
                         String role = scanner.nextLine();
+                        boolean isExist=isExistrole(role);
+                        if(!isExist){
+                            System.out.println("you do not have this role");
+                            continue;
+                        }
+
                         System.out.println("enter minimum amount");
                         Integer sum = scanner.nextInt();
                         scanner.nextLine();
@@ -765,5 +771,15 @@ public class AuthorityScreen {
         }
         System.out.println();
 
+    }
+    public boolean isExistrole(String role){
+        List<String> roles=controller.getAllTheRoles();
+        boolean isExist=false;
+        for(String r:roles){
+            if(r.equals(role)){
+                isExist=true;
+            }
+        }
+        return isExist;
     }
 }
