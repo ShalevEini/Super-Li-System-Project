@@ -1,7 +1,6 @@
 package PresentationLayer.ShipmentsPL;
 
 import General.LicenseType;
-import Service.TruckSL;
 
 import java.util.List;
 
