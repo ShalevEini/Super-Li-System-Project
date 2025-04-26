@@ -37,8 +37,9 @@ class BranchFacadeTest {
     }
 
     @Test
-    void getBranch_NonExistingBranch_ReturnsNull() {
-        BranchBL branch = branchFacade.getBranch("nonexistent");
-        assertNull(branch);
+    void getBranch_NonExistingBranch_ThrowsException() {
+        assertThrows(RuntimeException.class, () -> {
+            branchFacade.getBranch("nonexistent");
+        });
     }
 }
