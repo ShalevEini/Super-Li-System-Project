@@ -59,6 +59,12 @@ public class ShiftBL {
     public List<String> getPotentialWorkers(){
         return potentialWorkers;
     }
+    public void AddRolesNumber(String role,int number){
+        if(howMuchWorkerYouNeed.get(role)!=null){
+            throw new RuntimeException("the Role is Already exist");
+        }
+        howMuchWorkerYouNeed.put(role,number);
+    }
 
     public void setBranch(BranchBL branch) {
         this.branch = branch;

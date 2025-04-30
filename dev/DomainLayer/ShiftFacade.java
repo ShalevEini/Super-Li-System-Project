@@ -323,6 +323,12 @@ public class ShiftFacade {
         }
         return  theWorkers;
     }
+    public void addRolesNumber(String role, int howMuch,ShiftBL.shiftType shiftType,String branch,Date date){
+        BranchBL branchBL=branchFacade.getBranch(branch);
+        ShiftBL shiftBL=searchForShifts(branchBL,date,shiftType);
+        roleFacade.getRole(role);
+        shiftBL.AddRolesNumber(role,howMuch);
+    }
 
 
 
