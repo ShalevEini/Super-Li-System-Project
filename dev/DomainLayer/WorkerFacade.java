@@ -1,5 +1,7 @@
 package DomainLayer;
 
+import DataAccessLayer.*;
+
 import javax.management.relation.Role;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -9,11 +11,14 @@ public class WorkerFacade {
     private Map<String, Worker> workers ;
     private BranchFacade  branchFacade;
     private RoleFacade roleFacade;
+
+    private WorkerController workerController;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
         workers  = new HashMap<>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
-        LoadDefultData();
+        workerController=new WorkerController();
+//        LoadData();
     }
 
     public Worker getWorker(String id) {
@@ -29,7 +34,7 @@ public class WorkerFacade {
     }
 
     public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
-                     String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
+                            String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
         Worker HR=identifyLogin();
         if(!identifyHR(HR)){
             throw new RuntimeException("You can not fire");
@@ -219,6 +224,7 @@ public class WorkerFacade {
         if(r==null){
             throw new RuntimeException("the role do not exist ");
         }
+
         w.addRole(r);
         return w;
     }
@@ -299,12 +305,7 @@ public class WorkerFacade {
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("2","2",b,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles,"2");
-        if(workers.get("2")==null){
-            workers.put("2",w);
-        }
-        else {
-            System.out.println("there is already worker with this id 2");
-        }
+        workers.put("2",w);
         List<RoleBL> roles1=new LinkedList<>();
         RoleBL role1= roleFacade.getRole("Shift manager");
         RoleBL role2= roleFacade.getRole("storekeeper");
@@ -313,12 +314,7 @@ public class WorkerFacade {
         BranchBL b1=branchFacade.getBranch("super1");
         Worker w1=new Worker("3","3",b1,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles1,"3");
-        if(workers.get("3")==null){
-            workers.put("3",w1);
-        }
-        else {
-            System.out.println("there is already worker with this id 3");
-        }
+        workers.put("3",w1);
     }
     public  void CreateWorker(){
         List<RoleBL> roles=new LinkedList<>();
@@ -327,30 +323,21 @@ public class WorkerFacade {
         BranchBL b=branchFacade.getBranch("super1");
         Worker w=new Worker("4","4",b,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles,"4");
-        if(workers.get("4")==null){
-            workers.put("4",w);
-        }
-        else {
-            System.out.println("there is already worker with this id 4");
-        }
+        workers.put("4",w);
+
         List<RoleBL> roles1=new LinkedList<>();
         RoleBL role1= roleFacade.getRole("cashier");
         roles1.add(role1);
         BranchBL b1=branchFacade.getBranch("super2");
         Worker w1=new Worker("5","5",b1,"treasure solider","Gedera","1",
                 10000,"Full job",CreateDate(),roles1,"5");
-        if(workers.get("5")==null){
-            workers.put("5",w1);
-        }
-        else {
-            System.out.println("there is already worker with this id 5");
-        }
+        workers.put("5",w1);
     }
     public Date CreateDate(){
         Date date = null;
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-             date = sdf.parse("18/05/2005 12:00");
+            date = sdf.parse("18/05/2005 12:00");
         }catch (Exception e){
 
         }
@@ -360,4 +347,44 @@ public class WorkerFacade {
     public List<Worker> getAllWorkers() {
         return new ArrayList<>(workers.values());
     }
+    public void LoadDataRole(){
+        roleFacade.LoadRoles();
+    }
+    public void LoadDataBranch(){
+        branchFacade.LoadDataBranch();
+    }
+    public void LoadData(){
+        LoadDataBranch();
+        LoadDataRole();
+        LoadDataWorker();
+
+    }
+    public void DeleteAllTheData(){
+        workerController.deleteAllFromTable(WorkerController.TABLE_NAME_ROLEWORKER);
+        workerController.deleteAllFromTable(WorkerController.TABLE_NAME);
+        branchFacade.DeleteAllTheDate();
+        roleFacade.DeleteAllTheDate();
+    }
+    public void LoadDataWorker(){
+        try {
+            List<WorkerDAO> workerDAOS=workerController.getAllWorkers();
+            for (WorkerDAO w:workerDAOS){
+                List<WorkerRoleDAO> workerRoleDAOS=workerController.getAllTheWorkerRoles(w.getId());
+                List<RoleBL> list=new ArrayList<>();
+                for(WorkerRoleDAO workerRoleDAO:workerRoleDAOS){
+                    RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+                    list.add(roleBL);
+                }
+                BranchBL b=branchFacade.getBranch(w.getBranchName());
+                Worker worker=new Worker(w,b);
+                System.out.println(worker.getId()+","+worker.isFire());
+                worker.setRoles(list);
+                worker.SetAuthority(list);
+                workers.put(w.getId(),worker);
+            }
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
 }

@@ -1,11 +1,31 @@
 package DomainLayer;
 
+import DataAccessLayer.BranchDAO;
+
 public class BranchBL {
     private String name;
     private String Address;
-    public BranchBL(String name, String Address) {
+    ///new
+    private BranchDAO dao;
+    ///new
+    public BranchBL(String name, String Address)  {
+        dao=new BranchDAO(name,Address);
         this.name = name;
         this.Address = Address;
+        ///new
+        try {
+            dao.persist();
+        }
+        catch(Exception e) {
+            throw  new RuntimeException(e.getMessage());
+        }
+        ///new
+    }
+    public BranchBL(BranchDAO branchDAO){
+        this.dao=branchDAO;
+        this.name=branchDAO.getName();
+        this.Address=branchDAO.getAddress();
+        branchDAO.persistAfterLoad();
     }
     public String getName() {
         return name;

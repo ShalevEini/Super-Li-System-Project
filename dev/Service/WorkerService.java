@@ -163,7 +163,13 @@ public class WorkerService {
 
         }
     }
+    public void LoadData(){
+        try {
+            workerFacade.LoadData();
+        }catch (Exception e){
 
+        }
+    }
 
 
 }

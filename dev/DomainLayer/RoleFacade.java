@@ -1,12 +1,17 @@
 package DomainLayer;
 
+import DataAccessLayer.RoleController;
+import DataAccessLayer.RoleDAO;
+
 import javax.management.relation.Role;
 import java.util.*;
 
 public class RoleFacade {
     private Dictionary<String, RoleBL> roles;
+    private RoleController roleController;
     public RoleFacade() {
         roles = new Hashtable<String,RoleBL>();
+        roleController=new RoleController();
     }
     public RoleBL addRole(String role) {
         if(roles.get(role) != null) {
@@ -39,6 +44,20 @@ public class RoleFacade {
         roles.put("storekeeper",new RoleBL("storekeeper"));
         roles.put("cashier",new RoleBL("cashier"));
         roles.put("Transport worker",new RoleBL("Transport worker"));
+    }
+    public void LoadRoles() {
+        try {
+            List<RoleDAO> roleDAOS=roleController.getAllRoles();
+            for(RoleDAO r:roleDAOS){
+
+                roles.put(r.getName(),new RoleBL(r));
+            }
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
+    }
+    public void DeleteAllTheDate(){
+        roleController.deleteAllFromTable();
     }
 
 

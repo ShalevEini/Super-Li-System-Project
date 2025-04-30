@@ -1,13 +1,19 @@
 package DomainLayer;
 
+import DataAccessLayer.BranchController;
+import DataAccessLayer.BranchDAO;
+
 import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.List;
 
 public class BranchFacade {
     private Dictionary<String, BranchBL> branches;
+    private BranchController branchController;
+
     public BranchFacade() {
         branches = new Hashtable<String, BranchBL>();
+        branchController=new BranchController();
     }
     public BranchBL getBranch(String branchName) {
         BranchBL b=branches.get(branchName);
@@ -31,5 +37,18 @@ public class BranchFacade {
         addBranch("super4","4");
         addBranch("super5","5");
         addBranch("super6","6");
+    }
+    public void  LoadDataBranch(){
+        try {
+            List<BranchDAO> branchDAOS=branchController.getAllBranches();
+            for (BranchDAO branchDAO :branchDAOS){
+                branches.put(branchDAO.getName(),new BranchBL(branchDAO));
+            }
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+    public void DeleteAllTheDate(){
+        branchController.deleteAllFromTable();
     }
 }

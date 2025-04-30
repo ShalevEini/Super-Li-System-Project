@@ -1,5 +1,9 @@
 package DomainLayer;
 
+import DataAccessLayer.RoleDAO;
+import DataAccessLayer.WorkerDAO;
+
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -18,10 +22,14 @@ public class Worker {
     private Authority authority;
     private String password;
     private boolean isLoggedIn = false;
+    private WorkerDAO dao;
     // Constructor
     public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
                   Date dealStartDate, List<RoleBL> roles,String password) {
+
+        SetAuthority(roles);
+        dao=new WorkerDAO(id,name,bankName,bankBranch,bankNumber,salary,termsOfEmployment,dealStartDate,password,branch.getName(),isFire);
         this.id = id;
         this.name = name;
         this.branch = branch;
@@ -34,8 +42,28 @@ public class Worker {
         this.roles = roles;
         this.isFire = false;
         this.password = password;
-        SetAuthority(roles);
+        try {
+            dao.persist(roles);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
 
+    }
+    public Worker(WorkerDAO workerDAO,BranchBL b){
+        this.id=workerDAO.getId();
+        this.name=workerDAO.getName();
+        this.branch=b;
+        this.bankName = workerDAO.getBankName();
+        this.bankBranch = workerDAO.getBankBranch();
+        this.bankNumber = workerDAO.getBankNumber();
+        this.salary = workerDAO.getSalary();
+        this.termsOfEmployment = workerDAO.getTermsOfEmployment();
+        this.dealStartDate = workerDAO.getDealStartDate();
+        this.roles=new ArrayList<>();
+        this.isFire = workerDAO.isFire();
+        this.password = workerDAO.getPassword();
+        dao=workerDAO;
+        dao.persistAfterLoad();
     }
 
     // Getters and Setters
@@ -53,6 +81,7 @@ public class Worker {
 
     public void setName(String name) {
         this.name = name;
+        dao.setName(name);
     }
 
     public BranchBL getBranch() {
@@ -61,6 +90,7 @@ public class Worker {
 
     public void setBranch(BranchBL branch) {
         this.branch = branch;
+        dao.setBranchName(branch.getName());
     }
 
     public String getBankName() {
@@ -69,6 +99,7 @@ public class Worker {
 
     public void setBankName(String bankName) {
         this.bankName = bankName;
+        dao.setBankName(bankName);
     }
 
     public String getBankBranch() {
@@ -77,6 +108,7 @@ public class Worker {
 
     public void setBankBranch(String bankBranch) {
         this.bankBranch = bankBranch;
+        dao.setBankBranch(bankBranch);
     }
 
     public String getBankNumber() {
@@ -85,6 +117,7 @@ public class Worker {
 
     public void setBankNumber(String bankNumber) {
         this.bankNumber = bankNumber;
+        dao.setBankNumber(bankNumber);
     }
 
     public double getSalary() {
@@ -93,6 +126,7 @@ public class Worker {
 
     public void setSalary(double salary) {
         this.salary = salary;
+        dao.setSalary(salary);
     }
 
     public String getTermsOfEmployment() {
@@ -101,6 +135,7 @@ public class Worker {
 
     public void setTermsOfEmployment(String termsOfEmployment) {
         this.termsOfEmployment = termsOfEmployment;
+        dao.setTermsOfEmployment(termsOfEmployment);
     }
 
     public Date getDealStartDate() {
@@ -109,6 +144,7 @@ public class Worker {
 
     public void setDealStartDate(Date dealStartDate) {
         this.dealStartDate = dealStartDate;
+        dao.setDealStartDate(dealStartDate);
     }
 
     public List<RoleBL> getRoles() {
@@ -117,9 +153,17 @@ public class Worker {
 
     public void setRoles(List<RoleBL> roles) {
         this.roles = roles;
+        List<String> s=new ArrayList<>();
+        for(RoleBL r:roles){
+            s.add(r.getName());
+        }
+        dao.setRoles(s);
+
     }
     public void addRole(RoleBL role) {
         roles.add(role);
+        dao.addRole(role.getName());
+
     }
 
     public boolean isFire() {
@@ -128,6 +172,7 @@ public class Worker {
 
     public void setFire(boolean fire) {
         isFire = fire;
+        dao.setFire(fire);
     }
     public Authority getAuthority() {
         return authority;
@@ -140,6 +185,7 @@ public class Worker {
     }
     public void setPassword(String password) {
         this.password = password;
+        dao.setPassword(password);
     }
     public  boolean isLoggedIn() {
         return isLoggedIn;
