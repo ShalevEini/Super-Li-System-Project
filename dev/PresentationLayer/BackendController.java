@@ -92,8 +92,8 @@ public class BackendController {
             throw new RuntimeException(result.getErrorMessage());
         return new ShiftModel(result.getData());    
     }
-    public WorkerModel addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
-        Result<WorkerSL> result = serviceFactory.getShiftService().addInlay(date, whichShift, id);
+    public WorkerModel addRefuseInlay(Date date, ShiftBL.shiftType whichShift,String id) {
+        Result<WorkerSL> result = serviceFactory.getShiftService().addRefuseInlay(date, whichShift, id);
         if(result.getErrorMessage()!=null)
             throw new RuntimeException(result.getErrorMessage());
         return new WorkerModel(result.getData());

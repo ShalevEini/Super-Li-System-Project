@@ -4,7 +4,7 @@ import javax.management.relation.Role;
 import java.util.*;
 
 public class ShiftBL {
-    private List<String> potentialWorkers;
+    private List<String> RefuseWorkers;
     private Dictionary<String, List<String>> workers;
     private Date date;
     public enum shiftType {
@@ -24,7 +24,7 @@ public class ShiftBL {
         this.whichShift = whichShift;
         this.branch = branch;
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
-        this.potentialWorkers = new LinkedList<>();
+        this.RefuseWorkers = new LinkedList<>();
         this.HowMuchTimeTheShift = HowMuchTimeTheShift;
     }
 
@@ -57,7 +57,7 @@ public class ShiftBL {
         return branch;
     }
     public List<String> getPotentialWorkers(){
-        return potentialWorkers;
+        return RefuseWorkers;
     }
     public void AddRolesNumber(String role,int number){
         if(howMuchWorkerYouNeed.get(role)!=null){
@@ -105,7 +105,7 @@ public class ShiftBL {
         return found;
     }
     private boolean submittedInlay(Worker worker){
-        for (String id: potentialWorkers){
+        for (String id: RefuseWorkers){
             if ((id.equals(worker.getId())))
                 return true;
         }
@@ -117,7 +117,7 @@ public class ShiftBL {
         }
         if(worker.getBranch() != branch)
             throw new RuntimeException("worker is not in the same branch as the shift");
-        potentialWorkers.add(worker.getId());
+        RefuseWorkers.add(worker.getId());
     }
     public void addWorker(Worker worker, String role){
         if(existsInShift(worker)){
@@ -265,7 +265,7 @@ public class ShiftBL {
     }
 
     public boolean didWorkerAddInlay(String id){
-        for(String idCurr: potentialWorkers){
+        for(String idCurr: RefuseWorkers){
             if(id.equals(idCurr))
                 return  true;
         }

@@ -79,7 +79,7 @@ public class ShiftFacade {
         shiftList.get(currBranch).add(newShift);
         return newShift;
     }
-    public Worker addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
+    public Worker addRefuseInlay(Date date, ShiftBL.shiftType whichShift,String id) {
         ShiftBL shift = searchForShifts(workerFacade.getBranch(id),date,whichShift);
         Date currNow = new Date();
         Calendar cal1 = Calendar.getInstance();

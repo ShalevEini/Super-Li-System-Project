@@ -14,6 +14,8 @@ class RoleFacadeTest {
     @BeforeEach
     void setUp() {
         roleFacade = new RoleFacade();
+        roleFacade.DeleteAllTheDate();
+
     }
 
     @Test

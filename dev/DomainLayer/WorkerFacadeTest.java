@@ -18,6 +18,8 @@ class WorkerFacadeTest {
         BranchFacade branchFacade = new BranchFacade(); // create dummy if needed
         RoleFacade roleFacade = new RoleFacade();       // create dummy if needed
         workerFacade = new WorkerFacade(branchFacade, roleFacade);
+        workerFacade.DeleteAllTheData();
+        workerFacade.LoadDefultData();
         workerFacade.CreateExapmle();
 
 

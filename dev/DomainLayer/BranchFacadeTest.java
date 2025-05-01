@@ -11,6 +11,7 @@ class BranchFacadeTest {
     @BeforeEach
     void setUp() {
         branchFacade = new BranchFacade();
+        branchFacade.DeleteAllTheDate();
     }
 
     @Test

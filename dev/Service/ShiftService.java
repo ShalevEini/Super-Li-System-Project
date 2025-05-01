@@ -33,12 +33,12 @@ public class ShiftService {
             return new Result<>(e.getMessage());
         }
     }
-    public Result<WorkerSL> addInlay(Date date, ShiftBL.shiftType whichShift,String id) {
+    public Result<WorkerSL> addRefuseInlay(Date date, ShiftBL.shiftType whichShift,String id) {
         try{
             if(!sf.isLoggedIn(id))
                 throw new RuntimeException("worker: "+id+" is not logged in, can't use the system");
             checkIfDatePassed(date);
-            WorkerSL workerSL = new WorkerSL(sf.addInlay(date, whichShift, id));
+            WorkerSL workerSL = new WorkerSL(sf.addRefuseInlay(date, whichShift, id));
             return new Result<WorkerSL>(workerSL);
         } catch(Exception e){
             return new Result<>(e.getMessage());
