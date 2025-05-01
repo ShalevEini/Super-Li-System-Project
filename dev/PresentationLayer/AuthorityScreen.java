@@ -101,7 +101,7 @@ public class AuthorityScreen {
                     continue;
                 }
                 try{
-                    controller.addRefuseInlay(date, type, LoginId);
+                    controller.addInlay(date, type, LoginId);
                 }catch (Exception e){
                     System.out.println(e.getMessage());
                 }
@@ -174,7 +174,7 @@ public class AuthorityScreen {
                 }
 
                 try{
-                    controller.addRefuseInlay(date, type, LoginId);
+                    controller.addInlay(date, type, LoginId);
                 }catch (Exception e){
                     System.out.println(e.getMessage());
                 }
@@ -374,7 +374,7 @@ public class AuthorityScreen {
                     while (!finish){
                         System.out.println("enter worker id to view assignments");
                         String id = scanner.nextLine();
-                        if(controller.didWorkerAddInlay(id, date, branch , type)) {
+                        if(!controller.didWorkerAddInlay(id, date, branch , type)) {
                             System.out.println("alert: " + id + " did not submit inlay to shift");
                             System.out.println("do you want to put him in the shift answer yes or no ");
                             String answer = scanner.nextLine();

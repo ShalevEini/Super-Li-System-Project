@@ -29,7 +29,7 @@ public class ShiftFacadeTest {
             Calendar cal1 = Calendar.getInstance();
             cal1.set(2024, Calendar.FEBRUARY, 2, 0, 0, 0);
             cal1.set(Calendar.MILLISECOND, 0);
-            shiftFacade.addRefuseInlay(cal1.getTime(), ShiftBL.shiftType.Night, "101");
+            shiftFacade.addInlay(cal1.getTime(), ShiftBL.shiftType.Night, "101");
         });
         assertEquals("shift not found with date: Fri Feb 02 00:00:00 IST 2024 and type: Night", exception.getMessage());
     }
@@ -41,7 +41,7 @@ public class ShiftFacadeTest {
         Calendar cal1 = Calendar.getInstance();
         cal1.set(2025, Calendar.MAY, 12, 12, 0, 0);
         cal1.set(Calendar.MILLISECOND, 0);
-        assertEquals(workerFacade.getWorker("101"), shiftFacade.addRefuseInlay(cal1.getTime(), ShiftBL.shiftType.Night, "101"));
+        assertEquals(workerFacade.getWorker("101"), shiftFacade.addInlay(cal1.getTime(), ShiftBL.shiftType.Night, "101"));
     }
     @Test
     public void addShiftWork(){
