@@ -95,7 +95,7 @@ public class GUI_PL {
         // Assuming facadePL.login only needs the ID as per the original code.
         // If password validation is added in FacadePL, pass it here.
         try {
-            return presentationFacade.login(userId);
+            return presentationFacade.login(userId, password);
         } catch (Exception e) {
             // Catch potential exceptions from the facade layer during login attempt
             System.out.println("[LOGIN ERROR] An issue occurred during login: " + e.getMessage());

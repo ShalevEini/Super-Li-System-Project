@@ -61,8 +61,7 @@ public class ShipmentManagerScreen implements Screen {
 
     private void viewShipments() {
         try {
-            List<TransportModel> shipmentRecords = system.getShipmentsByDriver(manager.getId());
-            if (shipmentRecords.isEmpty()) {
+            List<TransportModel> shipmentRecords = system.getAllShipmentsForManagerView();             if (shipmentRecords.isEmpty()) {
                 System.out.println("No shipments recorded.");
                 return;
             }
@@ -107,13 +106,20 @@ public class ShipmentManagerScreen implements Screen {
         }
 
         SiteModel sourceSite = askSourceSite(reader);
-        if (sourceSite == null) return;
+        if (sourceSite == null) {
+            System.out.println("[INFO] Source site selection cancelled or failed. Shipment creation aborted.");
+            return;
+        }
 
         List<TransportDocumentModel> destinations = askDestinations(reader, sourceSite);
-        if (destinations == null) return;
+        // VITAL CHECK HERE:
+        if (destinations == null || destinations.isEmpty()) {
+            System.out.println("[INFO] No valid destinations with items were specified. Shipment creation aborted.");
+            return; // Exit if no destinations were successfully added
+        }
 
         TransportModel shipment = new TransportModel(dateTime, plate, driver.getSecond(), sourceSite, destinations);
-        boolean success = system.addShipment(shipment);
+        boolean success = system.addShipment(shipment); // system is FacadeModel
 
         System.out.println(success ? "Shipment added successfully!" : "Failed to add shipment.");
     }
@@ -170,26 +176,72 @@ public class ShipmentManagerScreen implements Screen {
     }
 
     private List<TransportDocumentModel> askDestinations(Scanner reader, SiteModel origin) {
-        List<String> destinations = new ArrayList<>(system.getAllSites());
-        destinations.remove(origin.getAddress());
-
-        List<TransportDocumentModel> result = new ArrayList<>();
-        while (!destinations.isEmpty()) {
-            for (int i = 0; i < destinations.size(); i++) {
-                System.out.println(i + " - " + destinations.get(i));
-            }
-            System.out.print("Select destination number: ");
-            int idx = Integer.parseInt(reader.nextLine().trim());
-
-            SiteModel selectedSite = system.getSiteByAddress(destinations.get(idx));
-            Map<ItemModel, Integer> items = gatherItems(reader);
-            result.add(new TransportDocumentModel(items, selectedSite));
-
-            destinations.remove(idx);
-            System.out.print("Add another destination? (yes/no): ");
-            if (!reader.nextLine().equalsIgnoreCase("yes")) break;
+        List<String> availableDestinationAddresses = new ArrayList<>(system.getAllSites());
+        if (origin != null) { // Ensure origin is not null before trying to get its address
+            availableDestinationAddresses.remove(origin.getAddress());
         }
-        return result.isEmpty() ? null : result;
+
+        List<TransportDocumentModel> chosenDestinations = new ArrayList<>();
+
+        // Loop to allow adding multiple destinations to the shipment
+        while (!availableDestinationAddresses.isEmpty()) {
+            System.out.println("\n--- Add Destination ---");
+            System.out.println("Available destination sites:");
+            for (int i = 0; i < availableDestinationAddresses.size(); i++) {
+                System.out.println(i + " - " + availableDestinationAddresses.get(i));
+            }
+            System.out.print("Select destination number (e.g., 0, 1,...) or type 'done' to finish adding destinations: ");
+            String inputChoice = reader.nextLine().trim();
+
+            if (inputChoice.equalsIgnoreCase("done")) {
+                break; // User is done adding destinations
+            }
+
+            int chosenIndex;
+            try {
+                chosenIndex = Integer.parseInt(inputChoice);
+                if (chosenIndex < 0 || chosenIndex >= availableDestinationAddresses.size()) {
+                    System.out.println("[ERROR] Invalid selection. Index out of range. Please try again.");
+                    continue; // Restart this iteration of the while loop to re-select a destination
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[ERROR] Invalid input. Please enter a number for the destination or 'done'.");
+                continue; // Restart this iteration of the while loop
+            }
+
+            // If we reach here, chosenIndex is valid for the current availableDestinationAddresses list
+            String selectedAddress = availableDestinationAddresses.get(chosenIndex);
+            SiteModel selectedSiteModel = system.getSiteByAddress(selectedAddress);
+
+            if (selectedSiteModel == null) { // Should not happen if getAllSites and getSiteByAddress are consistent
+                System.out.println("[ERROR] Could not retrieve site details for " + selectedAddress + ". Please try another.");
+                availableDestinationAddresses.remove(chosenIndex); // Remove problematic site from choices
+                continue;
+            }
+
+            System.out.println("--- Adding Items for Destination: " + selectedSiteModel.getAddress() + " ---");
+            Map<ItemModel, Integer> items = gatherItems(reader); // Your existing gatherItems method
+
+            if (items == null || items.isEmpty()) {
+                System.out.println("[INFO] No items were added for " + selectedSiteModel.getAddress() + ". This destination will not be included in the shipment.");
+            } else {
+                chosenDestinations.add(new TransportDocumentModel(items, selectedSiteModel));
+                System.out.println("[INFO] Destination " + selectedSiteModel.getAddress() + " and its items are staged for the shipment.");
+                availableDestinationAddresses.remove(chosenIndex); // Remove the successfully added destination from further choices
+            }
+
+            if (availableDestinationAddresses.isEmpty()) {
+                System.out.println("[INFO] No more destination sites available to choose from.");
+                break; // Exit if no more sites left to pick
+            }
+            // Implicitly loops back to ask for the next destination or 'done'
+        }
+
+        if (chosenDestinations.isEmpty()) {
+            System.out.println("[INFO] No destinations were added to the shipment.");
+            return null; // Or return an empty list, consistent with how createNewShipment handles it
+        }
+        return chosenDestinations;
     }
 
     private Map<ItemModel, Integer> gatherItems(Scanner reader) {

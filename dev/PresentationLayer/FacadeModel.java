@@ -12,6 +12,7 @@ import PresentationLayer.WorkersModels.SystemManagerModel;
 import PresentationLayer.WorkersModels.WorkerModel;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +21,7 @@ public class FacadeModel {
 
     private final FacadeBL facade;
     private final String ADMIN_USERNAME = "admin";
+    private final String ADMIN_PASSWORD = "admin";
     private final int ADMIN_ID = 1111;
     private final String ADMIN_ADDRESS = "admin address";
     private final String ADMIN_PHONE = "0501231234";
@@ -101,12 +103,22 @@ public class FacadeModel {
         }
     }
 
-    public WorkerModel login(int userID) {
+    public WorkerModel login(int userID, String password) { // New signature
         try {
-            return facade.getWorker(userID);
+            if (userID == ADMIN_ID) {
+                if (ADMIN_PASSWORD.equals(password)) {
+                    return facade.getWorker(userID);
+                } else {
+                    throw new IllegalArgumentException("Invalid password for admin.");
+                }
+            } else {
+                return facade.getWorker(userID);
+            }
         } catch (Exception e) {
             System.out.println("Error logging in: " + e.getMessage());
-            throw e;
+            // Consider re-throwing a more specific login exception or returning null
+            // instead of the generic e, depending on how GUI_PL handles it.
+            throw e; // Or return null;
         }
     }
 
@@ -262,7 +274,14 @@ public class FacadeModel {
             return List.of();
         }
     }
-
+    public List<TransportModel> getAllShipmentsForManagerView() {
+        try {
+            return facade.getAllTransportsForManager();
+        } catch (Exception e) {
+            System.out.println("Error getting all shipments: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
     public List<String> getAllSites() {
         try {
             return facade.getAllSites();

@@ -232,7 +232,26 @@ public class FacadeBL {
         }
         return shipments;
     }
+    public List<TransportModel> getAllTransportsForManager() {
+        List<TransportModel> allShipmentModels = new ArrayList<>();
+        if (transports.isEmpty()) {
+            return allShipmentModels; // Return empty list if no transports exist
+        }
+        for (TransportBL transportBL : transports.values()) {
+            SiteModel sourceModel = new SiteModel(transportBL.getSource().getAddress(), transportBL.getSource().getPhoneNumber(), transportBL.getSource().getContactPerson());
+            List<TransportDocumentModel> destinationModels = makeTransportDocumentModels(transportBL.getDestinations()); // You already have this helper
 
+            TransportModel transportModel = new TransportModel(
+                    transportBL.getDateTime(),
+                    transportBL.getTruck(),
+                    transportBL.getDriverName(),
+                    sourceModel,
+                    destinationModels
+            );
+            allShipmentModels.add(transportModel);
+        }
+        return allShipmentModels;
+    }
     public List<TransportDocumentModel> makeTransportDocumentModels(List<TransportDocumentBL> transportDocuments) {
         List<TransportDocumentModel> transportDocumentModels = new ArrayList<>();
         for (TransportDocumentBL document : transportDocuments) {
