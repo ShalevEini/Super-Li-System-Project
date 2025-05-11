@@ -52,6 +52,25 @@ public class TransportDocumentBL {
         }
         return totalWeight;
     }
+    public void AddProduct(ItemBL item, Integer quantity) {
+        if(items.containsKey(item)) {
+            items.put(item, items.get(item) + quantity);
+        }
+        else {
+            items.put(item, quantity);
+        }
+    }
+    public  void removeProdcut(ItemBL item, Integer quantity) {
+        if(items.containsKey(item)) {
+            items.put(item, items.get(item) - quantity);
+            if(items.get(item) <= 0) {
+                items.remove(item);
+            }
+        }
+        else {
+            throw  new IllegalArgumentException("Item not found");
+        }
+    }
 
 
 }

@@ -2,6 +2,7 @@ package DomainLayer;
 
 import DataAccessLayer.RoleDAO;
 import DataAccessLayer.WorkerDAO;
+import General.LicenseType;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -22,6 +23,7 @@ public class Worker {
     private Authority authority;
     private String password;
     private boolean isLoggedIn = false;
+    private List<LicenseType> licenseTypes=new ArrayList<>();
     private WorkerDAO dao;
     // Constructor
     public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
@@ -47,7 +49,6 @@ public class Worker {
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
-
     }
     public Worker(WorkerDAO workerDAO,BranchBL b){
         this.id=workerDAO.getId();
@@ -213,4 +214,11 @@ public class Worker {
 
         }
     }
+    public void setLicenseTypes(List<LicenseType> licenseTypes) {
+        this.licenseTypes=licenseTypes;
+    }
+    public List<LicenseType> getLicenseTypes() {
+        return licenseTypes;
+    }
+
 }

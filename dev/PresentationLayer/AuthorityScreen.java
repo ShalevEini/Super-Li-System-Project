@@ -1,5 +1,8 @@
 package PresentationLayer;
 import DomainLayer.ShiftBL;
+import PresentationLayer.Screens.DriverScreen;
+import PresentationLayer.Screens.ShipmentManagerScreen;
+import PresentationLayer.WorkersModels.ShipmentManagerModel;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -65,6 +68,14 @@ public class AuthorityScreen {
             }
             case ShiftManager -> {
                 ShiftManagerScreen();
+            }
+            case ShipmentManager ->
+            {
+                new ShipmentManagerScreen().show();
+                break;
+            }
+            case Driver ->{
+                new DriverScreen().show();
             }
             default -> {
                 WorkerScreen();

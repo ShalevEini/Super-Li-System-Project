@@ -19,6 +19,10 @@ public class BackendController {
                 return  AuthorityModel.HR;
             case ShiftManager:
                 return AuthorityModel.ShiftManager;
+            case Driver:
+                return AuthorityModel.Driver;
+            case ShipmentManager:
+                return AuthorityModel.ShipmentManager;
             default:
                 return  AuthorityModel.Worker;
         }

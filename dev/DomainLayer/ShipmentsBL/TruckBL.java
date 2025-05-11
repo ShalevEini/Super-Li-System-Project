@@ -29,6 +29,6 @@ public class TruckBL {
     public String getModel() { return model; }
     public double getMaxWeight() { return maxWeight; }
     public List<LicenseType> getTruckLicenseTypes() {
-        return List.copyOf(licensesRequired);
+        return licensesRequired;
     }
 }

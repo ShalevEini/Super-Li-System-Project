@@ -6,5 +6,7 @@ import java.util.List;
 public enum Authority {
     Worker,
     ShiftManager,
-    HR
+    HR,
+    Driver,
+    ShipmentManager
 }

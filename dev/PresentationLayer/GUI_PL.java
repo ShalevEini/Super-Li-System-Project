@@ -57,10 +57,10 @@ public class GUI_PL {
     private void navigateToUserScreen(WorkerModel user) {
         switch (user.getRole()) {
             case DRIVER:
-                new DriverScreen((DriverModel) user).show();
+                new DriverScreen().show();
                 break;
             case SHIPMENT_MANAGER:
-                new ShipmentManagerScreen((ShipmentManagerModel) user).show();
+                new ShipmentManagerScreen().show();
                 break;
             case SYSTEM_MANAGER:
                 new SystemManagerScreen((SystemManagerModel) user).show();

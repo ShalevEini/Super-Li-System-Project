@@ -18,11 +18,9 @@ import java.util.*;
 
 public class ShipmentManagerScreen implements Screen {
 
-    private final ShipmentManagerModel manager;
     private final FacadeModel system = FacadeModel.getInstance();
 
-    public ShipmentManagerScreen(ShipmentManagerModel manager) {
-        this.manager = manager;
+    public ShipmentManagerScreen() {
     }
 
     @Override

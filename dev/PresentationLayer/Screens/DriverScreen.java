@@ -14,11 +14,9 @@ import java.util.Scanner;
 public class DriverScreen implements Screen {
     // This class is responsible for displaying the driver screen and handling user input.
 
-    private final DriverModel driverModel;
     private final FacadeModel facadeBL = FacadeModel.getInstance();
 
-    public DriverScreen(DriverModel driverModel) {
-        this.driverModel = driverModel;
+    public DriverScreen() {
     }
     public void show() {
         Scanner scanner = new Scanner(System.in);

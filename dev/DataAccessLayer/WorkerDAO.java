@@ -103,11 +103,11 @@ public class WorkerDAO {
     }
     public void setFire(boolean fire) {
         this.isFire = fire;
-
         if (isPersist) {
             controller.updateWorkerDetail(CN_IS_FIRE, id, String.valueOf(fire));
         }
     }
+
     public void setName(String name){
         this.name = name;
         if (isPersist) {

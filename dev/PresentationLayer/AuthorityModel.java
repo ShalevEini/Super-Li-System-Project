@@ -3,5 +3,7 @@ package PresentationLayer;
 public enum AuthorityModel {
     Worker,
     ShiftManager,
-    HR
+    HR,
+    Driver,
+    ShipmentManager
 }
