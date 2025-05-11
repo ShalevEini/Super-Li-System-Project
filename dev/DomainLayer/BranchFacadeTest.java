@@ -1,0 +1,46 @@
+package DomainLayer;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class BranchFacadeTest {
+
+    private BranchFacade branchFacade;
+
+    @BeforeEach
+    void setUp() {
+        branchFacade = new BranchFacade();
+        branchFacade.DeleteAllTheDate();
+    }
+
+    @Test
+    void addBranch_SuccessfullyAddsBranch() {
+        BranchBL branch = branchFacade.addBranch("superNew", "123 Main Street");
+
+        assertNotNull(branch);
+        assertEquals("superNew", branch.getName());
+        assertEquals("123 Main Street", branch.getAddress());
+
+        BranchBL fromMap = branchFacade.getBranch("superNew");
+        assertNotNull(fromMap);
+        assertEquals(branch, fromMap);
+    }
+
+    @Test
+    void getBranch_ReturnsCorrectBranch() {
+        branchFacade.addBranch("superX", "456 Side St");
+        BranchBL branch = branchFacade.getBranch("superX");
+
+        assertNotNull(branch);
+        assertEquals("superX", branch.getName());
+        assertEquals("456 Side St", branch.getAddress());
+    }
+
+    @Test
+    void getBranch_NonExistingBranch_ThrowsException() {
+        assertThrows(RuntimeException.class, () -> {
+            branchFacade.getBranch("nonexistent");
+        });
+    }
+}
