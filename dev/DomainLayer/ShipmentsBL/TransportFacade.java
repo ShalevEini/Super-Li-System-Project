@@ -41,6 +41,16 @@ public class TransportFacade {
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
         SiteBL siteBL=siteFacade.getSite(site);
+        List<TransportBL> transportBL1=transportMap.get(b);
+        for(TransportBL transportBL:transportBL1) {
+            boolean sameDay = localDateTime.toLocalDate().equals(transportBL.getDateTime().toLocalDate());
+            if(sameDay&& transportBL.getShiftType().equals(type) && transportBL.getTruck().equals(truckLicensePlate)) {
+                throw new RuntimeException("the truck license plate you can not drive on: "+truckLicensePlate);
+            }
+            if(sameDay&& transportBL.getShiftType().equals(type) && transportBL.getDriverName().equals(driverID)){
+                throw new RuntimeException("the driver id you can not drive on: "+driverID);
+            }
+        }
         TransportBL transportBL=new TransportBL(localDateTime,truckLicensePlate,driverID,siteBL,documentBLS,weight,b,type);
         if(transportMap.get(b)==null){
             transportMap.put(b,new ArrayList<>());
