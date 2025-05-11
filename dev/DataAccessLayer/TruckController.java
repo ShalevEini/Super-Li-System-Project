@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TruckController {
-    private static final String TABLE_NAME = "Trucks";
+    private static final String TABLE_NAME = "TruckDAO";
     private final String connectionString;
 
     public TruckController() {

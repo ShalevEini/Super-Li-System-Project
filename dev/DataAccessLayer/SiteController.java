@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SiteController {
-    private static final String TABLE_NAME = "Sites";
+    private static final String TABLE_NAME = "SiteDAO";
     private final String connectionString;
 
     public SiteController() {

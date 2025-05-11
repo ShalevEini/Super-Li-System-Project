@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ItemController {
-    private static final String TABLE_NAME = "Items";
+    private static final String TABLE_NAME = "ItemDAO";
     private final String connectionString;
 
     public ItemController() {
