@@ -1,0 +1,28 @@
+package PresentationLayer.ShipmentsPL;
+
+
+public class SiteModel {
+    private String address;
+    private String phoneNumber;
+    private String contactPerson;
+
+    public SiteModel(String address, String phoneNumber, String contactPerson) {
+        this.address = address;
+        this.phoneNumber = phoneNumber;
+        this.contactPerson = contactPerson;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+    public String getContactPerson() {
+        return contactPerson;
+    }
+
+    public String toString() {
+        return address + ", " + contactPerson + " (" + phoneNumber + ")";
+    }
+}

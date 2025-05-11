@@ -1,0 +1,57 @@
+package DomainLayer.ShipmentsBL;
+
+import PresentationLayer.ShipmentsPL.ItemModel;
+import PresentationLayer.ShipmentsPL.TransportDocumentModel;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class TransportDocumentBL {
+    private Map<ItemBL, Integer> items;//item-quantity
+    private SiteBL destination;
+
+    public TransportDocumentBL( Map<ItemBL,Integer> items, SiteBL destination) {
+        this.items = new HashMap<>(items);
+        this.destination = destination;
+    }
+
+    public TransportDocumentBL(TransportDocumentModel transportDocument) {
+        this.destination = new SiteBL(transportDocument.getDestination());
+        this.items = new HashMap<>();
+        for (Map.Entry<ItemModel, Integer> entry : transportDocument.getItems().entrySet()) {
+            ItemBL item = new ItemBL(entry.getKey());
+            int quantity = entry.getValue();
+            items.put(item, quantity);
+        }
+    }
+
+    public Map<ItemBL, Integer> getItems() {
+        return items;
+    }
+    public void setItems(Map<ItemBL, Integer> items) {
+        this.items = items;
+    }
+
+    public SiteBL getDestination() {
+        return destination;
+    }
+    public void setDestination(SiteBL destination) {
+        this.destination = destination;
+    }
+
+    public void addItemsWithQuantity(ItemBL item, int quantity) {
+        items.put(item, items.getOrDefault(item, 0) + quantity);
+    }
+
+    public double getItemTotalWeight() {
+        double totalWeight = 0;
+        for (Map.Entry<ItemBL, Integer> entry : items.entrySet()) {
+            ItemBL item = entry.getKey();
+            int quantity = entry.getValue();
+            totalWeight += item.getWeight() * quantity;
+        }
+        return totalWeight;
+    }
+
+
+}
