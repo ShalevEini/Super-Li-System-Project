@@ -50,4 +50,7 @@ public class TruckFacade {
         }
         return false;
     }
+    public List<TruckBL> getTruck() {
+        return new ArrayList<>(trucks.values());
+    }
 }

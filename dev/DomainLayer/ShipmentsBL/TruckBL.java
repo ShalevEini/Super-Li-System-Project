@@ -6,10 +6,10 @@ import PresentationLayer.ShipmentsPL.TruckModel;
 import java.util.List;
 
 public class TruckBL {
-    private final String licenseNumber;
-    private final String model;
-    private final double maxWeight;
-    private final List<LicenseType> licensesRequired;
+    private  String licenseNumber;
+    private  String model;
+    private  double maxWeight;
+    private  List<LicenseType> licensesRequired;
 
     public TruckBL(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired) {
         this.licenseNumber = licenseNumber;

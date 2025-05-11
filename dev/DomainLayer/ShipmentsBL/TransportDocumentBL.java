@@ -62,10 +62,14 @@ public class TransportDocumentBL {
     }
     public  void removeProdcut(ItemBL item, Integer quantity) {
         if(items.containsKey(item)) {
+            if (items.get(item) - quantity<0){
+                throw  new RuntimeException("you remove too much item");
+            }
             items.put(item, items.get(item) - quantity);
-            if(items.get(item) <= 0) {
+            if(items.get(item) == 0) {
                 items.remove(item);
             }
+
         }
         else {
             throw  new IllegalArgumentException("Item not found");

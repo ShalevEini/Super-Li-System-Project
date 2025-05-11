@@ -67,6 +67,12 @@ public class TransportBL {
     public String getTruck() {
         return truckLicensePlate;
     }
+    public  void setTruckLicensePlate(String licensePlate){
+        this.truckLicensePlate=licensePlate;
+    }
+    public  void setDriverID(String DriverID){
+        this.driverID=DriverID;
+    }
 
     public String getDriverName() {
         return driverID;
@@ -126,5 +132,8 @@ public class TransportBL {
         }else {
             d.removeProdcut(itemBL,num);
         }
+    }
+    public  BranchBL getBranchBL(){
+        return  branchBL;
     }
 }
