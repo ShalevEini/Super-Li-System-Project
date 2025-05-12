@@ -280,6 +280,42 @@ public class ShiftBL {
     public boolean getISSubmit(){
         return isSubmit;
     }
+    public boolean ContainStoreKeeper(){
+        if(!isSubmit){
+            return  false;
+        }
+        else {
+            List<String> workers1=workers.get("storekeeper");
+            if(workers1==null){
+                return  false;
+            }
+            if(workers1.size()==0){
+                return  false;
+            }
+            return  true;
+        }
+    }
+    public boolean ContainDriver(String id){
+        if(!isSubmit){
+            return  false;
+        }
+        else {
+            List<String> workers1=workers.get("Transport worker");
+            if(workers1==null){
+                return  false;
+            }
+            if(workers1.size()==0){
+                return  false;
+            }
+            for (String w:workers1){
+                if(w.equals(id)){
+                    return  true;
+                }
+            }
+            return  false;
+        }
+    }
+
 
 }
 

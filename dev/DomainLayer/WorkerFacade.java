@@ -32,6 +32,11 @@ public class WorkerFacade {
         }
         return workers.get(id).isFire();
     }
+    public boolean isDriver(String id){
+        Worker w=workers.get(id);
+        return w.isDriver();
+    }
+
 
     public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
                             String bank_Number,double salary,String terms_of_employment,List<String> roles,String password){
@@ -347,6 +352,16 @@ public class WorkerFacade {
     public List<Worker> getAllWorkers() {
         return new ArrayList<>(workers.values());
     }
+    public List<Worker> getAllWorkersInTheBranch(String branch) {
+        List<Worker> workerList=new ArrayList<>();
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            boolean isGood=entry.getValue().isBranch(branch);
+            if(isGood){
+                workerList.add(entry.getValue());
+            }
+        }
+        return workerList;
+    }
     public void LoadDataRole(){
         roleFacade.LoadRoles();
     }
@@ -386,5 +401,6 @@ public class WorkerFacade {
             throw new RuntimeException(e.getMessage());
         }
     }
+
 
 }

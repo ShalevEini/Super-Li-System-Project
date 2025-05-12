@@ -22,7 +22,6 @@ public class TransportSL {
     private SiteSL source;
     private List<TransportDocumentSL> destinations;
     private double shipmentWeight;
-    private BranchSL branchSL;
 
     private ShiftBL.shiftType shiftType;
 
@@ -36,14 +35,13 @@ public class TransportSL {
         this.destinations = destinations;
         this.shipmentWeight = currentWeight;
     }
-    public TransportSL(LocalDateTime date, String truck, String driver, SiteSL source, List<TransportDocumentSL> destinations, double currentWeight,BranchSL branchSL,ShiftBL.shiftType type) {
+    public TransportSL(LocalDateTime date, String truck, String driver, SiteSL source, List<TransportDocumentSL> destinations, double currentWeight,ShiftBL.shiftType type) {
         this.dateTime = date;
         this.truckLicensePlate = truck;
         this.driverID = driver;
         this.source = source;
         this.destinations = destinations;
         this.shipmentWeight = currentWeight;
-        this.branchSL = branchSL;
         this.shiftType = type;
     }
     public TransportSL(TransportBL transportBL){
@@ -52,7 +50,6 @@ public class TransportSL {
         this.driverID = transportBL.getDriverName();
         this.source = new SiteSL(transportBL.getSource());
         this.shipmentWeight = transportBL.getShipmentWeight();
-        this.branchSL = new BranchSL(transportBL.getBranchBL());
         this.shiftType = transportBL.getShiftType();
         this.destinations=new ArrayList<>();
         for(TransportDocumentBL transportDocumentBL:transportBL.getDestinations()){
@@ -116,37 +113,37 @@ public class TransportSL {
     public ShiftBL.shiftType getShiftType() {
         return shiftType;
     }
-    public void addProduct(ItemSL itemBL,Integer num,SiteSL siteBL) {
-        boolean isFound = false;
-        TransportDocumentSL d = null;
-        for (TransportDocumentSL destination : destinations) {
-            if(destination.getDestination()==siteBL){
-                isFound = true;
-                d=destination;
-            }
-        }
-        if(!isFound){
-            Map<ItemSL, Integer> map = new HashMap<>();
-            map.put(itemBL,num);
-            TransportDocumentSL transportDocumentBL=new TransportDocumentSL(map,siteBL);
-        }else {
-            d.AddProduct(itemBL,num);
-        }
-    }
-    public  void removeItem(ItemSL itemBL,Integer num,SiteSL siteBL) {
-        boolean isFound = false;
-        TransportDocumentSL d = null;
-        for (TransportDocumentSL destination : destinations) {
-            if(destination.getDestination()==siteBL){
-                isFound = true;
-                d=destination;
-            }
-        }
-        if(!isFound){
-            throw  new RuntimeException("the site is not found");
-
-        }else {
-            d.removeProdcut(itemBL,num);
-        }
-    }
+//    public void addProduct(ItemSL itemBL,Integer num,SiteSL siteBL) {
+//        boolean isFound = false;
+//        TransportDocumentSL d = null;
+//        for (TransportDocumentSL destination : destinations) {
+//            if(destination.getDestination()==siteBL){
+//                isFound = true;
+//                d=destination;
+//            }
+//        }
+//        if(!isFound){
+//            Map<ItemSL, Integer> map = new HashMap<>();
+//            map.put(itemBL,num);
+//            TransportDocumentSL transportDocumentBL=new TransportDocumentSL(map,siteBL);
+//        }else {
+//            d.AddProduct(itemBL,num);
+//        }
+//    }
+//    public  void removeItem(ItemSL itemBL,Integer num,SiteSL siteBL) {
+//        boolean isFound = false;
+//        TransportDocumentSL d = null;
+//        for (TransportDocumentSL destination : destinations) {
+//            if(destination.getDestination()==siteBL){
+//                isFound = true;
+//                d=destination;
+//            }
+//        }
+//        if(!isFound){
+//            throw  new RuntimeException("the site is not found");
+//
+//        }else {
+//            d.removeProdcut(itemBL,num);
+//        }
+//    }
 }

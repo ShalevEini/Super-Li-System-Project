@@ -8,5 +8,6 @@ public enum Authority {
     ShiftManager,
     HR,
     Driver,
+    DriverAndShiftManager,
     ShipmentManager
 }

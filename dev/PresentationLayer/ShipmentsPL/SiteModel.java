@@ -1,6 +1,8 @@
 package PresentationLayer.ShipmentsPL;
 
 
+import Service.TransportService.SiteSL;
+
 public class SiteModel {
     private String address;
     private String phoneNumber;
@@ -10,6 +12,11 @@ public class SiteModel {
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.contactPerson = contactPerson;
+    }
+    public SiteModel(SiteSL siteSL){
+        this.address = siteSL.getAddress();
+        this.phoneNumber = siteSL.getPhoneNumber();
+        this.contactPerson = siteSL.getContactPerson();
     }
 
     public String getAddress() {

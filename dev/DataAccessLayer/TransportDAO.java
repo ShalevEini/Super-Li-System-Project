@@ -112,27 +112,27 @@ public class TransportDAO {
         return isPersisted;
     }
 
-    public TransportBL toDomainObject() {
-        SiteController sc = new SiteController();
-        SiteDAO sourceSiteDAO = sc.getSiteByAddress(this.sourceAddress);
-        if (sourceSiteDAO == null) {
-            System.err.println("Warning: Could not find source site DAO for address: " + this.sourceAddress + " when converting TransportDAO to BL.");
-            return null;
-        }
-        SiteBL sourceBL = sourceSiteDAO.toDomainObject();
-
-        List<TransportDocumentBL> documentBLs = new ArrayList<>();
-        TransportDocumentController tdc = new TransportDocumentController();
-        List<TransportDocumentDAO> docDAOs = tdc.getDocumentsByTransportId(this.transportId);
-
-        for(TransportDocumentDAO docDAO : docDAOs){
-            SiteDAO destSiteDAO = sc.getSiteByAddress(docDAO.getDestinationAddress());
-            if(destSiteDAO == null){
-                System.err.println("Warning: Could not find destination site DAO for address: " + docDAO.getDestinationAddress());
-                continue;
-            }
-            documentBLs.add(docDAO.toDomainObject(destSiteDAO));
-        }
-        return new TransportBL(this.dateTime, this.truckLicenseNumber, this.driverName, sourceBL, documentBLs, this.overallShipmentWeight);
-    }
+//    public TransportBL toDomainObject() {
+//        SiteController sc = new SiteController();
+//        SiteDAO sourceSiteDAO = sc.getSiteByAddress(this.sourceAddress);
+//        if (sourceSiteDAO == null) {
+//            System.err.println("Warning: Could not find source site DAO for address: " + this.sourceAddress + " when converting TransportDAO to BL.");
+//            return null;
+//        }
+//        SiteBL sourceBL = sourceSiteDAO.toDomainObject();
+//
+//        List<TransportDocumentBL> documentBLs = new ArrayList<>();
+//        TransportDocumentController tdc = new TransportDocumentController();
+//        List<TransportDocumentDAO> docDAOs = tdc.getDocumentsByTransportId(this.transportId);
+//
+//        for(TransportDocumentDAO docDAO : docDAOs){
+//            SiteDAO destSiteDAO = sc.getSiteByAddress(docDAO.getDestinationAddress());
+//            if(destSiteDAO == null){
+//                System.err.println("Warning: Could not find destination site DAO for address: " + docDAO.getDestinationAddress());
+//                continue;
+//            }
+//            documentBLs.add(docDAO.toDomainObject(destSiteDAO));
+//        }
+//        return new TransportBL(this.dateTime, this.truckLicenseNumber, this.driverName, sourceBL, documentBLs, this.overallShipmentWeight);
+//    }
 }

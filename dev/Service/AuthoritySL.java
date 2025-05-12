@@ -5,5 +5,6 @@ public enum AuthoritySL {
     ShiftManager,
     HR,
     Driver,
+    DriverAndShiftManager,
     ShipmentManager
 }

@@ -1,24 +1,26 @@
 package Service.TransportService;
 
+import DomainLayer.BranchBL;
 import DomainLayer.ShipmentsBL.ItemBL;
 import DomainLayer.ShipmentsBL.TransportDocumentBL;
 import PresentationLayer.ShipmentsPL.ItemModel;
 import PresentationLayer.ShipmentsPL.TransportDocumentModel;
+import Service.BranchSL;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class TransportDocumentSL {
     private Map<ItemSL, Integer> items;//item-quantity
-    private SiteSL destination;
+    private BranchSL destination;
 
-    public TransportDocumentSL( Map<ItemSL,Integer> items, SiteSL destination) {
+    public TransportDocumentSL( Map<ItemSL,Integer> items, BranchSL destination) {
         this.items = new HashMap<>(items);
         this.destination = destination;
     }
     public TransportDocumentSL(TransportDocumentBL transportDocumentBL){
         Map<ItemBL,Integer> itemBLIntegerMap=transportDocumentBL.getItems();
-        this.destination=new SiteSL(transportDocumentBL.getDestination());
+        this.destination=new BranchSL(transportDocumentBL.getDestination());
         this.items = new HashMap<>();
         for (Map.Entry<ItemBL, Integer> entry : itemBLIntegerMap.entrySet()) {
             items.put(new ItemSL(entry.getKey()),entry.getValue());
@@ -36,10 +38,10 @@ public class TransportDocumentSL {
         this.items = items;
     }
 
-    public SiteSL getDestination() {
+    public BranchSL getDestination() {
         return destination;
     }
-    public void setDestination(SiteSL destination) {
+    public void setDestination(BranchSL destination) {
         this.destination = destination;
     }
 
@@ -56,25 +58,7 @@ public class TransportDocumentSL {
         }
         return totalWeight;
     }
-    public void AddProduct(ItemSL item, Integer quantity) {
-        if(items.containsKey(item)) {
-            items.put(item, items.get(item) + quantity);
-        }
-        else {
-            items.put(item, quantity);
-        }
-    }
-    public  void removeProdcut(ItemSL item, Integer quantity) {
-        if(items.containsKey(item)) {
-            items.put(item, items.get(item) - quantity);
-            if(items.get(item) <= 0) {
-                items.remove(item);
-            }
-        }
-        else {
-            throw  new IllegalArgumentException("Item not found");
-        }
-    }
+
 
 
 }

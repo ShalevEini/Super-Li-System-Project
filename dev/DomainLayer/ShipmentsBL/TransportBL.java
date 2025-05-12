@@ -19,7 +19,6 @@ public class TransportBL {
     private SiteBL source;
     private List<TransportDocumentBL> destinations;
     private double shipmentWeight;
-    private BranchBL branchBL;
 
     private ShiftBL.shiftType shiftType;
 
@@ -33,28 +32,27 @@ public class TransportBL {
         this.destinations = destinations;
         this.shipmentWeight = currentWeight;
     }
-    public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight,BranchBL branchBL,ShiftBL.shiftType type) {
+    public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight,ShiftBL.shiftType type) {
         this.dateTime = date;
         this.truckLicensePlate = truck;
         this.driverID = driver;
         this.source = source;
         this.destinations = destinations;
         this.shipmentWeight = currentWeight;
-        this.branchBL = branchBL;
         this.shiftType = type;
     }
 
-    public TransportBL(TransportModel transport) {
-        this.dateTime = transport.getDateTime();
-        this.truckLicensePlate = transport.getTruck();
-        this.driverID = transport.getDriver();
-        this.source = new SiteBL(transport.getSource());
-        this.destinations = new ArrayList<>();
-        for (TransportDocumentModel destination : transport.getDestinations()) {
-            destinations.add(new TransportDocumentBL(destination));
-        }
-        this.shipmentWeight = transport.getShipmentWeight();
-    }
+//    public TransportBL(TransportModel transport) {
+//        this.dateTime = transport.getDateTime();
+//        this.truckLicensePlate = transport.getTruck();
+//        this.driverID = transport.getDriver();
+//        this.source = new SiteBL(transport.getSource());
+//        this.destinations = new ArrayList<>();
+//        for (TransportDocumentModel destination : transport.getDestinations()) {
+//            destinations.add(new TransportDocumentBL(destination));
+//        }
+//        this.shipmentWeight = transport.getShipmentWeight();
+//    }
 
     public double getShipmentWeight() {
         return shipmentWeight;
@@ -69,6 +67,11 @@ public class TransportBL {
     }
     public  void setTruckLicensePlate(String licensePlate){
         this.truckLicensePlate=licensePlate;
+    }
+    public void CanDrive(double weight){
+        if(weight<shipmentWeight){
+            throw new RuntimeException("the truck can not move this weight");
+        }
     }
     public  void setDriverID(String DriverID){
         this.driverID=DriverID;
@@ -100,7 +103,7 @@ public class TransportBL {
     public ShiftBL.shiftType getShiftType() {
         return shiftType;
     }
-    public void addProduct(ItemBL itemBL,Integer num,SiteBL siteBL) {
+    public void addProduct(ItemBL itemBL,Integer num,BranchBL siteBL) {
         boolean isFound = false;
         TransportDocumentBL d = null;
         for (TransportDocumentBL destination : destinations) {
@@ -113,11 +116,13 @@ public class TransportBL {
             Map<ItemBL, Integer> map = new HashMap<>();
             map.put(itemBL,num);
             TransportDocumentBL transportDocumentBL=new TransportDocumentBL(map,siteBL);
+            destinations.add(transportDocumentBL);
         }else {
             d.AddProduct(itemBL,num);
         }
+        shipmentWeight=shipmentWeight+itemBL.getWeight()*num;
     }
-    public  void removeItem(ItemBL itemBL,Integer num,SiteBL siteBL) {
+    public  void removeItem(ItemBL itemBL,Integer num,BranchBL siteBL) {
         boolean isFound = false;
         TransportDocumentBL d = null;
         for (TransportDocumentBL destination : destinations) {
@@ -132,8 +137,8 @@ public class TransportBL {
         }else {
             d.removeProdcut(itemBL,num);
         }
+        shipmentWeight=shipmentWeight-itemBL.getWeight()*num;
+
     }
-    public  BranchBL getBranchBL(){
-        return  branchBL;
-    }
+
 }

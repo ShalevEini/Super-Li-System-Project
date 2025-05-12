@@ -45,7 +45,7 @@ public class ShipmentManagerScreen implements Screen {
 
     private boolean processSelection(String selection, Scanner reader) {
         return switch (selection) {
-            case "1" -> { viewShipments(); yield true; }
+//            case "1" -> { viewShipments(); yield true; }
             case "2" -> { createNewShipment(reader); yield true; }
             case "3" -> { addTruck(reader); yield true; }
             case "4" -> { removeTruck(reader); yield true; }
@@ -57,19 +57,19 @@ public class ShipmentManagerScreen implements Screen {
         };
     }
 
-    private void viewShipments() {
-        try {
-            List<TransportModel> shipmentRecords = system.getAllShipmentsForManagerView();             if (shipmentRecords.isEmpty()) {
-                System.out.println("No shipments recorded.");
-                return;
-            }
-            for (TransportModel record : shipmentRecords) {
-                displayShipment(record);
-            }
-        } catch (Exception e) {
-            System.out.println("Error retrieving shipments: " + e.getMessage());
-        }
-    }
+//    private void viewShipments() {
+//        try {
+//            List<TransportModel> shipmentRecords = system.getAllShipmentsForManagerView();             if (shipmentRecords.isEmpty()) {
+//                System.out.println("No shipments recorded.");
+//                return;
+//            }
+//            for (TransportModel record : shipmentRecords) {
+//                displayShipment(record);
+//            }
+//        } catch (Exception e) {
+//            System.out.println("Error retrieving shipments: " + e.getMessage());
+//        }
+//    }
 
     private void displayShipment(TransportModel shipment) {
         StringBuilder sb = new StringBuilder();
@@ -117,9 +117,9 @@ public class ShipmentManagerScreen implements Screen {
         }
 
         TransportModel shipment = new TransportModel(dateTime, plate, driver.getSecond(), sourceSite, destinations);
-        boolean success = system.addShipment(shipment); // system is FacadeModel
+//        boolean success = system.addShipment(shipment); // system is FacadeModel
 
-        System.out.println(success ? "Shipment added successfully!" : "Failed to add shipment.");
+//        System.out.println(success ? "Shipment added successfully!" : "Failed to add shipment.");
     }
 
     private LocalDateTime askDateTime(Scanner reader) {
@@ -223,9 +223,9 @@ public class ShipmentManagerScreen implements Screen {
             if (items == null || items.isEmpty()) {
                 System.out.println("[INFO] No items were added for " + selectedSiteModel.getAddress() + ". This destination will not be included in the shipment.");
             } else {
-                chosenDestinations.add(new TransportDocumentModel(items, selectedSiteModel));
-                System.out.println("[INFO] Destination " + selectedSiteModel.getAddress() + " and its items are staged for the shipment.");
-                availableDestinationAddresses.remove(chosenIndex); // Remove the successfully added destination from further choices
+//                chosenDestinations.add(new TransportDocumentModel(items, selectedSiteModel));
+//                System.out.println("[INFO] Destination " + selectedSiteModel.getAddress() + " and its items are staged for the shipment.");
+//                availableDestinationAddresses.remove(chosenIndex); // Remove the successfully added destination from further choices
             }
 
             if (availableDestinationAddresses.isEmpty()) {

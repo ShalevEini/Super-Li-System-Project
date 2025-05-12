@@ -1,7 +1,13 @@
 package PresentationLayer.ShipmentsPL;
 
+import DomainLayer.ShiftBL;
 import DomainLayer.ShipmentsBL.SiteBL;
+import DomainLayer.ShipmentsBL.TransportBL;
+import DomainLayer.ShipmentsBL.TransportDocumentBL;
 import PresentationLayer.WorkersModels.DriverModel;
+import Service.TransportService.SiteSL;
+import Service.TransportService.TransportDocumentSL;
+import Service.TransportService.TransportSL;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,6 +20,7 @@ public class TransportModel {
     private SiteModel source;
     private List<TransportDocumentModel> destinations;
     private double shipmentWeight;
+    private ShiftBL.shiftType shiftType;
 
     public TransportModel(LocalDateTime dateTime, String truck, String driverName, SiteModel source, List<TransportDocumentModel> destinations) {
         this.dateTime = dateTime;
@@ -23,6 +30,19 @@ public class TransportModel {
         this.destinations = new ArrayList<>(destinations);
         this.shipmentWeight = getShipmentWeight();
     }
+    public  TransportModel(TransportSL transportSL){
+        this.dateTime = transportSL.getDateTime();
+        this.truckLicensePlate = transportSL.getTruck();
+        this.driverName = transportSL.getDriverName();
+        this.source = new SiteModel(transportSL.getSource());
+        this.shipmentWeight = transportSL.getShipmentWeight();
+        this.shiftType = transportSL.getShiftType();
+        this.destinations=new ArrayList<>();
+        for(TransportDocumentSL transportDocumentBL:transportSL.getDestinations()){
+            this.destinations.add(new TransportDocumentModel(transportDocumentBL));
+        }
+    }
+
 
     public String getTruckLicensePlate() {
         return truckLicensePlate;

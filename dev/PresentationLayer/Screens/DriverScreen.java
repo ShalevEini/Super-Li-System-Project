@@ -14,9 +14,8 @@ import java.util.Scanner;
 public class DriverScreen implements Screen {
     // This class is responsible for displaying the driver screen and handling user input.
 
-    private final FacadeModel facadeBL = FacadeModel.getInstance();
-
     public DriverScreen() {
+
     }
     public void show() {
         Scanner scanner = new Scanner(System.in);
@@ -26,43 +25,10 @@ public class DriverScreen implements Screen {
             System.out.println("2. View completed Shipments");
             System.out.println("3. Exit");
             String menuLine = "Choose an option: ";
-            List<String> validOptions = List.of("1", "2", "3");
-            String choice = getValidInputOptions(scanner, menuLine, validOptions);
-            if (choice.equals("3")) break;
+            String answer=scanner.nextLine();
 
-            boolean future = choice.equals("1");
-            List<TransportModel> shipments = new ArrayList<>();
-            switch (choice) {
-                case "1":
-                    //get shipments from facade, filter by driver id and date.isBefore.npw()
-                    break;
-                case "2":
-                    //get shipments from facade, filter by driver id and date.isAfter.npw()
-                    break;
-            }
-            while (true) {
-                if (shipments.isEmpty()) {
-                    System.out.println("No shipments found.");
-                    continue;
-                }
-                System.out.println("\n" + (future ? "Future" : "Completed") + "Shipments:");
-                for (int i = 0; i < shipments.size(); i++) {
-                    TransportModel shipment = shipments.get(i);
-                    System.out.println((i + 1) + ". " +
-                            shipment.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) +
-                            " | Truck Plate: " + shipment.getTruck() +
-                            " | Origin Site: " + shipment.getSource().getAddress() +
-                            " | Weight: " + shipment.getShipmentWeight() + "kg");
-                }
 
-                String menuLine2 = "Choose a shipment for more info or go back ('0' or 'back'): ";
-                String choice2 = getValidInputSize(scanner, menuLine2, shipments.size());
-                if (choice2 == null || choice2.equals("0")) break;
 
-                int shipmentInfo = Integer.parseInt(choice2) - 1;
-                shipmentInfo(shipments.get(shipmentInfo));
-
-            }
         }
     }
 

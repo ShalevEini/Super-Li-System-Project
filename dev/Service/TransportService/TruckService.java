@@ -13,7 +13,7 @@ public class TruckService {
     public  TruckService(TruckFacade truckFacade){
         this.truckFacade=truckFacade;
     }
-    public Result<TruckSL> addSite(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired){
+    public Result<TruckSL> addTruck(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired){
         try {
             TruckBL truckBL=truckFacade.addTruck(licenseNumber,model,maxWeight,licensesRequired);
             TruckSL truckSL =new TruckSL(truckBL);
@@ -23,7 +23,7 @@ public class TruckService {
             return  result;
         }
     }
-    public Result<TruckSL> removeSite(String licenseNumber){
+    public Result<TruckSL> removeTruck(String licenseNumber){
         try {
             TruckBL truckBL=truckFacade.removeTruck(licenseNumber);
             TruckSL truckSL =new TruckSL(truckBL);
@@ -33,7 +33,7 @@ public class TruckService {
             return  result;
         }
     }
-    public Result<TruckSL> getSite(String licenseNumber){
+    public Result<TruckSL> getTruck(String licenseNumber){
         try {
             TruckBL truckBL=truckFacade.getTruck(licenseNumber);
             TruckSL truckSL =new TruckSL(truckBL);

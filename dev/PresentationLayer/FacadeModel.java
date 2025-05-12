@@ -41,14 +41,14 @@ public class FacadeModel {
         facade.clear();
     }
 
-    public void loadExampleData() {
-        try {
-            facade.loadData();
-            System.out.println("✅ Example data loaded.");
-        } catch (Exception e) {
-            System.out.println("Failed to load example data: " + e.getMessage());
-        }
-    }
+//    public void loadExampleData() {
+//        try {
+//            facade.loadData();
+//            System.out.println("✅ Example data loaded.");
+//        } catch (Exception e) {
+//            System.out.println("Failed to load example data: " + e.getMessage());
+//        }
+//    }
 
     public void setAdmin() {
         try {
@@ -142,15 +142,15 @@ public class FacadeModel {
             throw e;
         }
     }
-
-    public List<TransportModel> getShipmentsByDriver(int id) {
-        try {
-            return facade.getShipments(id);
-        } catch (Exception e) {
-            System.out.println("Error getting shipments: " + e.getMessage());
-            throw e;
-        }
-    }
+//
+//    public List<TransportModel> getShipmentsByDriver(int id) {
+//        try {
+//            return facade.getShipments(id);
+//        } catch (Exception e) {
+//            System.out.println("Error getting shipments: " + e.getMessage());
+//            throw e;
+//        }
+//    }
 
     public List<String> getOrigins() {
         try {
@@ -188,14 +188,14 @@ public class FacadeModel {
         }
     }
 
-    public boolean addShipment(TransportModel transportModel) {
-        try {
-            return facade.addShipment(transportModel);
-        } catch (Exception e) {
-            System.out.println("Error adding shipment: " + e.getMessage());
-            throw e;
-        }
-    }
+//    public boolean addShipment(TransportModel transportModel) {
+//        try {
+//            return facade.addShipment(transportModel);
+//        } catch (Exception e) {
+//            System.out.println("Error adding shipment: " + e.getMessage());
+//            throw e;
+//        }
+//    }
 
     public void removeItemsFromShipment(TransportModel transportModel, String address, String itemName, int quantity) {
         try {
@@ -248,14 +248,14 @@ public class FacadeModel {
         }
     }
 
-    public List<String> getDestinationAddresses(TransportModel transportModel) {
-        try {
-            return facade.getDestinationAddresses(transportModel);
-        } catch (Exception e) {
-            System.out.println("Error getting destination addresses: " + e.getMessage());
-            return List.of();
-        }
-    }
+//    public List<String> getDestinationAddresses(TransportModel transportModel) {
+//        try {
+//            return facade.getDestinationAddresses(transportModel);
+//        } catch (Exception e) {
+//            System.out.println("Error getting destination addresses: " + e.getMessage());
+//            return List.of();
+//        }
+//    }
 
     public TruckModel getTruck(String truckPlate) {
         try {
@@ -274,14 +274,14 @@ public class FacadeModel {
             return List.of();
         }
     }
-    public List<TransportModel> getAllShipmentsForManagerView() {
-        try {
-            return facade.getAllTransportsForManager();
-        } catch (Exception e) {
-            System.out.println("Error getting all shipments: " + e.getMessage());
-            return new ArrayList<>();
-        }
-    }
+//    public List<TransportModel> getAllShipmentsForManagerView() {
+//        try {
+//            return facade.getAllTransportsForManager();
+//        } catch (Exception e) {
+//            System.out.println("Error getting all shipments: " + e.getMessage());
+//            return new ArrayList<>();
+//        }
+//    }
     public List<String> getAllSites() {
         try {
             return facade.getAllSites();

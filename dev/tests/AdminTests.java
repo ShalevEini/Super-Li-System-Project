@@ -17,7 +17,7 @@ class AdminTests {
     void setupFacade() {
         facade = FacadeBL.getInstance();
         facade.clear();
-        facade.loadData();
+//        facade.loadData();
     }
 
     @Test

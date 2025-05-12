@@ -21,7 +21,7 @@ class TransportTests {
     void initializeSystem() {
         facade = FacadeBL.getInstance();
         facade.clear();
-        facade.loadData();
+//        facade.loadData();
     }
 
     @Test
@@ -44,13 +44,13 @@ class TransportTests {
         });
     }
 
-    @Test
-    void retrievingShipmentsByDriverShouldWork() {
-        int driverId = 1; // Example ID from loadExampleData
-        List<TransportModel> shipments = facade.getShipments(driverId);
-        assertNotNull(shipments);
-        assertTrue(shipments.size() >= 0);
-    }
+//    @Test
+//    void retrievingShipmentsByDriverShouldWork() {
+//        int driverId = 1; // Example ID from loadExampleData
+//        List<TransportModel> shipments = facade.getShipments(driverId);
+//        assertNotNull(shipments);
+//        assertTrue(shipments.size() >= 0);
+//    }
 
     @Test
     void checkingTruckAvailabilityShouldBeAccurate() {

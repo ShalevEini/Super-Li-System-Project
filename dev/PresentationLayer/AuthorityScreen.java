@@ -3,6 +3,7 @@ import DomainLayer.ShiftBL;
 import PresentationLayer.Screens.DriverScreen;
 import PresentationLayer.Screens.ShipmentManagerScreen;
 import PresentationLayer.WorkersModels.ShipmentManagerModel;
+import Service.ServiceFactory;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -11,7 +12,7 @@ import java.io.FileNotFoundException;
 import java.text.DateFormat;
 
 public class AuthorityScreen {
-    private BackendController controller=new BackendController();
+    private BackendController controller=new BackendController(new ServiceFactory());
     private String LoginId;
     private boolean isLoad=false;
     public AuthorityScreen() {

@@ -1,6 +1,7 @@
 package PresentationLayer.ShipmentsPL;
 
 import General.LicenseType;
+import Service.TransportService.TruckSL;
 
 import java.util.List;
 
@@ -22,6 +23,12 @@ public class TruckModel {
         this.maxWeight = truck.getMaxWeight();
         this.model = truck.getModel();
         this.licensePlate = truck.getLicensePlate();
+    }
+    public TruckModel(TruckSL truck) {
+        this.licensesRequired = truck.getTruckLicenseTypes();
+        this.maxWeight = truck.getMaxWeight();
+        this.model = truck.getModel();
+        this.licensePlate = truck.getLicenseNumber();
     }
 
 

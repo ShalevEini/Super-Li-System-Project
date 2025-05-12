@@ -5,5 +5,6 @@ public enum AuthorityModel {
     ShiftManager,
     HR,
     Driver,
+    DriverAndShiftManager,
     ShipmentManager
 }

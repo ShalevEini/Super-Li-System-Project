@@ -98,24 +98,24 @@ public class TransportDocumentDAO {
         return isPersisted;
     }
 
-    public TransportDocumentBL toDomainObject(SiteDAO destinationSiteDAO) {
-        if (destinationSiteDAO == null) {
-            System.err.println("Warning: Null destinationSiteDAO provided for TransportDocumentDAO ID " + this.documentId);
-            return null;
-        }
-        SiteBL destBL = destinationSiteDAO.toDomainObject();
-        Map<ItemBL, Integer> domainItemsMap = new HashMap<>();
-
-        ItemController itemController = new ItemController();
-        for(DocumentItemDAO diDAO : this.documentItems) {
-            ItemDAO itemDAO = itemController.getItemById(diDAO.getItemId());
-            if (itemDAO != null) {
-                ItemBL itemBL = new ItemBL(itemDAO.getName(), diDAO.getItemWeightAtTimeOfShipment());
-                domainItemsMap.put(itemBL, diDAO.getQuantity());
-            } else {
-                System.err.println("Warning: Could not find ItemDAO for itemId " + diDAO.getItemId() + " in DocumentItem for docId " + this.documentId);
-            }
-        }
-        return new TransportDocumentBL(domainItemsMap, destBL);
-    }
+//    public TransportDocumentBL toDomainObject(SiteDAO destinationSiteDAO) {
+//        if (destinationSiteDAO == null) {
+//            System.err.println("Warning: Null destinationSiteDAO provided for TransportDocumentDAO ID " + this.documentId);
+//            return null;
+//        }
+//        SiteBL destBL = destinationSiteDAO.toDomainObject();
+//        Map<ItemBL, Integer> domainItemsMap = new HashMap<>();
+//
+//        ItemController itemController = new ItemController();
+//        for(DocumentItemDAO diDAO : this.documentItems) {
+//            ItemDAO itemDAO = itemController.getItemById(diDAO.getItemId());
+//            if (itemDAO != null) {
+//                ItemBL itemBL = new ItemBL(itemDAO.getName(), diDAO.getItemWeightAtTimeOfShipment());
+//                domainItemsMap.put(itemBL, diDAO.getQuantity());
+//            } else {
+//                System.err.println("Warning: Could not find ItemDAO for itemId " + diDAO.getItemId() + " in DocumentItem for docId " + this.documentId);
+//            }
+//        }
+//        return new TransportDocumentBL(domainItemsMap, destBL);
+//    }
 }

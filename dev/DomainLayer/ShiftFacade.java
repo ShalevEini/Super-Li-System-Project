@@ -329,6 +329,16 @@ public class ShiftFacade {
         roleFacade.getRole(role);
         shiftBL.AddRolesNumber(role,howMuch);
     }
+    public boolean isThereIsStoreKeeper(String branch,Date date,ShiftBL.shiftType type){
+        BranchBL branchBL=branchFacade.getBranch(branch);
+        ShiftBL shiftBL=searchForShifts(branchBL,date,type);
+        return shiftBL.ContainStoreKeeper();
+    }
+    public boolean inTheShiftAsDriver(String worker,BranchBL branchBL,Date date,ShiftBL.shiftType type){
+        ShiftBL shiftBL=searchForShifts(branchBL,date,type);
+        return  shiftBL.ContainDriver(worker);
+    }
+
 
 
 

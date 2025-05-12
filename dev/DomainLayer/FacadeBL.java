@@ -118,19 +118,19 @@ public class FacadeBL {
         throw new IllegalArgumentException("Site not found.");
     }
 
-    public List<String> getDestinationAddresses(TransportModel transportModel) {
-        List<String> destinationAddresses = new ArrayList<>();
-        for (TransportDocumentModel document : transportModel.getDestinations()) {
-            SiteModel destination = document.getDestination();
-            if (destination != null) {
-                String address = destination.getAddress();
-                if (!destinationAddresses.contains(address)) {
-                    destinationAddresses.add(address);
-                }
-            }
-        }
-        return destinationAddresses;
-    }
+//    public List<String> getDestinationAddresses(TransportModel transportModel) {
+//        List<String> destinationAddresses = new ArrayList<>();
+//        for (TransportDocumentModel document : transportModel.getDestinations()) {
+//            SiteModel destination = document.getDestination();
+//            if (destination != null) {
+//                String address = destination.getAddress();
+//                if (!destinationAddresses.contains(address)) {
+//                    destinationAddresses.add(address);
+//                }
+//            }
+//        }
+//        return destinationAddresses;
+//    }
 
     public void addTruck(TruckModel truck) {
         TruckBL truckBL = new TruckBL(truck);
@@ -152,19 +152,19 @@ public class FacadeBL {
         return worker.getName();
     }
 
-    public boolean addShipment(TransportModel transportModel) {
-        boolean isGood;
-        try{
-            isGood= isShipmentValid(transportModel);
-            TransportBL transportBL = new TransportBL(transportModel);
-            transports.put(transportCounter, transportBL);
-            transportCounter++;
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error adding shipment: " + e.getMessage());
-            isGood = false;
-        }
-        return isGood;
-    }
+//    public boolean addShipment(TransportModel transportModel) {
+//        boolean isGood;
+//        try{
+//            isGood= isShipmentValid(transportModel);
+//            TransportBL transportBL = new TransportBL(transportModel);
+//            transports.put(transportCounter, transportBL);
+//            transportCounter++;
+//        } catch (IllegalArgumentException e) {
+//            System.out.println("Error adding shipment: " + e.getMessage());
+//            isGood = false;
+//        }
+//        return isGood;
+//    }
 
     public boolean isShipmentValid(TransportModel transportModel) {
         if(transportModel.getDateTime() == null) {
@@ -214,56 +214,56 @@ public class FacadeBL {
         return originAddresses;
     }
 
-    public List<TransportModel> getShipments(int id) {
-        List<TransportModel> shipments = new ArrayList<>();
-        for (Map.Entry<Integer, TransportBL> entry : transports.entrySet()) {
-            TransportBL transport = entry.getValue();
-            if (transport.getDriverName().equals(workers.get(id).getName())) {
-                SiteBL source = transport.getSource();
-                List<TransportDocumentModel> destinations = makeTransportDocumentModels(transport.getDestinations());
-                shipments.add(new TransportModel(
-                        transport.getDateTime(),
-                        transport.getTruck(),
-                        transport.getDriverName(),
-                        new SiteModel(source.getAddress(), source.getPhoneNumber(), source.getContactPerson()),
-                        destinations
-                ));
-            }
-        }
-        return shipments;
-    }
-    public List<TransportModel> getAllTransportsForManager() {
-        List<TransportModel> allShipmentModels = new ArrayList<>();
-        if (transports.isEmpty()) {
-            return allShipmentModels; // Return empty list if no transports exist
-        }
-        for (TransportBL transportBL : transports.values()) {
-            SiteModel sourceModel = new SiteModel(transportBL.getSource().getAddress(), transportBL.getSource().getPhoneNumber(), transportBL.getSource().getContactPerson());
-            List<TransportDocumentModel> destinationModels = makeTransportDocumentModels(transportBL.getDestinations()); // You already have this helper
-
-            TransportModel transportModel = new TransportModel(
-                    transportBL.getDateTime(),
-                    transportBL.getTruck(),
-                    transportBL.getDriverName(),
-                    sourceModel,
-                    destinationModels
-            );
-            allShipmentModels.add(transportModel);
-        }
-        return allShipmentModels;
-    }
-    public List<TransportDocumentModel> makeTransportDocumentModels(List<TransportDocumentBL> transportDocuments) {
-        List<TransportDocumentModel> transportDocumentModels = new ArrayList<>();
-        for (TransportDocumentBL document : transportDocuments) {
-            SiteModel destination = new SiteModel(document.getDestination().getAddress(), document.getDestination().getPhoneNumber(), document.getDestination().getContactPerson());
-            Map<ItemModel, Integer> items = new HashMap<>();
-            for (Map.Entry<ItemBL, Integer> entry : document.getItems().entrySet()) {
-                items.put(new ItemModel(entry.getKey().getName(), entry.getKey().getWeight()), entry.getValue());
-            }
-            transportDocumentModels.add(new TransportDocumentModel(items, destination));
-        }
-        return transportDocumentModels;
-    }
+//    public List<TransportModel> getShipments(int id) {
+//        List<TransportModel> shipments = new ArrayList<>();
+//        for (Map.Entry<Integer, TransportBL> entry : transports.entrySet()) {
+//            TransportBL transport = entry.getValue();
+//            if (transport.getDriverName().equals(workers.get(id).getName())) {
+//                SiteBL source = transport.getSource();
+//                List<TransportDocumentModel> destinations = makeTransportDocumentModels(transport.getDestinations());
+//                shipments.add(new TransportModel(
+//                        transport.getDateTime(),
+//                        transport.getTruck(),
+//                        transport.getDriverName(),
+//                        new SiteModel(source.getAddress(), source.getPhoneNumber(), source.getContactPerson()),
+//                        destinations
+//                ));
+//            }
+//        }
+//        return shipments;
+//    }
+//    public List<TransportModel> getAllTransportsForManager() {
+//        List<TransportModel> allShipmentModels = new ArrayList<>();
+//        if (transports.isEmpty()) {
+//            return allShipmentModels; // Return empty list if no transports exist
+//        }
+//        for (TransportBL transportBL : transports.values()) {
+//            SiteModel sourceModel = new SiteModel(transportBL.getSource().getAddress(), transportBL.getSource().getPhoneNumber(), transportBL.getSource().getContactPerson());
+//            List<TransportDocumentModel> destinationModels = makeTransportDocumentModels(transportBL.getDestinations()); // You already have this helper
+//
+//            TransportModel transportModel = new TransportModel(
+//                    transportBL.getDateTime(),
+//                    transportBL.getTruck(),
+//                    transportBL.getDriverName(),
+//                    sourceModel,
+//                    destinationModels
+//            );
+//            allShipmentModels.add(transportModel);
+//        }
+//        return allShipmentModels;
+//    }
+//    public List<TransportDocumentModel> makeTransportDocumentModels(List<TransportDocumentBL> transportDocuments) {
+//        List<TransportDocumentModel> transportDocumentModels = new ArrayList<>();
+//        for (TransportDocumentBL document : transportDocuments) {
+//            SiteModel destination = new SiteModel(document.getDestination().getAddress(), document.getDestination().getPhoneNumber(), document.getDestination().getContactPerson());
+//            Map<ItemModel, Integer> items = new HashMap<>();
+//            for (Map.Entry<ItemBL, Integer> entry : document.getItems().entrySet()) {
+//                items.put(new ItemModel(entry.getKey().getName(), entry.getKey().getWeight()), entry.getValue());
+//            }
+//            transportDocumentModels.add(new TransportDocumentModel(items, destination));
+//        }
+//        return transportDocumentModels;
+//    }
 
     public void removeItemFromShipment(TransportModel transportModel, String address, String itemName, int quantity) {
         SiteBL sitebl = sites.get(address);
@@ -328,57 +328,57 @@ public class FacadeBL {
         return allSites;
     }
 
-    public void loadData() {
-        // === Workers ===
-        DriverBL driver1 = new DriverBL(1, "David Driver", "123 Main St", "0541234567", List.of(LicenseType.C, LicenseType.A));
-        ShipmentManagerBL shipmentManager1 = new ShipmentManagerBL(2, "Samantha Ship", "456 Ship St", "0501234567");
-        SystemManagerBL systemManager1 = new SystemManagerBL(3, "Alice Admin", "789 Admin Ave", "0521234567");
-
-        workers.put(driver1.getId(), driver1);
-        workers.put(shipmentManager1.getId(), shipmentManager1);
-        workers.put(systemManager1.getId(), systemManager1);
-
-        // === Trucks ===
-        TruckBL truck1 = new TruckBL("12345", "Volvo VNR", 16000, List.of(LicenseType.C));
-        TruckBL truck2 = new TruckBL("67890", "Mercedes Actros", 18000, List.of(LicenseType.C, LicenseType.B));
-
-        trucks.put(truck1.getLicenseNumber(), truck1);
-        trucks.put(truck2.getLicenseNumber(), truck2);
-
-        // === Sites ===
-        SiteBL site1 = new SiteBL("123 Main St", "03-1234567", "Tom Contact");
-        SiteBL site2 = new SiteBL("456 Second St", "04-7654321", "Lisa Contact");
-
-        sites.put(site1.getAddress(), site1);
-        sites.put(site2.getAddress(), site2);
-
-        // === Items for Shipment ===
-        ItemBL tomatoes = new ItemBL("Tomatoes", 2.5);
-        ItemBL apples = new ItemBL("Apples", 1.5);
-
-        Map<ItemBL, Integer> destinationItems1 = new HashMap<>();
-        destinationItems1.put(tomatoes, 100); // 250kg
-
-        Map<ItemBL, Integer> destinationItems2 = new HashMap<>();
-        destinationItems2.put(apples, 200); // 300kg
-
-        TransportDocumentBL destination1 = new TransportDocumentBL(destinationItems1, site1);
-        TransportDocumentBL destination2 = new TransportDocumentBL(destinationItems2, site2);
-
-        List<TransportDocumentBL> transportDestinations = new ArrayList<>();
-        transportDestinations.add(destination1);
-        transportDestinations.add(destination2);
-
-        TransportBL shipment = new TransportBL(
-                LocalDateTime.now().plusDays(1),
-                truck1.getLicenseNumber(),
-                driver1.getName(),
-                site1,
-                transportDestinations,
-                550 // dummy shipment weight
-        );
-
-        transports.put(0, shipment); // Transport ID 0
-    }
+//    public void loadData() {
+//        // === Workers ===
+//        DriverBL driver1 = new DriverBL(1, "David Driver", "123 Main St", "0541234567", List.of(LicenseType.C, LicenseType.A));
+//        ShipmentManagerBL shipmentManager1 = new ShipmentManagerBL(2, "Samantha Ship", "456 Ship St", "0501234567");
+//        SystemManagerBL systemManager1 = new SystemManagerBL(3, "Alice Admin", "789 Admin Ave", "0521234567");
+//
+//        workers.put(driver1.getId(), driver1);
+//        workers.put(shipmentManager1.getId(), shipmentManager1);
+//        workers.put(systemManager1.getId(), systemManager1);
+//
+//        // === Trucks ===
+//        TruckBL truck1 = new TruckBL("12345", "Volvo VNR", 16000, List.of(LicenseType.C));
+//        TruckBL truck2 = new TruckBL("67890", "Mercedes Actros", 18000, List.of(LicenseType.C, LicenseType.B));
+//
+//        trucks.put(truck1.getLicenseNumber(), truck1);
+//        trucks.put(truck2.getLicenseNumber(), truck2);
+//
+//        // === Sites ===
+//        SiteBL site1 = new SiteBL("123 Main St", "03-1234567", "Tom Contact");
+//        SiteBL site2 = new SiteBL("456 Second St", "04-7654321", "Lisa Contact");
+//
+//        sites.put(site1.getAddress(), site1);
+//        sites.put(site2.getAddress(), site2);
+//
+//        // === Items for Shipment ===
+//        ItemBL tomatoes = new ItemBL("Tomatoes", 2.5);
+//        ItemBL apples = new ItemBL("Apples", 1.5);
+//
+//        Map<ItemBL, Integer> destinationItems1 = new HashMap<>();
+//        destinationItems1.put(tomatoes, 100); // 250kg
+//
+//        Map<ItemBL, Integer> destinationItems2 = new HashMap<>();
+//        destinationItems2.put(apples, 200); // 300kg
+//
+//        TransportDocumentBL destination1 = new TransportDocumentBL(destinationItems1, site1);
+//        TransportDocumentBL destination2 = new TransportDocumentBL(destinationItems2, site2);
+//
+//        List<TransportDocumentBL> transportDestinations = new ArrayList<>();
+//        transportDestinations.add(destination1);
+//        transportDestinations.add(destination2);
+//
+//        TransportBL shipment = new TransportBL(
+//                LocalDateTime.now().plusDays(1),
+//                truck1.getLicenseNumber(),
+//                driver1.getName(),
+//                site1,
+//                transportDestinations,
+//                550 // dummy shipment weight
+//        );
+//
+//        transports.put(0, shipment); // Transport ID 0
+//    }
 
 }

@@ -9,9 +9,9 @@ import Service.*;
 import java.util.*;
 
 public class BackendController {
-     private ServiceFactory serviceFactory;
-    public BackendController() {
-        serviceFactory = new ServiceFactory();
+     private  ServiceFactory serviceFactory;
+    public BackendController(ServiceFactory serviceFactory) {
+        this.serviceFactory = serviceFactory;
     }
     public AuthorityModel getAuthority(AuthoritySL authority){
         switch (authority) {
@@ -231,4 +231,6 @@ public class BackendController {
         }
         return workers;
     }
+
+    //////transportModel
 }

@@ -220,5 +220,15 @@ public class Worker {
     public List<LicenseType> getLicenseTypes() {
         return licenseTypes;
     }
+    public boolean isDriver(){
+        if(authority.equals(Authority.Driver)|| authority.equals(Authority.DriverAndShiftManager))
+        {
+            return  true;
+        }
+        return false;
+    }
+    public  boolean isBranch(String branch){
+        return branch.equals(this.branch.getName());
+    }
 
 }
