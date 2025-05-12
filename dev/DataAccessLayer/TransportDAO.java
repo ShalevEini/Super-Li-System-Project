@@ -112,6 +112,19 @@ public class TransportDAO {
         return isPersisted;
     }
 
+    public String getTruck() {
+        return truckLicenseNumber;
+    }
+
+    public String getDriver() {
+        return driverName;
+    }
+
+    public SiteDAO getSource() {
+        SiteController sc = new SiteController();
+        return sc.getSiteByAddress(this.sourceAddress);
+    }
+
 //    public TransportBL toDomainObject() {
 //        SiteController sc = new SiteController();
 //        SiteDAO sourceSiteDAO = sc.getSiteByAddress(this.sourceAddress);

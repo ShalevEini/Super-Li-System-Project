@@ -1,5 +1,6 @@
 package DomainLayer.ShipmentsBL;
 
+import DataAccessLayer.TransportDocumentDAO;
 import DomainLayer.BranchBL;
 import PresentationLayer.ShipmentsPL.ItemModel;
 import PresentationLayer.ShipmentsPL.TransportDocumentModel;
@@ -15,6 +16,17 @@ public class TransportDocumentBL {
         this.items = new HashMap<>(items);
         this.destination = destination;
     }
+    /*
+    public TransportDocumentBL(TransportDocumentDAO transportDocumentDAO) {
+        this.items = new HashMap<>();
+        this.destination = new BranchBL(transportDocumentDAO.getDestination());
+        for (Map.Entry<ItemBL, Integer> entry : transportDocumentDAO.getItems().entrySet()) {
+            ItemBL item = new ItemBL(entry.getKey());
+            int quantity = entry.getValue();
+            items.put(item, quantity);
+        }
+    }
+    */
 
 //    public TransportDocumentBL(TransportDocumentModel transportDocument) {
 //        this.destination = new SiteBL(transportDocument.getDestination());

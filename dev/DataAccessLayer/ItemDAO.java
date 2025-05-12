@@ -73,4 +73,8 @@ public class ItemDAO {
     public ItemBL toDomainObject() {
         return new ItemBL(this.name, this.baseWeight);
     }
+
+    public double getWeight() {
+        return baseWeight;
+    }
 }

@@ -1,5 +1,6 @@
 package DomainLayer.ShipmentsBL;
 
+import DataAccessLayer.TransportDAO;
 import DomainLayer.BranchBL;
 import DomainLayer.ShiftBL;
 import DomainLayer.WorkersBL.DriverBL;
@@ -19,19 +20,9 @@ public class TransportBL {
     private SiteBL source;
     private List<TransportDocumentBL> destinations;
     private double shipmentWeight;
-
     private ShiftBL.shiftType shiftType;
 
 
-
-    public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight) {
-        this.dateTime = date;
-        this.truckLicensePlate = truck;
-        this.driverID = driver;
-        this.source = source;
-        this.destinations = destinations;
-        this.shipmentWeight = currentWeight;
-    }
     public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight,ShiftBL.shiftType type) {
         this.dateTime = date;
         this.truckLicensePlate = truck;
@@ -41,6 +32,19 @@ public class TransportBL {
         this.shipmentWeight = currentWeight;
         this.shiftType = type;
     }
+    /*
+    public TransportBL(TransportDAO transportDAO) {
+        this.dateTime = transportDAO.getDateTime();
+        this.truckLicensePlate = transportDAO.getTruck();
+        this.driverID = transportDAO.getDriver();
+        this.source = new SiteBL(transportDAO.getSource());
+        this.destinations = new ArrayList<>();
+        for (TransportDocumentBL destination : transportDAO.getDestinations()) {
+            destinations.add(new TransportDocumentBL(destination));
+        }
+        this.shipmentWeight = transportDAO.getShipmentWeight();
+    }
+    */
 
 //    public TransportBL(TransportModel transport) {
 //        this.dateTime = transport.getDateTime();
