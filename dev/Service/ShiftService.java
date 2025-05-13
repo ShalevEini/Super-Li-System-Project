@@ -169,6 +169,15 @@ public class ShiftService {
 
         }
     }
+    public Result<Boolean>  isThereIsStoreKeeper(String branch,Date date,ShiftBL.shiftType type){
+        try {
+            boolean isStore=sf.isThereIsStoreKeeper(branch,date,type);
+            return new Result<>(isStore);
+        }catch (Exception e){
+            return new Result<>(e.getMessage());
+
+        }
+    }
 
 
 

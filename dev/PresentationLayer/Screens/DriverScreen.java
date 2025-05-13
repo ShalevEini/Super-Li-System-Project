@@ -1,21 +1,34 @@
 package PresentationLayer.Screens;
 
+import DomainLayer.ShiftBL;
+import General.LicenseType;
+import PresentationLayer.BackendController;
 import PresentationLayer.FacadeModel;
+import PresentationLayer.ShiftModel;
+import PresentationLayer.ShipmentsPL.BackendControllerTransport;
 import PresentationLayer.ShipmentsPL.ItemModel;
 import PresentationLayer.ShipmentsPL.TransportDocumentModel;
 import PresentationLayer.ShipmentsPL.TransportModel;
+import PresentationLayer.WorkerModel;
 import PresentationLayer.WorkersModels.DriverModel;
 
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
 
 public class DriverScreen implements Screen {
     // This class is responsible for displaying the driver screen and handling user input.
-
-    public DriverScreen() {
-
+    private BackendControllerTransport backendControllerTransport;
+    private BackendController backendController;
+    private String login;
+    public DriverScreen(BackendControllerTransport backendControllerTransport,BackendController backendController,String login) {
+        this.backendControllerTransport = backendControllerTransport;
+        this.backendController=backendController;
+        this.login=login;
     }
     public void show() {
         Scanner scanner = new Scanner(System.in);
@@ -23,60 +36,154 @@ public class DriverScreen implements Screen {
             System.out.println("---DRIVER MENU---");
             System.out.println("1. View Future Shipments");
             System.out.println("2. View completed Shipments");
-            System.out.println("3. Exit");
+            System.out.println("3. Add inlay");
+            System.out.println("4. view my shift");
+            System.out.println("5. Exit");
             String menuLine = "Choose an option: ";
             String answer=scanner.nextLine();
-
-
-
         }
     }
-
-    public String getValidInputOptions(Scanner scanner, String menuLine, List<String> validOptions) {
-        while (true) {
-            System.out.print(menuLine);
-            String input = scanner.nextLine();
-            if (validOptions.contains(input)) {
-                return input;
-            } else {
-                System.out.println("Invalid option. Please try again.");
+    private boolean processSelection(String selection) {
+        switch (selection) {
+            case "1" -> {
+                getTransportMapFuture();
+                return  false;
             }
+            case "2" -> {
+                getTransportMapComplited();
+                return  false;
+            }
+            case "3" -> {
+                Addinlay();
+                return  false;
+            }
+            case "4" -> {
+                ViewMyShift();
+                return  false;
+            }
+            case "5"->{
+                logout();
+                return  true;
+            }
+            default -> System.out.println("Unexpected value: " + selection);
+        };
+        return false;
+    }
+    public void getTransportMapFuture(){
+        try {
+
+            List<TransportModel> transportModelList=backendControllerTransport.getTransportForWorkers(login);
+            System.out.println("the transports");
+            for (TransportModel transportModel:transportModelList){
+                if(transportModel.getDateTime().isAfter(LocalDateTime.now())){
+                    System.out.println(transportModel.toString());
+                }
+            }
+        }catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    public void getTransportMapComplited(){
+        try {
+
+            List<TransportModel> transportModelList=backendControllerTransport.getTransportForWorkers(login);
+            System.out.println("the transports");
+            for (TransportModel transportModel:transportModelList){
+                if(transportModel.getDateTime().isBefore(LocalDateTime.now())){
+                    System.out.println(transportModel.toString());
+                }
+            }
+        }catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    public  void Addinlay(){
+        Date date=getDateDay();
+        if(date==null){
+            return;
+        }
+
+        ShiftBL.shiftType type=getShiftBL();
+        if(type==null){
+            return;
+        }
+        try{
+            backendController.addInlay(date, type, login);
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public void ViewMyShift(){
+        try {
+            Date date=getDateDay();
+            if(date==null){
+                return;
+            }
+            ShiftBL.shiftType type=getShiftBL();
+            if(type==null){
+                return;
+            }
+            ShiftModel shiftModel = backendController.ViewShift(login, date, type);
+            System.out.println(shiftModel.toString());
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+
         }
     }
 
-    public String getValidInputSize(Scanner scanner, String menuLine, int size) {
-        while (true) {
-            System.out.print(menuLine);
-            String input = scanner.nextLine();
-            if (input.equalsIgnoreCase("back")) {
+    public  void logout(){
+        try{
+            WorkerModel w= backendController.logout(login);
+            System.out.println(w.getName()+" logout successful");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public Date getDateDay(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("what is the date");
+        System.out.println("format dd/MM/yyyy");
+        Date date;
+        try{
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            String input = scanner.nextLine(); // read full line including spaces
+            date = sdf.parse(input);
+        } catch (Exception e){
+            System.out.println("illegal date");
+            return  null;
+        }
+        return date;
+    }
+    public ShiftBL.shiftType getShiftBL(){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("whichShift?\n1 - day shift\n2- night shift");
+        ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
+        if(type == null){
+            System.out.println("illegal choice");
+        }
+        return type;
+    }
+    private LicenseType parseLicenseType(String type) {
+        switch (type.toUpperCase()) {
+            case "A":
+                return LicenseType.A;
+            case "B":
+                return LicenseType.B;
+            case "C":
+                return LicenseType.C; // תיקון כאן
+            case "D":
+                return LicenseType.D;
+            default:
                 return null;
-            }
-            if (input.matches("\\d+") && Integer.parseInt(input) <= size) {
-                return input;
-            } else {
-                System.out.println("Invalid option. Please try again.");
-            }
         }
     }
-
-    public void shipmentInfo(TransportModel shipment) {
-        System.out.println("Shipment date-time " + shipment.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-        System.out.println("Truck plate: " + shipment.getTruck());
-        System.out.println("Origin site: " + shipment.getSource().getAddress());
-        System.out.println("Weight leaving: " + shipment.getShipmentWeight() + "kg");
-        System.out.println("Destinations:");
-        for (TransportDocumentModel destination : shipment.getDestinations()) {
-            System.out.println("- " + destination.getDestination().getAddress());
-            System.out.println("  Items:");
-            for (ItemModel item : destination.getItems().keySet()) {
-                int quantity = destination.getItems().get(item.getName());
-                double singleWeight = item.getWeight();
-                double totalWeight = singleWeight * quantity;
-                System.out.printf("  - %s | Quantity: %d | Single Item Weight: %.2f | Total Weight: %.2f%n",
-                        item.getName(), quantity, singleWeight, totalWeight);
-            }
-        }
+    private ShiftBL.shiftType parseShiftType(String type) {
+        if (type.equals("1"))
+            return ShiftBL.shiftType.Day;
+        else if (type.equals("2"))
+            return ShiftBL.shiftType.Night;
+        else
+            return null;
     }
-
 
 }

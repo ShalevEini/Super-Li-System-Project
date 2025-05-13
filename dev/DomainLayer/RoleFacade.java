@@ -44,6 +44,8 @@ public class RoleFacade {
         roles.put("storekeeper",new RoleBL("storekeeper"));
         roles.put("cashier",new RoleBL("cashier"));
         roles.put("Transport worker",new RoleBL("Transport worker"));
+        roles.put("ShipmentManager",new RoleBL("ShipmentManager"));
+
     }
     public void LoadRoles() {
         try {

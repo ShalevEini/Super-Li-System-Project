@@ -1,14 +1,23 @@
 package PresentationLayer.ShipmentsPL;
 
+import DomainLayer.ShiftBL;
 import DomainLayer.ShipmentsBL.TruckBL;
+import DomainLayer.Worker;
 import General.LicenseType;
+import PresentationLayer.WorkerModel;
 import Service.Result;
 import Service.ServiceFactory;
 import Service.TransportService.ItemSL;
 import Service.TransportService.SiteSL;
+import Service.TransportService.TransportSL;
 import Service.TransportService.TruckSL;
+import Service.WorkerSL;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 public class BackendControllerTransport {
     private ServiceFactory serviceFactory;
@@ -78,6 +87,136 @@ public class BackendControllerTransport {
         }
         return new ItemModel(ItemBLResult.getData());
     }
+    public boolean canRemove(String id, Date date, ShiftBL.shiftType type){
+        Result<Boolean> isGood=serviceFactory.getTransportService().canRemove(id,date,type);
+        if(isGood.getErrorMessage()!=null){
+            throw  new RuntimeException(isGood.getErrorMessage());
+        }
+        return isGood.getData();
+    }
+    public List<WorkerModel> getAvailableWorker(String branch, LocalDateTime date, ShiftBL.shiftType type, String Truck){
+        Result<List<WorkerSL>> result=serviceFactory.getTransportService().getAvailableWorker(branch,date,type,Truck);
+        if(result.getErrorMessage()!=null){
+            throw  new RuntimeException(result.getErrorMessage());
+        }
+        List<WorkerModel> workers =new ArrayList<>();
+        for (WorkerSL worker : result.getData()) {
+            workers.add(new WorkerModel(worker));
+        }
+        return workers;
+    }
+    public List<TruckModel> getAvailableTruck(LocalDateTime date,ShiftBL.shiftType type,Map<String, Map<String,Integer>> products){
+        Result<List<TruckSL>> result=serviceFactory.getTransportService().getAvailableTruck(date,type,products);
+        if(result.getErrorMessage()!=null){
+            throw  new RuntimeException(result.getErrorMessage());
+        }
+        List<TruckModel> trucks =new ArrayList<>();
+        for (TruckSL worker : result.getData()) {
+            trucks.add(new TruckModel(worker));
+        }
+        return trucks;
+    }
+    public boolean getAvilableWorker(LocalDateTime date,ShiftBL.shiftType type,String workerId,String truck){
+        Result<Boolean> isGood=serviceFactory.getTransportService().getAvilableWorker(date, type, workerId, truck);
+        if(isGood.getErrorMessage()!=null){
+            throw  new RuntimeException(isGood.getErrorMessage());
+        }
+        return isGood.getData();
+    }
+    public boolean canUseTheTruck(String truck,LocalDateTime date,ShiftBL.shiftType type,Map<String,Map<String,Integer>> product){
+        Result<Boolean> isGood=serviceFactory.getTransportService().canUseTheTruck(truck, date, type, product);
+        if(isGood.getErrorMessage()!=null){
+            throw  new RuntimeException(isGood.getErrorMessage());
+        }
+        return isGood.getData();
+    }
+    public TransportModel addTransport(ShiftBL.shiftType type, LocalDateTime date
+            , String truckLicensePlate, String driverID, Map<String, Map<String,Integer>>destinations, String site){
+        Result<TransportSL> result=serviceFactory.getTransportService().addTransport(type, date,
+                truckLicensePlate, driverID, destinations, site);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return new TransportModel(result.getData());
+
+    }
+    public TransportModel removeTransport(String workerId, LocalDateTime localDateTime,
+                                          String truckLicensePlate, ShiftBL.shiftType type){
+        Result<TransportSL> result=serviceFactory.getTransportService().removeTransport(workerId,localDateTime,truckLicensePlate
+        ,type);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return new TransportModel(result.getData());
+    }
+    public List<TransportModel> getTransportMap(){
+        Result<List<TransportSL>> listResult=serviceFactory.getTransportService().getTransportMap();
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        List<TransportModel> transportModelList=new ArrayList<>();
+        for (TransportSL transportSL:listResult.getData()){
+            transportModelList.add(new TransportModel(transportSL));
+        }
+        return transportModelList;
+    }
+    public List<TransportModel> getTransportForWorkers(String id){
+        Result<List<TransportSL>> listResult=serviceFactory.getTransportService().getTransportList(id);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        List<TransportModel> transportModelList=new ArrayList<>();
+        for (TransportSL transportSL:listResult.getData()){
+            transportModelList.add(new TransportModel(transportSL));
+        }
+        return transportModelList;
+    }
+    public TransportModel findTransport(String workerId, LocalDateTime localDateTime,
+                                              String truckLicensePlate, ShiftBL.shiftType type){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().findTransport(workerId, localDateTime, truckLicensePlate, type);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+
+        return new TransportModel(listResult.getData());
+    }
+    public TransportModel addTransportItem(Integer num,String Product,String workerId,String Branch
+            ,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().addTransportItem(num, Product, workerId, Branch
+                , localDateTime, truckLicensePlate, type);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        return new TransportModel(listResult.getData());
+    }
+    public  TransportModel removeTransportItem(Integer num,String Product,String workerId,String Branch
+            ,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().removeTransportItem(num, Product, workerId, Branch
+                , localDateTime, truckLicensePlate, type);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        return new TransportModel(listResult.getData());
+    }
+    public TransportModel changeDriver(String workerId, LocalDateTime localDateTime
+            , String truckLicensePlate, ShiftBL.shiftType type,String newDriver){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().changeDriver(workerId,localDateTime
+                ,truckLicensePlate,type,newDriver);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        return new TransportModel(listResult.getData());
+    }
+    public TransportModel changeTruck(String workerId, LocalDateTime localDateTime
+            , String truckLicensePlate, ShiftBL.shiftType type,String newTruck){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().changeTruck(workerId,localDateTime
+                ,truckLicensePlate,type,newTruck);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+        return new TransportModel(listResult.getData());
+    }
+
 
 
 

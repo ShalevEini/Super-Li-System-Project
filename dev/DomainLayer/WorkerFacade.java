@@ -1,6 +1,7 @@
 package DomainLayer;
 
 import DataAccessLayer.*;
+import General.LicenseType;
 
 import javax.management.relation.Role;
 import java.text.SimpleDateFormat;
@@ -217,11 +218,34 @@ public class WorkerFacade {
         }
 
         if(role.equals("HR")){
-            w.setAuthority(Authority.HR);
+            if(!w.getAuthority().equals(Authority.ShipmentManager)){
+                w.setAuthority(Authority.HR);
+            }
         }
-        if(role.equals("Shift manager")){
+        if(role.equals("ShipmentManager")){
             if(!w.getAuthority().equals(Authority.HR)){
-                w.setAuthority(Authority.ShiftManager);
+                w.setAuthority(Authority.ShipmentManager);
+            }
+        }
+
+        if(role.equals("Shift manager")){
+            if(!w.getAuthority().equals(Authority.HR)&& !w.getAuthority().equals(Authority.ShipmentManager)){
+                if(w.getAuthority().equals(Authority.Driver)|| (w.getAuthority().equals(Authority.DriverAndShiftManager))){
+                    w.setAuthority(Authority.DriverAndShiftManager);
+                }
+                else{
+                    w.setAuthority(Authority.ShiftManager);
+                }
+            }
+        }
+        if(role.equals("Transport worker")){
+            if(!w.getAuthority().equals(Authority.HR)&& !w.getAuthority().equals(Authority.ShipmentManager)){
+                if(w.getAuthority().equals(Authority.ShiftManager)|| (w.getAuthority().equals(Authority.DriverAndShiftManager))){
+                    w.setAuthority(Authority.DriverAndShiftManager);
+                }
+                else{
+                    w.setAuthority(Authority.Driver);
+                }
             }
         }
 
@@ -280,6 +304,12 @@ public class WorkerFacade {
         }
         return  w;
     }
+
+    public void addLicence(List<LicenseType> list,String workerId){
+        Worker w= workers.get(workerId);
+        w.setLicenseTypes(list);
+
+    }
     public void CreateExapmle(){
         CreateShiftManager();
         CreateWorker();
@@ -301,6 +331,13 @@ public class WorkerFacade {
         Worker w=new Worker("1","HR",b,"treasure solider","Gedera","1",
                 1000,"Full job",CreateDate(),roles,"1");
         workers.put("1",w);
+        List<RoleBL> roles1=new LinkedList<>();
+        RoleBL role1= roleFacade.getRole("ShipmentManager");
+         roles1.add(role1);
+
+        Worker w1=new Worker("0","ShipmentManager",b,"treasure solider","Gedera","1",
+                1000,"Full job",CreateDate(),roles1,"0");
+        workers.put("0",w1);
 
     }
     public void CreateShiftManager(){
@@ -392,7 +429,7 @@ public class WorkerFacade {
                 }
                 BranchBL b=branchFacade.getBranch(w.getBranchName());
                 Worker worker=new Worker(w,b);
-                System.out.println(worker.getId()+","+worker.isFire());
+//                System.out.println(worker.getId()+","+worker.isFire());
                 worker.setRoles(list);
                 worker.SetAuthority(list);
                 workers.put(w.getId(),worker);
@@ -401,6 +438,7 @@ public class WorkerFacade {
             throw new RuntimeException(e.getMessage());
         }
     }
+
 
 
 }

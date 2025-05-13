@@ -85,5 +85,14 @@ public class WorkerModel {
         return withoutRole+Roles;
 
     }
+    public boolean isDriver(){
+        for(RoleModel roleModel:roles){
+            if(roleModel.getRoleName().equals("Transport worker"));
+            {
+                return  true;
+            }
+        }
+        return false;
+    }
 
 }

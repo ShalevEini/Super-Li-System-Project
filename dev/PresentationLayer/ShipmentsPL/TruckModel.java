@@ -47,6 +47,14 @@ public class TruckModel {
     public double getMaxWeight() {
         return maxWeight;
     }
-
+    @Override
+    public String toString() {
+        return "TruckModel {" +
+                "licensePlate='" + licensePlate + '\'' +
+                ", model='" + model + '\'' +
+                ", maxWeight=" + maxWeight +
+                ", licensesRequired=" + licensesRequired +
+                '}';
+    }
 
 }

@@ -100,6 +100,10 @@ public class TransportFacade {
 
 
         TransportBL transportBL=new TransportBL(dateTime,truck,workerId,siteBL,documentBLS,weight,type);
+        boolean one=transportBL.oneOfTheDestination(w.getBranch().getName());
+        if(!one){
+            throw new RuntimeException("the driver do not legal");
+        }
         transportMap.add(transportBL);
         return  transportBL;
     }
@@ -130,7 +134,7 @@ public class TransportFacade {
     }
 
 
-    public TransportBL addTransportItem(String Branch,Integer num,String site,String Product,String workerId,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
+    public TransportBL addTransportItem(String Branch,Integer num,String Product,String workerId,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
         if(isDateInPast(localDateTime)){
             throw  new RuntimeException("the date of the transport is pass you can not delete this transport");
         }
@@ -139,12 +143,11 @@ public class TransportFacade {
             throw new IllegalArgumentException("the transport you are trying to delete is not exist");
         }
         ItemBL itemBL=itemFacade.getItem(Product);
-        SiteBL siteBL=siteFacade.getSite(site);
         BranchBL branchBL=branchFacade.getBranch(Branch);
         transportBL.addProduct(itemBL,num,branchBL);
         return  transportBL;
     }
-    public TransportBL removeTransportItem(Integer num,String site,String Product,String workerId,String Branch,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
+    public TransportBL removeTransportItem(Integer num,String Product,String workerId,String Branch,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
         if(isDateInPast(localDateTime)){
             throw  new RuntimeException("the date of the transport is pass you can not delete this transport");
         }
@@ -153,7 +156,6 @@ public class TransportFacade {
             throw new IllegalArgumentException("the transport you are trying to delete is not exist");
         }
         ItemBL itemBL=itemFacade.getItem(Product);
-        SiteBL siteBL=siteFacade.getSite(site);
         BranchBL branchBL=branchFacade.getBranch(Branch);
         transportBL.removeItem(itemBL,num,branchBL);
         return  transportBL;
@@ -180,17 +182,21 @@ public class TransportFacade {
         }
         return transportBLList2;
     }
-    public List<TruckBL> getAvailableTruck(LocalDateTime date,ShiftBL.shiftType type){
+    public List<TruckBL> getAvailableTruck(LocalDateTime date,ShiftBL.shiftType type,Map<String,Map<String,Integer>> products){
         List<TruckBL> truckBLS=new ArrayList<>();
         List<TruckBL> truckBLS1=truckFacade.getTruck();
+        double weight=getWeight(products);
         for(TruckBL truckBL:truckBLS1){
             boolean isGood=getAvilableTruck(date,type,truckBL.getLicenseNumber());
             if(isGood){
-                truckBLS.add(truckBL);
+                if(truckBL.getMaxWeight()>=weight){
+                    truckBLS.add(truckBL);
+                }
             }
         }
         return truckBLS;
     }
+
     public List<Worker> getAvailableWorker(String branch,LocalDateTime date,ShiftBL.shiftType type,String Truck){
         List<Worker> workers=new ArrayList<>();
         List<Worker> workerList=workerFacade.getAllWorkersInTheBranch(branch);
@@ -231,7 +237,7 @@ public class TransportFacade {
         transportBL.setTruckLicensePlate(truckLicensePlate);
         return  transportBL;
     }
-    public TransportBL changeDriver(String workerId, String branchName, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type,String newDriver){
+    public TransportBL changeDriver(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type,String newDriver){
         if(isDateInPast(localDateTime)){
             throw  new RuntimeException("the date of the transport is pass you can not delete this transport");
         }
@@ -243,9 +249,32 @@ public class TransportFacade {
         if(!isFree){
             throw  new RuntimeException("the truck is not free");
         }
+        Worker w=workerFacade.getWorker(workerId);
+        boolean one=transportBL.oneOfTheDestination(w.getBranch().getName());
+        if(!one){
+            throw new RuntimeException("the driver do not belong to any of the branches");
+        }
         transportBL.setDriverID(workerId);
         return  transportBL;
     }
+    public  boolean canRemove(String DriverId,ShiftBL.shiftType type,LocalDateTime dateTime){
+        for(TransportBL transportBL:transportMap){
+            if(transportBL.getDateTime().equals(dateTime)&&
+            transportBL.getDriverName().equals(DriverId)&&
+            transportBL.getShiftType().equals(type)){
+                return  false;
+            }
+        }
+        return true;
+    }
+    public boolean canUseTheTruck(String truck,LocalDateTime date,ShiftBL.shiftType type,Map<String,Map<String,Integer>> product){
+        boolean isFree=getAvilableTruck(date,type,truck);
+        double weight=getWeight(product);
+        TruckBL truckBL=truckFacade.getTruck(truck);
+        boolean canhold=weight<=truckBL.getMaxWeight();
+        return isFree&& canhold;
+    }
+
 
 
 

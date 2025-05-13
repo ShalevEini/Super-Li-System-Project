@@ -76,13 +76,21 @@ public class TransportDocumentModel {
         return weightDiff;
     }
 
-    public int getItemQuantities(String itemName) {
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Destination: ").append(destination.getBranchName()).append("\n");
+        sb.append("Items:\n");
         for (Map.Entry<ItemModel, Integer> entry : items.entrySet()) {
             ItemModel item = entry.getKey();
-            if (item.getName().equals(itemName)) {
-                return entry.getValue();
-            }
+            int quantity = entry.getValue();
+            sb.append("  - ").append(item.getName())
+                    .append(" (Weight per item: ").append(item.getWeight())
+                    .append(" kg, Quantity: ").append(quantity)
+                    .append(", Total: ").append(item.getWeight() * quantity).append(" kg)\n");
         }
-        return 0;
+        sb.append("Total Weight: ").append(getItemTotalWeight()).append(" kg\n");
+        return sb.toString();
     }
 }

@@ -107,6 +107,27 @@ public class TransportModel {
     public void setTruck(String truck) {
         this.truckLicensePlate = truck;
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== Transport Details ===\n");
+        sb.append("Date & Time: ").append(dateTime).append("\n");
+        sb.append("Truck License Plate: ").append(truckLicensePlate).append("\n");
+        sb.append("Driver: ").append(driverName).append("\n");
+        sb.append("Source Site: ").append(source.getAddress()).append("\n");
+        sb.append("Shift Type: ").append(shiftType != null ? shiftType.name() : "N/A").append("\n");
+        sb.append("Total Shipment Weight: ").append(getShipmentWeight()).append(" kg\n");
+        sb.append("Destinations:\n");
+
+        for (TransportDocumentModel doc : destinations) {
+            sb.append(doc.toString()).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+
 }
 
 //    public String toString() {

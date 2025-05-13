@@ -1,7 +1,10 @@
 package PresentationLayer;
 import DomainLayer.ShiftBL;
+import General.LicenseType;
 import PresentationLayer.Screens.DriverScreen;
+import PresentationLayer.Screens.DriverShiftManagerScreen;
 import PresentationLayer.Screens.ShipmentManagerScreen;
+import PresentationLayer.ShipmentsPL.BackendControllerTransport;
 import PresentationLayer.WorkersModels.ShipmentManagerModel;
 import Service.ServiceFactory;
 
@@ -12,10 +15,14 @@ import java.io.FileNotFoundException;
 import java.text.DateFormat;
 
 public class AuthorityScreen {
-    private BackendController controller=new BackendController(new ServiceFactory());
+    private BackendController controller;
+    private  BackendControllerTransport controllerTransport;
     private String LoginId;
     private boolean isLoad=false;
     public AuthorityScreen() {
+        ServiceFactory serviceFactory=new ServiceFactory();
+        this.controller=new BackendController(serviceFactory);
+        this.controllerTransport=new BackendControllerTransport(serviceFactory);
     }
     public void LoadData(){
         if(!isLoad){
@@ -63,6 +70,7 @@ public class AuthorityScreen {
         }
     }
     public void whichAuthority(AuthorityModel Authority){
+
         switch(Authority){
             case HR -> {
                 HRScreen();
@@ -72,11 +80,14 @@ public class AuthorityScreen {
             }
             case ShipmentManager ->
             {
-                new ShipmentManagerScreen().show();
+                new ShipmentManagerScreen(controllerTransport,controller,LoginId).show();
                 break;
             }
             case Driver ->{
-                new DriverScreen().show();
+                new DriverScreen(controllerTransport,controller,LoginId).show();
+            }
+            case DriverAndShiftManager ->{
+                new DriverShiftManagerScreen(controllerTransport,controller,LoginId).show();
             }
             default -> {
                 WorkerScreen();
@@ -447,7 +458,14 @@ public class AuthorityScreen {
                     }
                     System.out.println("id of worker to remove from shift");
                     String id = scanner.nextLine();
-                    controller.removeWorkerFromShift(date, type, branch, id);
+                    boolean canRemove= controllerTransport.canRemove(id,date,type);
+                    if(canRemove){
+                        controller.removeWorkerFromShift(date, type, branch, id);
+
+                    }
+                    else {
+                        System.out.println("you can not remove worker because he have transport");
+                    }
                 } catch (Exception e){
                     System.out.println(e.getMessage());
                 }
@@ -649,16 +667,22 @@ public class AuthorityScreen {
         List<String> roles=controller.getAllTheRoles();
         List<String> WorkerRoles=new ArrayList<>();
         System.out.println("these are the roles:");
-        for(String role:roles){
-            if(!role.equals("HR")){
-                System.out.println(role);
-            }
-
-        }
+//        for(String role:roles){
+//            if(!role.equals("HR")){
+//                System.out.println(role);
+//            }
+//
+//        }
+        boolean Transport=false;
+        List<LicenseType> licenseTypes=new ArrayList<>();
         boolean stop =false;
         while(!stop){
             System.out.println("enter role if you want to stop write stop");
+
             String role = scanner.nextLine();
+            if(role.equals("Transport worker")){
+                licenseTypes=getLicense();
+            }
             if(role.equals("HR")){
                 System.out.println("you can not be HR");
             }
@@ -680,7 +704,27 @@ public class AuthorityScreen {
 
             }
         }
-        return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password);
+        return controller.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,WorkerRoles,password,licenseTypes);
+    }
+    public List<LicenseType> getLicense(){
+        Scanner scanner=new Scanner(System.in);
+        List<LicenseType> licenses = new ArrayList<>();
+
+        while(true){
+            System.out.println("Enter license types (A/B/C/D), one per line. Type 'done' to finish:");
+            System.out.print("License type: ");
+            String input = scanner.nextLine();
+            if (input.equalsIgnoreCase("done")) {
+                break;
+            }
+            LicenseType licenseType = parseLicenseType(input);
+            if (licenseType == null) {
+                System.out.println("Invalid license type. Please enter A, B, C, or D.");
+            } else {
+                licenses.add(licenseType);
+            }
+        }
+        return licenses;
     }
     public WorkerModel AddWorkerRole(){
         Scanner scanner = new Scanner(System.in);
@@ -699,10 +743,15 @@ public class AuthorityScreen {
         }
         System.out.println("write which role you want to add");
         String role = scanner.nextLine();
+        List<LicenseType> list11=new ArrayList<>();
+        if(role.equals("Transport worker")){
+            list11=getLicense();
+        }
         if(role.equals("HR")){
             throw new RuntimeException("you can not be HR");
         }
-        WorkerModel w=controller.addWorkerRole(role,id);
+
+        WorkerModel w=controller.addWorkerRole(role,id,list11);
         return  w;
     }
     public RoleModel AddRole(){
@@ -793,5 +842,19 @@ public class AuthorityScreen {
             }
         }
         return isExist;
+    }
+    private LicenseType parseLicenseType(String type) {
+        switch (type.toUpperCase()) {
+            case "A":
+                return LicenseType.A;
+            case "B":
+                return LicenseType.B;
+            case "C":
+                return LicenseType.C; // תיקון כאן
+            case "D":
+                return LicenseType.D;
+            default:
+                return null;
+        }
     }
 }

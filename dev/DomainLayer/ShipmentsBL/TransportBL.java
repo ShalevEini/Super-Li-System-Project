@@ -144,5 +144,13 @@ public class TransportBL {
         shipmentWeight=shipmentWeight-itemBL.getWeight()*num;
 
     }
+    public boolean oneOfTheDestination(String branch){
+        for(TransportDocumentBL transportDocumentBL:destinations){
+            if(transportDocumentBL.getDestination().getName().equals(branch)){
+                return  true;
+            }
+        }
+        return  false;
+    }
 
 }

@@ -4,6 +4,7 @@ import DomainLayer.Authority;
 import DomainLayer.BranchFacade;
 import DomainLayer.ShiftBL;
 import DomainLayer.Worker;
+import General.LicenseType;
 import Service.*;
 
 import java.util.*;
@@ -23,13 +24,16 @@ public class BackendController {
                 return AuthorityModel.Driver;
             case ShipmentManager:
                 return AuthorityModel.ShipmentManager;
+            case DriverAndShiftManager:
+                return AuthorityModel.DriverAndShiftManager;
             default:
                 return  AuthorityModel.Worker;
         }
     }
     public WorkerModel addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
-                                      String bank_Number, double salary, String terms_of_employment, List<String> roles, String password){
-        Result<WorkerSL> result=serviceFactory.getWorkerService().addWorker(id, name, branch, bank_Name, bank_Branch, bank_Number, salary, terms_of_employment, roles, password);
+                                 String bank_Number, double salary, String terms_of_employment, List<String> roles, String password, List<LicenseType> list){
+        Result<WorkerSL> result=serviceFactory.getWorkerService().addWorker(id, name, branch, bank_Name, bank_Branch, bank_Number, salary,
+                terms_of_employment, roles, password,list);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
@@ -69,8 +73,8 @@ public class BackendController {
         }
         return new WorkerModel(result.getData());
     }
-    public WorkerModel addWorkerRole(String role, String workerID){
-        Result<WorkerSL> result=serviceFactory.getWorkerService().addWorkerRole(role, workerID);
+    public WorkerModel addWorkerRole(String role, String workerID,List<LicenseType> licenseTypeList){
+        Result<WorkerSL> result=serviceFactory.getWorkerService().addWorkerRole(role, workerID,licenseTypeList);
         if(result.getErrorMessage()!=null){
             throw new RuntimeException(result.getErrorMessage());
         }
@@ -230,6 +234,13 @@ public class BackendController {
             workers.add(new WorkerModel(worker));
         }
         return workers;
+    }
+    public  boolean isThereIsStoreKeeper(String branch,Date date,ShiftBL.shiftType type) {
+        Result<Boolean> result = serviceFactory.getShiftService().isThereIsStoreKeeper(branch, date, type);
+        if (result.getErrorMessage() != null) {
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return result.getData();
     }
 
     //////transportModel

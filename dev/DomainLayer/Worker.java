@@ -198,13 +198,47 @@ public class Worker {
         boolean isJob=false;
 
         for (RoleBL role : roles1) {
+//            System.out.println(role.getName()+","+id);
             if(role.getName().equals("Shift manager")) {
-                authority=Authority.ShiftManager;
+                if (authority != null) {
+
+                    if(authority.equals(Authority.Driver)){
+                        authority=Authority.DriverAndShiftManager;
+                    }else {
+                        authority=Authority.ShiftManager;
+                    }
+                }
+
+                else {
+                    authority=Authority.ShiftManager;
+                }
                 isJob=true;
-                break;
+            }
+            if(role.getName().equals("Transport worker"))
+            {
+                if(authority!=null){
+                    if(authority.equals(Authority.ShiftManager)){
+                        authority=Authority.DriverAndShiftManager;
+                    }else {
+                        authority=Authority.Driver;
+
+                    }
+                }
+
+                else {
+                    authority=Authority.Driver;
+                }
+                isJob=true;
             }
             if(role.getName().equals("HR")) {
                 authority=Authority.HR;
+                isJob=true;
+                break;
+            }
+            if(role.getName().equals("ShipmentManager")){
+                System.out.println(role.getName()+","+id);
+
+                authority=Authority.ShipmentManager;
                 isJob=true;
                 break;
             }

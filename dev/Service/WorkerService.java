@@ -1,6 +1,7 @@
 package Service;
 
 import DomainLayer.*;
+import General.LicenseType;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -16,10 +17,13 @@ public class WorkerService {
         this.branchFacade=workerFacade.getBranchFacade();
     }
      public Result<WorkerSL> addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
-                             String bank_Number, double salary, String terms_of_employment, List<String> roles, String password) {
+                                       String bank_Number, double salary, String terms_of_employment, List<String> roles, String password, List<LicenseType> list) {
         try {
             Worker WorkerBL=workerFacade.addWorker(id,name,branch,bank_Name,bank_Branch,bank_Number,salary,terms_of_employment,roles,password);
             WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            if(!list.isEmpty()){
+                workerFacade.addLicence(list,id);
+            }
             return new Result<>(WorkerSL);
         }catch (Exception e){
             Result<WorkerSL> result=new Result<>(e.getMessage());
@@ -78,10 +82,13 @@ public class WorkerService {
             return result;
         }
     }
-    public Result<WorkerSL> addWorkerRole(String role, String workerID){
+    public Result<WorkerSL> addWorkerRole(String role, String workerID,List<LicenseType> list){
         try {
             Worker WorkerBL=workerFacade.addWorkerRole(role,workerID);
             WorkerSL WorkerSL=new WorkerSL(WorkerBL);
+            if(!list.isEmpty()){
+                workerFacade.addLicence(list,workerID);
+            }
             return new Result<>(WorkerSL);
         }catch (Exception e){
             Result<WorkerSL> result=new Result<>(e.getMessage());
@@ -116,6 +123,12 @@ public class WorkerService {
                 return  AuthoritySL.HR;
             case ShiftManager:
                 return AuthoritySL.ShiftManager;
+            case ShipmentManager:
+                return AuthoritySL.ShipmentManager;
+            case DriverAndShiftManager:
+                return AuthoritySL.DriverAndShiftManager;
+            case Driver:
+                return AuthoritySL.Driver;
             default:
                 return  AuthoritySL.Worker;
         }
@@ -160,7 +173,7 @@ public class WorkerService {
         try {
             workerFacade.LoadDefultData();
         }catch (Exception e){
-
+            System.out.println(e.getMessage());
         }
     }
     public void LoadData(){
