@@ -104,6 +104,14 @@ public class TransportFacade {
             throw new RuntimeException("the truck is no free");
         }
         SiteBL siteBL=siteFacade.getSite(site);
+        String branchOr= branchFacade.getBranchByAddress(site);
+        if(branchOr!=null){
+            Date date = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+            boolean isStoreKeeper= shiftFacade.isThereIsStoreKeeper(branchOr,date,type);
+            if(!isStoreKeeper){
+                throw  new RuntimeException("there is no storekeeper in the source");
+            }
+        }
         List<TransportDocumentBL> documentBLS=getTransportDocumentBL(product);
         double weight=getWeight(product);
         if(weight>truckBL.getMaxWeight()){
@@ -111,13 +119,32 @@ public class TransportFacade {
         }
 
 
-        TransportBL transportBL=new TransportBL(dateTime,truck,workerId,siteBL,documentBLS,weight,type);
-        boolean one=transportBL.oneOfTheDestination(w.getBranch().getName());
-        if(!one){
-            throw new RuntimeException("the driver do not legal");
+        boolean one=oneOfTheDestination(w.getBranch().getName(),documentBLS);
+        if(  branchOr==null ){
+            if(!one){
+                throw new RuntimeException("the driver do not legal2");
+            }
+        }else{
+            if(!branchOr.equals(w.getBranch().getName())){
+                if(!one){
+                    throw new RuntimeException("the driver do not legal1");
+                }
+            }
         }
+
+        TransportBL transportBL=new TransportBL(dateTime,truck,workerId,siteBL,documentBLS,weight,type);
         transportMap.add(transportBL);
         return  transportBL;
+    }
+    public boolean oneOfTheDestination(String branch,List<TransportDocumentBL>destinations){
+        for(TransportDocumentBL transportDocumentBL:destinations){
+            System.out.println(transportDocumentBL.getDestination().getName());
+            if(transportDocumentBL.getDestination().getName().equals(branch)){
+                return  true;
+            }
+        }
+
+        return  false;
     }
     /////// now we find transport
     public TransportBL findTransport(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type) {

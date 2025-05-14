@@ -1,5 +1,6 @@
 package PresentationLayer;
 import DomainLayer.ShiftBL;
+import DomainLayer.ShipmentsBL.SiteBL;
 import General.LicenseType;
 import PresentationLayer.Screens.DriverScreen;
 import PresentationLayer.Screens.DriverShiftManagerScreen;
@@ -299,6 +300,7 @@ public class AuthorityScreen {
                     BranchModel w= AddBranch();
                     System.out.println(w.getBranchName()+" Added Branch successful");
                 }catch (Exception e){
+
                     System.out.println(e.getMessage());
                 }
             } else if(actionNumber.equals("8")){
@@ -770,8 +772,20 @@ public class AuthorityScreen {
         String name = scanner.nextLine();
         System.out.println("Enter Address");
         String Address = scanner.nextLine();
-        return controller.addBranch(name,Address);
+        System.out.println("Enter the phone of the connection man");
+        String phone = scanner.nextLine();
+        System.out.println("Enter the name of the connection man");
+        String ManName = scanner.nextLine();
+        controllerTransport.addSite(Address,phone,ManName);
+        try {
+            return controller.addBranch(name,Address);
+
+        }catch (Exception e){
+            controllerTransport.removeSite(Address);
+            throw new RuntimeException(e.getMessage());
+        }
     }
+
     public Date getDate(){
         Scanner scanner = new Scanner(System.in);
         System.out.println("what is the date");

@@ -3,9 +3,7 @@ package DomainLayer;
 import DataAccessLayer.BranchController;
 import DataAccessLayer.BranchDAO;
 
-import java.util.Dictionary;
-import java.util.Hashtable;
-import java.util.List;
+import java.util.*;
 
 public class BranchFacade {
     private Dictionary<String, BranchBL> branches;
@@ -50,5 +48,16 @@ public class BranchFacade {
     }
     public void DeleteAllTheDate(){
         branchController.deleteAllFromTable();
+    }
+    public String getBranchByAddress(String address){
+        Enumeration<String> keys = branches.keys();
+        while (keys.hasMoreElements()) {
+            String key = keys.nextElement();
+            BranchBL value = branches.get(key);
+            if(value.getAddress().equals(address)){
+                return value.getName();
+            }
+        }
+        return  null;
     }
 }

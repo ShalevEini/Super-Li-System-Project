@@ -176,12 +176,18 @@ public class ShipmentManagerScreen implements Screen {
                 System.out.println("enter the branch name");
                 String branch = scanner.nextLine();
                 Date result = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
-                boolean isStorekeeper= backendController.isThereIsStoreKeeper(branch,result,type1);
-                if(!isStorekeeper){
-                    System.out.println("you do not have storekeeper in this branch in this shift " +
-                            "so you can not put transport in this branch");
+                try{
+                    boolean isStorekeeper= backendController.isThereIsStoreKeeper(branch,result,type1);
+                    if(!isStorekeeper){
+                        System.out.println("you do not have storekeeper in this branch in this shift " +
+                                "so you can not put transport in this branch");
+                        continue;
+                    }
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
                     continue;
                 }
+
                 Map<String, Integer> produ = new HashMap<>();
                 while (true) {
                     System.out.println("enter the item name");
@@ -228,7 +234,7 @@ public class ShipmentManagerScreen implements Screen {
                 String workerID = scanner.nextLine();
                 boolean canUse = backendControllerTransport.getAvilableWorker(dateTime, type1, workerID, truck);
                 if (!canUse) {
-                    System.out.println("the truck is ileagal");
+                    System.out.println("the worker is ileagal");
                 } else {
                     worker = workerID;
                     break;
