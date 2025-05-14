@@ -227,9 +227,30 @@ public class ShipmentManagerScreen implements Screen {
                     break;
                 }
             }
-            System.out.println("enter the name of the source");
-            String site=scanner.nextLine();
-            String b= backendController.getBranchAddress(site);
+            String site="";
+            String b=null;
+            while (true){
+                System.out.println("enter the name of the source");
+                site=scanner.nextLine();
+                b= backendController.getBranchAddress(site);
+                if(b==null){
+                    break;
+                }else {
+                    try{
+                        Date result = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+                        boolean isStorekeeper= backendController.isThereIsStoreKeeper(b,result,type1);
+                        if(!isStorekeeper){
+                            System.out.println("you do not have storekeeper in this branch in this shift " +
+                                    "so you can not put transport in this branch 11");
+                        }else {
+                            break;
+                        }
+                    }catch (Exception e){
+                        System.out.println(e.getMessage());
+                    }
+                }
+            }
+
             if (b!=null){
                 branches.add(b);
             }
