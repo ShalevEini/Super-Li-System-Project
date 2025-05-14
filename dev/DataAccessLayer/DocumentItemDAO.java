@@ -14,12 +14,12 @@ public class DocumentItemDAO {
     private boolean isPersist = false;
     private DocumentItemController controller = new DocumentItemController();
 
-    public static final String CN_DRIVER = "driverName";
+    public static final String CN_DRIVER = "driver";
     public static final String CN_ITEM = "item";
     public static final String CN_QUANTITY = "quantity";
     public static final String CN_TRUCK = "truck";
     public static final String CN_WHICH_SHIFT = "whichShift";
-    public static final String CN_DATE = "dateTime";
+    public static final String CN_DATE = "date";
     public static final String CN_BRANCH = "branch";
 
     public DocumentItemDAO(String driverName, String truck, LocalDateTime dateTime,
@@ -53,6 +53,12 @@ public class DocumentItemDAO {
     }
 
     public void setDriverName(String driverName) {
+        try {
+            controller.updateDocumentItemField(this,CN_DRIVER,driverName);
+
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
         this.driverName = driverName;
     }
 
@@ -61,6 +67,12 @@ public class DocumentItemDAO {
     }
 
     public void setTruck(String truck) {
+        try {
+            controller.updateDocumentItemField(this,CN_TRUCK,truck);
+
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
         this.truck = truck;
     }
 
@@ -95,7 +107,10 @@ public class DocumentItemDAO {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
         try {
-            controller.updateDocumentItemQuantity(this);
+            if(isPersist){
+                controller.updateDocumentItemQuantity(this);
+
+            }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }

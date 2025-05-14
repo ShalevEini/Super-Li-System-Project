@@ -27,7 +27,7 @@ public class TransportBL {
 
 
     public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight,ShiftBL.shiftType type) {
-        dao=new TransportDAO(type,dateTime,truckLicensePlate,driver,source.getAddress(),currentWeight);
+        dao=new TransportDAO(type,date,truck,driver,source.getAddress(),currentWeight);
         this.dateTime = date;
         this.truckLicensePlate = truck;
         this.driverID = driver;
@@ -45,6 +45,20 @@ public class TransportBL {
             }
         }
         dao.Persist();
+    }
+    public TransportBL(TransportDAO transportDAO,SiteBL siteBL,List<TransportDocumentBL> documentBLS,double weight,List<DocumentItemDAO> documentItemDAOS){
+        this.dateTime=transportDAO.getDateTime();
+        this.truckLicensePlate=transportDAO.getTruckLicenseNumber();
+        this.driverID=transportDAO.getDriverName();
+        this.source=siteBL;
+        this.destinations=documentBLS;
+        this.shipmentWeight=weight;
+        this.shiftType=transportDAO.getWhichShift();
+        this.documentItemDAOS=documentItemDAOS;
+        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
+            documentItemDAO.AfterPersist();
+        }
+        this.dao=transportDAO;
     }
     /*
     public TransportBL(TransportDAO transportDAO) {
@@ -85,6 +99,9 @@ public class TransportBL {
     }
     public  void setTruckLicensePlate(String licensePlate){
         dao.setTruckLicenseNumber(licensePlate);
+        for (DocumentItemDAO d:documentItemDAOS){
+            d.setTruck(licensePlate);
+        }
         this.truckLicensePlate=licensePlate;
     }
     public void CanDrive(double weight){
@@ -93,7 +110,10 @@ public class TransportBL {
         }
     }
     public  void setDriverID(String DriverID){
-        dao.setDriverName(driverID);
+        dao.setDriverName(DriverID);
+        for (DocumentItemDAO d:documentItemDAOS){
+            d.setDriverName(DriverID);
+        }
         this.driverID=DriverID;
     }
 
@@ -129,7 +149,9 @@ public class TransportBL {
         TransportDocumentBL d = null;
         DocumentItemDAO d1=null;
         for(DocumentItemDAO documentItemDAO:documentItemDAOS){
+            System.out.println(documentItemDAO.getBranch()+","+documentItemDAO.getItem());
             if(documentItemDAO.getBranch().equals(siteBL.getName())&& documentItemDAO.getItem().equals(itemBL.getName())){
+
                 d1=documentItemDAO;
             }
         }
@@ -151,10 +173,12 @@ public class TransportBL {
             int howMuch=d.getNum(itemBL);
             d.AddProduct(itemBL,num);
             if(d1!=null){
-                d1.setQuantity(num);
+                System.out.println(d1.getBranch()+","+d1.getItem());
+
+                d1.setQuantity(d.getNum(itemBL));
             }
         }
-        shipmentWeight=shipmentWeight+itemBL.getWeight()*num;
+        this.shipmentWeight=shipmentWeight+itemBL.getWeight()*num;
         dao.setOverallShipmentWeight(shipmentWeight);
 
     }
@@ -207,8 +231,24 @@ public class TransportBL {
     }
     public boolean oneOfTheDestination(String branch){
         for(TransportDocumentBL transportDocumentBL:destinations){
+            System.out.println(transportDocumentBL.getDestination().getName());
             if(transportDocumentBL.getDestination().getName().equals(branch)){
                 return  true;
+            }
+        }
+        return  false;
+    }
+    public void delete(){
+        dao.delete();
+        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
+            documentItemDAO.delete();
+        }
+
+    }
+    public boolean isInTheDestination(String branch){
+        for(TransportDocumentBL transportDocumentBL:destinations){
+            if(transportDocumentBL.getDestination().getName().equals(branch)){
+                return true;
             }
         }
         return  false;

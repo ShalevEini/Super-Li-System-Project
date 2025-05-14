@@ -62,9 +62,10 @@ public class TransportDAO {
 
     public void setTruckLicenseNumber(String truckLicenseNumber) {
         if(isPersisted){
-            this.truckLicenseNumber = truckLicenseNumber;
             try {
-                controller.updateStringField(this,CN_TRUCK_LICENSE_NUMBER,truckLicenseNumber);
+                controller.updateStringField(this, CN_TRUCK_LICENSE_NUMBER, truckLicenseNumber);
+                this.truckLicenseNumber = truckLicenseNumber;
+
             }catch (Exception e){
                 throw  new RuntimeException(e.getMessage());
             }
@@ -77,9 +78,11 @@ public class TransportDAO {
 
     public void setDriverName(String driverName) {
         if(isPersisted){
-            this.driverName = driverName;
             try {
+                System.out.println(driverName);
                 controller.updateStringField(this,CN_DRIVER_NAME,driverName);
+                this.driverName = driverName;
+
             }catch (Exception e){
                 throw  new RuntimeException(e.getMessage());
             }
@@ -140,6 +143,13 @@ public class TransportDAO {
 
     public void setController(TransportController controller) {
         this.controller = controller;
+    }
+    public void delete(){
+        try {
+            controller.removeTransport(this);
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
     }
 
 }

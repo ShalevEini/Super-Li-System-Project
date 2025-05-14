@@ -43,6 +43,10 @@ public class DriverShiftManagerScreen implements Screen {
             System.out.println("5. Exit");
             String menuLine = "Choose an option: ";
             String answer=scanner.nextLine();
+            boolean isEnd=processSelection(answer);
+            if(isEnd){
+                break;
+            }
         }
     }
     private boolean processSelection(String selection) {
@@ -78,6 +82,7 @@ public class DriverShiftManagerScreen implements Screen {
     }
     public void getTransportMapFuture(){
         try {
+            System.out.println("wfewsgfew");
 
             List<TransportModel> transportModelList=backendControllerTransport.getTransportForWorkers(login);
             System.out.println("the transports");

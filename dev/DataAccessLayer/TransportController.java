@@ -1,5 +1,7 @@
 package DataAccessLayer;
 
+import DomainLayer.ShiftBL;
+
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
@@ -138,6 +140,35 @@ public class TransportController {
             throw new Exception("Database error while updating shipment weight: " + e.getMessage(), e);
         }
     }
+
+    public List<TransportDAO> getAllTransports() throws Exception {
+        List<TransportDAO> transports = new ArrayList<>();
+
+        String sql = "SELECT * FROM " + TABLE_NAME;
+
+        try (Connection conn = DriverManager.getConnection(_connection);
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+                LocalDateTime dateTime = LocalDateTime.parse(rs.getString(TransportDAO.CN_DATE_TIME));
+                ShiftBL.shiftType shift = ShiftBL.shiftType.valueOf(rs.getString(TransportDAO.CN_WHICH_SHIFT));
+                String truckLicense = rs.getString(TransportDAO.CN_TRUCK_LICENSE_NUMBER);
+                String driverName = rs.getString(TransportDAO.CN_DRIVER_NAME);
+                String sourceAddress = rs.getString(TransportDAO.CN_SOURCE_ADDRESS);
+                double weight = rs.getDouble(TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT);
+
+                TransportDAO transport = new TransportDAO(shift, dateTime, truckLicense, driverName, sourceAddress, weight);
+                transports.add(transport);
+            }
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while retrieving transports: " + e.getMessage(), e);
+        }
+
+        return transports;
+    }
+
 
 
 

@@ -129,19 +129,20 @@ public class ShipmentManagerScreen implements Screen {
         return false;
     }
 
-    public LocalDateTime getDate(){
-        Scanner scanner=new Scanner(System.in);
+    public static LocalDateTime getDate() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Enter date and time (format: dd/MM/yyyy HH:mm): ");
         String input = scanner.nextLine();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
         try {
-            LocalDateTime dateTime = LocalDateTime.parse(input, formatter);
-            return dateTime;
+            return LocalDateTime.parse(input, formatter);
         } catch (Exception e) {
             System.out.println("Invalid format. Please use dd/MM/yyyy HH:mm");
             return null;
         }
     }
+
     public ShiftBL.shiftType getShiftBL(){
         Scanner scanner = new Scanner(System.in);
         System.out.println("whichShift?\n1 - day shift\n2- night shift");
@@ -162,6 +163,8 @@ public class ShipmentManagerScreen implements Screen {
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -276,6 +279,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type = parseShiftType(scanner.nextLine());
             if (type == null) {
                 System.out.println("illegal choice");
@@ -472,6 +477,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -496,6 +503,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -529,6 +538,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -562,6 +573,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -591,6 +604,8 @@ public  void RemoveTransport(){
             if (dateTime == null) {
                 return;
             }
+            System.out.println("whichShift?\n1 - day shift\n2- night shift");
+
             ShiftBL.shiftType type1 = parseShiftType(scanner.nextLine());
             if (type1 == null) {
                 System.out.println("illegal choice");
@@ -601,7 +616,7 @@ public  void RemoveTransport(){
 
             System.out.println("enter a Truck");
             String TruckId = scanner.nextLine();
-            System.out.println("enter a new workerId");
+            System.out.println("enter a new truck");
             String NewTruck = scanner.nextLine();
             TransportModel transportModel = backendControllerTransport.changeTruck(workerId,dateTime,TruckId,type1
                     ,NewTruck);

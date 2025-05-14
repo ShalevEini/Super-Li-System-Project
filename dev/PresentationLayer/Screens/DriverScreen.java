@@ -41,6 +41,10 @@ public class DriverScreen implements Screen {
             System.out.println("5. Exit");
             String menuLine = "Choose an option: ";
             String answer=scanner.nextLine();
+            boolean isEnd=processSelection(answer);
+            if(isEnd){
+                break;
+            }
         }
     }
     private boolean processSelection(String selection) {
@@ -73,10 +77,11 @@ public class DriverScreen implements Screen {
         try {
 
             List<TransportModel> transportModelList=backendControllerTransport.getTransportForWorkers(login);
+            System.out.println(transportModelList.size());
             System.out.println("the transports");
             for (TransportModel transportModel:transportModelList){
                 if(transportModel.getDateTime().isAfter(LocalDateTime.now())){
-                    System.out.println(transportModel.toString());
+                    System.out.println(transportModel);
                 }
             }
         }catch (Exception e) {
@@ -85,7 +90,7 @@ public class DriverScreen implements Screen {
     }
     public void getTransportMapComplited(){
         try {
-
+//System.out.println("rftedgrd");
             List<TransportModel> transportModelList=backendControllerTransport.getTransportForWorkers(login);
             System.out.println("the transports");
             for (TransportModel transportModel:transportModelList){

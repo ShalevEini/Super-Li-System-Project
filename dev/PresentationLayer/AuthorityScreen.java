@@ -667,12 +667,12 @@ public class AuthorityScreen {
         List<String> roles=controller.getAllTheRoles();
         List<String> WorkerRoles=new ArrayList<>();
         System.out.println("these are the roles:");
-//        for(String role:roles){
-//            if(!role.equals("HR")){
-//                System.out.println(role);
-//            }
-//
-//        }
+        for(String role:roles){
+            if(!role.equals("HR")){
+                System.out.println(role);
+            }
+
+        }
         boolean Transport=false;
         List<LicenseType> licenseTypes=new ArrayList<>();
         boolean stop =false;

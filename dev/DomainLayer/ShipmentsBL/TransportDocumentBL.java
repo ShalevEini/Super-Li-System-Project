@@ -1,9 +1,6 @@
 package DomainLayer.ShipmentsBL;
 
-import DataAccessLayer.TransportDocumentDAO;
 import DomainLayer.BranchBL;
-import PresentationLayer.ShipmentsPL.ItemModel;
-import PresentationLayer.ShipmentsPL.TransportDocumentModel;
 
 import java.util.HashMap;
 import java.util.Map;

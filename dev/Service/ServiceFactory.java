@@ -27,6 +27,7 @@ public class ServiceFactory {
         this.workerService=new WorkerService(workerFacade);
         ShiftFacade shiftFacade = new ShiftFacade(workerFacade,roleFacade,branchFacade);
         this.shiftService = new ShiftService(shiftFacade);
+        LoadData();
 
         ////==== part2
         SiteFacade siteFacade=new SiteFacade();
@@ -37,7 +38,6 @@ public class ServiceFactory {
         this.siteService=new SiteService(siteFacade);
         this.truckService=new TruckService(truckFacade);
         this.transportService=new TransportService(TransportFacade);
-        LoadData();
     }
     public WorkerService getWorkerService() {
         return workerService;

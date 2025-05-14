@@ -1,5 +1,9 @@
 package DomainLayer.ShipmentsBL;
 
+import DataAccessLayer.DocumentItemController;
+import DataAccessLayer.DocumentItemDAO;
+import DataAccessLayer.TransportController;
+import DataAccessLayer.TransportDAO;
 import DomainLayer.*;
 import General.LicenseType;
 
@@ -16,6 +20,8 @@ public class TransportFacade {
     private WorkerFacade workerFacade;
     private  BranchFacade branchFacade;
     private  ShiftFacade shiftFacade;
+    private TransportController transportController=new TransportController();
+    private DocumentItemController documentItemController =new DocumentItemController();
     public TransportFacade(ShiftFacade shiftFacade,TruckFacade truckFacade,ItemFacade itemFacade,SiteFacade siteFacade,WorkerFacade workerFacade,BranchFacade branchFacade) {
         this.truckFacade=truckFacade;
         this.itemFacade=itemFacade;
@@ -23,6 +29,7 @@ public class TransportFacade {
         this.workerFacade=workerFacade;
         this.branchFacade=branchFacade;
         this.shiftFacade=shiftFacade;
+        LoadData();
     }
     public boolean getAvilableWorker(LocalDateTime date,ShiftBL.shiftType type,String workerId,String truck){
         for(TransportBL transportBL:transportMap){
@@ -37,6 +44,11 @@ public class TransportFacade {
         boolean isDriver=w.isDriver();
         boolean canDrive=truckFacade.canDrive(truck,w.getLicenseTypes());
         boolean containShift=shiftFacade.inTheShiftAsDriver(workerId,w.getBranch(),date1,type);
+        System.out.println(isDriver + "isDriver");
+        System.out.println(canDrive+"canDrive");
+
+        System.out.println(containShift+"containShift");
+
         return isDriver&& canDrive&& containShift;
 
     }
@@ -111,6 +123,10 @@ public class TransportFacade {
     public TransportBL findTransport(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type) {
         workerFacade.getWorker(workerId);
         for(TransportBL transportBL:transportMap){
+            System.out.println(transportBL.getDateTime());
+            System.out.println(transportBL.getDriverName());
+            System.out.println(transportBL.getTruck());
+            System.out.println(transportBL.getShiftType());
             if(transportBL.getTruck().equals(truckLicensePlate)&&
             transportBL.getDriverName().equals(workerId)&&
             transportBL.getDateTime().equals(localDateTime)&&
@@ -129,6 +145,7 @@ public class TransportFacade {
         if(transportBL==null){
             throw new IllegalArgumentException("the transport you are trying to delete is not exist");
         }
+        transportBL.delete();
         transportMap.remove(transportBL);
         return transportBL;
     }
@@ -144,6 +161,10 @@ public class TransportFacade {
         }
         ItemBL itemBL=itemFacade.getItem(Product);
         BranchBL branchBL=branchFacade.getBranch(Branch);
+        TruckBL truckBL=truckFacade.getTruck(truckLicensePlate);
+        if(itemBL.getWeight()*num+transportBL.getTransportWeight()>truckBL.getMaxWeight()){
+            throw new RuntimeException("the weight is too big");
+        }
         transportBL.addProduct(itemBL,num,branchBL);
         return  transportBL;
     }
@@ -175,9 +196,12 @@ public class TransportFacade {
     public List<TransportBL> getTransportList(String id) {
         Worker worker = workerFacade.getWorker(id);
         BranchBL branchBL=worker.getBranch();
+//        System.out.println(","+id);
 
         List<TransportBL> transportBLList2=new ArrayList<>();
         for(TransportBL transportBL:transportMap){
+//            System.out.println(transportBL.getDriverName()+","+id);
+
             if(transportBL.getDriverName().equals(id)){
                 transportBLList2.add(transportBL);
             }
@@ -236,7 +260,7 @@ public class TransportFacade {
         if(weight>truckBL.getMaxWeight()){
             throw new RuntimeException("the weight is too big");
         }
-        transportBL.setTruckLicensePlate(truckLicensePlate);
+        transportBL.setTruckLicensePlate(newtruckLicensePlate);
         return  transportBL;
     }
     public TransportBL changeDriver(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type,String newDriver){
@@ -251,12 +275,13 @@ public class TransportFacade {
         if(!isFree){
             throw  new RuntimeException("the truck is not free");
         }
-        Worker w=workerFacade.getWorker(workerId);
+        Worker w=workerFacade.getWorker(newDriver);
         boolean one=transportBL.oneOfTheDestination(w.getBranch().getName());
+        System.out.println(one+",one");
         if(!one){
             throw new RuntimeException("the driver do not belong to any of the branches");
         }
-        transportBL.setDriverID(workerId);
+        transportBL.setDriverID(newDriver);
         return  transportBL;
     }
     public  boolean canRemove(String DriverId,ShiftBL.shiftType type,LocalDateTime dateTime){
@@ -275,6 +300,38 @@ public class TransportFacade {
         TruckBL truckBL=truckFacade.getTruck(truck);
         boolean canhold=weight<=truckBL.getMaxWeight();
         return isFree&& canhold;
+    }
+    public void LoadData(){
+        try {
+            List<TransportDAO> transportDAOList=transportController.getAllTransports();
+            for(TransportDAO transportDAO:transportDAOList){
+                List<DocumentItemDAO> documentItemDAOS=documentItemController.getDocumentsByTransport(transportDAO.getDateTime(),
+                        transportDAO.getWhichShift(),transportDAO.getDriverName(),transportDAO.getTruckLicenseNumber());
+//                System.out.println(documentItemDAOS.size());
+                Map<String,Map<String,Integer>> getDoc=getDoc(documentItemDAOS);
+                List<TransportDocumentBL> documentBLS=getTransportDocumentBL(getDoc);
+                double weight= getWeight(getDoc);
+                System.out.println(weight);
+                SiteBL siteBL=siteFacade.getSite(transportDAO.getSourceAddress());
+                transportDAO.setPersisted(true);
+                TransportBL transportBL=new TransportBL(transportDAO,siteBL,documentBLS,weight,documentItemDAOS);
+                transportMap.add(transportBL);
+            }
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+    public  Map<String,Map<String,Integer>> getDoc(List<DocumentItemDAO> documentItemDAOS){
+        Map<String,Map<String,Integer>> list=new HashMap<>();
+        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
+            list.computeIfAbsent(documentItemDAO.getBranch(), k -> new HashMap<>());
+            System.out.println(documentItemDAO.getBranch()+"."+documentItemDAO.getItem());
+            list.get(documentItemDAO.getBranch()).put(documentItemDAO.getItem(),documentItemDAO.getQuantity());
+        }
+        return list;
+    }
+    public boolean isTheDestination(String branch,TransportBL transportBL){
+        return transportBL.isInTheDestination(branch);
     }
 
 
