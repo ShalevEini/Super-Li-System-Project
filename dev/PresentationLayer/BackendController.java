@@ -242,6 +242,16 @@ public class BackendController {
         }
         return result.getData();
     }
+    public String getBranchAddress(String address){
+        return serviceFactory.getWorkerService().getTheBranch(address);
+    }
+    public boolean oneOfTheBranches(List<String> branches,String id){
+        Result<Boolean> result = serviceFactory.getWorkerService().oneOfTheBranches(branches,id);
+        if (result.getErrorMessage() != null) {
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        return result.getData();
+    }
 
     //////transportModel
 }

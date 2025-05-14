@@ -124,6 +124,15 @@ public class WorkerFacade {
         return w;
 
     }
+    public boolean oneOfTheBranches(List<String> branches,String id){
+        Worker w= workers.get(id);
+        for(String b:branches){
+            if (b.equals(w.getBranch().getName())){
+                return true;
+            }
+        }
+        return false;
+    }
     public List<Worker> seeWorkersDetails(){
         Worker w=null;
         for(Map.Entry<String,Worker> entry:workers.entrySet()){

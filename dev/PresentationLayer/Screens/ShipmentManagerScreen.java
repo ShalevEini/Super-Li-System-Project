@@ -227,21 +227,27 @@ public class ShipmentManagerScreen implements Screen {
                     break;
                 }
             }
+            System.out.println("enter the name of the source");
+            String site=scanner.nextLine();
+            String b= backendController.getBranchAddress(site);
+            if (b!=null){
+                branches.add(b);
+            }
             boolean isAviW = printAvilableWorkers(branches, dateTime, type1, truck);
             String worker = null;
             while (true) {
                 System.out.println("enter the worker");
                 String workerID = scanner.nextLine();
                 boolean canUse = backendControllerTransport.getAvilableWorker(dateTime, type1, workerID, truck);
-                if (!canUse) {
+                boolean oneOfTheBranch=backendController.oneOfTheBranches(branches,workerID);
+                if (!canUse || !oneOfTheBranch) {
                     System.out.println("the worker is ileagal");
                 } else {
                     worker = workerID;
                     break;
                 }
             }
-            System.out.println("enter the name of the source");
-            String site=scanner.nextLine();
+
             TransportModel transportModel=backendControllerTransport.addTransport(type1,dateTime,truck,worker,products,site);
             if(transportModel==null){
                 throw new RuntimeException("the transport do not added1");

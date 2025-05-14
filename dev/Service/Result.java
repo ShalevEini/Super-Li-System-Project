@@ -15,6 +15,7 @@ public class Result<T> {
         this.errorMessage = errorMessage;
         this.data = null;
     }
+
     public T getData() {
         return data;
     }

@@ -143,6 +143,9 @@ public class WorkerService {
             return result;
         }
     }
+    public String getTheBranch(String Address){
+        return branchFacade.getBranchByAddress(Address);
+    }
     public Result<List<String>> getTheWorkerRoles(String id){
         try{
             List<String> roles=workerFacade.getTheWorkerRoles(id);
@@ -150,6 +153,16 @@ public class WorkerService {
             return list;
         }catch (Exception e){
             Result<List<String>> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
+    public Result<Boolean> oneOfTheBranches(List<String> branches,String id){
+        try{
+            Boolean isB=workerFacade.oneOfTheBranches(branches,id);
+            Result<Boolean> l=new Result<>(isB);
+            return l;
+        }catch (Exception e){
+            Result<Boolean> result=new Result<>(e.getMessage());
             return result;
         }
     }
