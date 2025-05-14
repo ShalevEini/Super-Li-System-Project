@@ -88,6 +88,17 @@ public class TransportDocumentBL {
             throw  new IllegalArgumentException("Item not found");
         }
     }
+    public Integer getNum(ItemBL item){
+        if(items.containsKey(item)) {
+            return items.get(item);
+        }
+        else {
+            throw  new IllegalArgumentException("Item not found");
+        }
+    }
+    public boolean isEmpty(){
+        return items.isEmpty();
+    }
 
 
 }

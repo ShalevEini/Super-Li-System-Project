@@ -1,6 +1,8 @@
 package DomainLayer;
 
 import DataAccessLayer.*;
+import DataAccessLayer.Transport.LicenseController;
+import DataAccessLayer.Transport.LicenseDAO;
 import General.LicenseType;
 
 import javax.management.relation.Role;
@@ -12,6 +14,7 @@ public class WorkerFacade {
     private Map<String, Worker> workers ;
     private BranchFacade  branchFacade;
     private RoleFacade roleFacade;
+    private LicenseController licenseController;
 
     private WorkerController workerController;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
@@ -19,6 +22,7 @@ public class WorkerFacade {
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
         workerController=new WorkerController();
+        licenseController=new LicenseController();
 //        LoadData();
     }
 
@@ -110,6 +114,13 @@ public class WorkerFacade {
         }
 
         w.setFire(true);
+        try {
+            licenseController.deleteLicensesByWorkerId(w.getId());
+            List<RoleBL> roles=new ArrayList<>();
+            w.setRoles(roles);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
         return w;
 
     }
@@ -427,11 +438,15 @@ public class WorkerFacade {
                     RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
                     list.add(roleBL);
                 }
+                List<LicenseDAO> licenseDAOS=licenseController.getLicensesByWorkerId(w.getId());
+
+
                 BranchBL b=branchFacade.getBranch(w.getBranchName());
                 Worker worker=new Worker(w,b);
 //                System.out.println(worker.getId()+","+worker.isFire());
-                worker.setRoles(list);
+                worker.setRoles1(list);
                 worker.SetAuthority(list);
+                worker.addLicence(licenseDAOS);
                 workers.put(w.getId(),worker);
             }
         }catch (Exception e){

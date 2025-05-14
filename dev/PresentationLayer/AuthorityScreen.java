@@ -721,7 +721,11 @@ public class AuthorityScreen {
             if (licenseType == null) {
                 System.out.println("Invalid license type. Please enter A, B, C, or D.");
             } else {
-                licenses.add(licenseType);
+                if(licenses.contains(licenseType)){
+                    System.out.println("you add already this licence");
+                }else {
+                    licenses.add(licenseType);
+                }
             }
         }
         return licenses;

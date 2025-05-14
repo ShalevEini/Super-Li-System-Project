@@ -1,9 +1,10 @@
 package DomainLayer.ShipmentsBL;
 
-import DataAccessLayer.TruckDAO;
+import DataAccessLayer.Transport.TruckDAO;
 import General.LicenseType;
 import PresentationLayer.ShipmentsPL.TruckModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TruckBL {
@@ -11,20 +12,29 @@ public class TruckBL {
     private String model;
     private double maxWeight;
     private List<LicenseType> licensesRequired;
+    private TruckDAO dao;
+
 
     public TruckBL(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired) {
+        dao=new TruckDAO(licenseNumber,model,maxWeight);
         this.licenseNumber = licenseNumber;
         this.model = model;
         this.maxWeight = maxWeight;
         this.licensesRequired = licensesRequired;
+        try {
+            dao.persist(licensesRequired);
+        }catch (Exception e){
+            throw new RuntimeException( e.getMessage());
+        }
     }
 
     public TruckBL(TruckDAO truckDAO) {
         this.licenseNumber = truckDAO.getLicenseNumber();
         this.model = truckDAO.getModel();
         this.maxWeight = truckDAO.getMaxWeight();
-        this.licensesRequired = truckDAO.getLicensesRequired();
+        this.licensesRequired = new ArrayList<>();
         truckDAO.persistAfterLoad();
+        dao=truckDAO;
     }
 
     public TruckBL(TruckModel truck) {
@@ -49,4 +59,17 @@ public class TruckBL {
     public List<LicenseType> getTruckLicenseTypes() {
         return licensesRequired;
     }
+    public void setLicensesRequired(List<LicenseType> list){
+        this.licensesRequired=list;
+    }
+    @Override
+    public String toString() {
+        return "TruckBL {" +
+                "licenseNumber='" + licenseNumber + '\'' +
+                ", model='" + model + '\'' +
+                ", maxWeight=" + maxWeight +
+                ", licensesRequired=" + licensesRequired +
+                '}';
+    }
+
 }

@@ -1,11 +1,17 @@
 package DomainLayer.ShipmentsBL;
 
+import DataAccessLayer.Transport.ItemController;
+import DataAccessLayer.Transport.ItemDAO;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ItemFacade {
     private Map<String, ItemBL> itemBLMap=new HashMap<String, ItemBL>();
+    private ItemController controller=new ItemController();
     public ItemFacade() {
+        LoadDate();
     }
     public ItemBL addItem(String itemName,double weight ) {
         if(itemBLMap.containsKey(itemName)) {
@@ -25,8 +31,20 @@ public class ItemFacade {
         if(!itemBLMap.containsKey(itemName)) {
             throw new RuntimeException("Item does not exist");
         }
+        try {
+            controller.deleteItemByName(itemName);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
         ItemBL itemBL=itemBLMap.get(itemName);
         itemBLMap.remove(itemName);
         return itemBL;
+    }
+    public void LoadDate(){
+        List<ItemDAO> list=controller.getAllItems();
+        for(ItemDAO itemDAO:list){
+            ItemBL itemBL=new ItemBL(itemDAO);
+            itemBLMap.put(itemBL.getName(),itemBL);
+        }
     }
 }

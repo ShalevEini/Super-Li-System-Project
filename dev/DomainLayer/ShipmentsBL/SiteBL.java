@@ -1,6 +1,6 @@
 package DomainLayer.ShipmentsBL;
 
-import DataAccessLayer.SiteDAO;
+import DataAccessLayer.Transport.SiteDAO;
 import PresentationLayer.ShipmentsPL.SiteModel;
 
 public class SiteBL {

@@ -157,7 +157,9 @@ public class TransportFacade {
         }
         ItemBL itemBL=itemFacade.getItem(Product);
         BranchBL branchBL=branchFacade.getBranch(Branch);
-        transportBL.removeItem(itemBL,num,branchBL);
+        Worker w=workerFacade.getWorker(workerId);
+
+        transportBL.removeItem(itemBL,num,branchBL,w.getBranch().getName());
         return  transportBL;
     }
 

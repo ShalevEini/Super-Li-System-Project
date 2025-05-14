@@ -1,6 +1,6 @@
 package DomainLayer.ShipmentsBL;
 
-import DataAccessLayer.ItemDAO;
+import DataAccessLayer.Transport.ItemDAO;
 import PresentationLayer.ShipmentsPL.ItemModel;
 
 public class ItemBL {

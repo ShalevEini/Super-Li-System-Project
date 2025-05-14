@@ -1,6 +1,7 @@
 package DomainLayer;
 
 import DataAccessLayer.RoleDAO;
+import DataAccessLayer.Transport.LicenseDAO;
 import DataAccessLayer.WorkerDAO;
 import General.LicenseType;
 
@@ -25,6 +26,7 @@ public class Worker {
     private boolean isLoggedIn = false;
     private List<LicenseType> licenseTypes=new ArrayList<>();
     private WorkerDAO dao;
+    List<LicenseDAO> licenseDAOS=new ArrayList<>();
     // Constructor
     public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
@@ -161,6 +163,11 @@ public class Worker {
         dao.setRoles(s);
 
     }
+    public void setRoles1(List<RoleBL> roles) {
+        this.roles = roles;
+    }
+
+
     public void addRole(RoleBL role) {
         roles.add(role);
         dao.addRole(role.getName());
@@ -249,9 +256,21 @@ public class Worker {
         }
     }
     public void setLicenseTypes(List<LicenseType> licenseTypes) {
+        for(LicenseType licenseType:licenseTypes){
+            this.licenseDAOS.add(new LicenseDAO(licenseType,id));
+        }
+        for(LicenseDAO licenseDAO :this.licenseDAOS){
+            try {
+                licenseDAO.persist();
+            }catch (Exception E){
+                throw new RuntimeException(E.getMessage());
+            }
+        }
         this.licenseTypes=licenseTypes;
+
     }
     public List<LicenseType> getLicenseTypes() {
+
         return licenseTypes;
     }
     public boolean isDriver(){
@@ -263,6 +282,13 @@ public class Worker {
     }
     public  boolean isBranch(String branch){
         return branch.equals(this.branch.getName());
+    }
+    public void addLicence(List<LicenseDAO> list){
+        for(LicenseDAO licenseDAO:list){
+            licenseDAO.AfterPersist();
+            this.licenseDAOS.add(licenseDAO);
+            this.licenseTypes.add(licenseDAO.getLicenseType());
+        }
     }
 
 }

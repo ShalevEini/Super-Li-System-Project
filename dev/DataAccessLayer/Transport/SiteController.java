@@ -1,4 +1,4 @@
-package DataAccessLayer;
+package DataAccessLayer.Transport;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -12,17 +12,17 @@ public class SiteController {
         this.connectionString = "jdbc:sqlite:DataBase.db";
     }
 
-    public void createTableIfNotExists() throws SQLException {
-        String sql = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + " (\n"
-                + SiteDAO.CN_ADDRESS + " TEXT PRIMARY KEY,\n"
-                + SiteDAO.CN_PHONE_NUMBER + " TEXT,\n"
-                + SiteDAO.CN_CONTACT_PERSON + " TEXT\n"
-                + ");";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-        }
-    }
+//    public void createTableIfNotExists() throws SQLException {
+//        String sql = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + " (\n"
+//                + SiteDAO.CN_ADDRESS + " TEXT PRIMARY KEY,\n"
+//                + SiteDAO.CN_PHONE_NUMBER + " TEXT,\n"
+//                + SiteDAO.CN_CONTACT_PERSON + " TEXT\n"
+//                + ");";
+//        try (Connection conn = DriverManager.getConnection(this.connectionString);
+//             Statement stmt = conn.createStatement()) {
+//            stmt.execute(sql);
+//        }
+//    }
 
     public void addSite(SiteDAO siteDAO) throws Exception {
         String sql = "INSERT INTO " + TABLE_NAME + " (" +

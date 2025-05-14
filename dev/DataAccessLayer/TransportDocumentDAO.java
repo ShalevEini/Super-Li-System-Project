@@ -1,11 +1,11 @@
 package DataAccessLayer;
 
+import DataAccessLayer.Transport.ItemController;
+import DataAccessLayer.Transport.ItemDAO;
 import DomainLayer.ShipmentsBL.ItemBL;
-import DomainLayer.ShipmentsBL.SiteBL;
 import DomainLayer.ShipmentsBL.TransportDocumentBL;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,17 +33,17 @@ public class TransportDocumentDAO {
                 Integer quantity = entry.getValue();
                 ItemDAO itemDAO = itemController.getItemByName(itemBL.getName());
                 if(itemDAO != null && itemDAO.isPersisted()){
-                    this.documentItems.add(new DocumentItemDAO(0, itemDAO.getItemId(), quantity, itemBL.getWeight()));
+//                    this.documentItems.add(new DocumentItemDAO(0, itemDAO.getItemId(), quantity, itemBL.getWeight()));
                 } else if (itemDAO == null) {
                     try {
                         ItemDAO newItemDAO = new ItemDAO(itemBL);
                         newItemDAO.persist();
-                        this.documentItems.add(new DocumentItemDAO(0, newItemDAO.getItemId(), quantity, itemBL.getWeight()));
+//                        this.documentItems.add(new DocumentItemDAO(0, newItemDAO.getItemId(), quantity, itemBL.getWeight()));
                     } catch (Exception e) {
                         System.err.println("Error persisting new item " + itemBL.getName() + " for document: " + e.getMessage());
                     }
                 } else {
-                    this.documentItems.add(new DocumentItemDAO(0, itemDAO.getItemId(), quantity, itemBL.getWeight()));
+//                    this.documentItems.add(new DocumentItemDAO(0, itemDAO.getItemId(), quantity, itemBL.getWeight()));
                 }
             }
         }

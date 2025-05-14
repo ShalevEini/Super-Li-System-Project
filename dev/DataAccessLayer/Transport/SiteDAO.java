@@ -1,4 +1,4 @@
-package DataAccessLayer;
+package DataAccessLayer.Transport;
 
 import DomainLayer.ShipmentsBL.SiteBL;
 
@@ -47,10 +47,10 @@ public class SiteDAO {
     }
 
     public void persist() throws Exception {
-        if (isPersisted) {
-            System.out.println("Object with address " + address + " already persisted. Use setters to update.");
-            return;
-        }
+//        if (isPersisted) {
+//            System.out.println("Object with address " + address + " already persisted. Use setters to update.");
+//            return;
+//        }
         controller.addSite(this);
         this.isPersisted = true;
     }

@@ -1,57 +1,119 @@
 package DataAccessLayer;
 
+import DomainLayer.ShiftBL;
+import java.time.LocalDateTime;
+
 public class DocumentItemDAO {
-    private int documentId;
-    private int itemId;
+    private String driverName;
+    private String truck;
+    private LocalDateTime dateTime;
+    private ShiftBL.shiftType whichShift;
+    private String item;
     private int quantity;
-    private double itemWeightAtTimeOfShipment;
+    private String branch;
+    private boolean isPersist = false;
+    private DocumentItemController controller = new DocumentItemController();
 
-    private boolean isPersisted = false;
-    private transient DocumentItemController controller;
-
-    public static final String CN_DOCUMENT_ID = "documentId";
-    public static final String CN_ITEM_ID = "itemId";
+    public static final String CN_DRIVER = "driverName";
+    public static final String CN_ITEM = "item";
     public static final String CN_QUANTITY = "quantity";
-    public static final String CN_ITEM_WEIGHT_AT_TIME = "itemWeightAtTimeOfShipment";
+    public static final String CN_TRUCK = "truck";
+    public static final String CN_WHICH_SHIFT = "whichShift";
+    public static final String CN_DATE = "dateTime";
+    public static final String CN_BRANCH = "branch";
 
-    public DocumentItemDAO(int documentId, int itemId, int quantity, double itemWeightAtTimeOfShipment) {
-        this.documentId = documentId;
-        this.itemId = itemId;
+    public DocumentItemDAO(String driverName, String truck, LocalDateTime dateTime,
+                           ShiftBL.shiftType whichShift, String item, int quantity, String branch) {
+        this.driverName = driverName;
+        this.truck = truck;
+        this.dateTime = dateTime;
+        this.whichShift = whichShift;
+        this.item = item;
         this.quantity = quantity;
-        this.itemWeightAtTimeOfShipment = itemWeightAtTimeOfShipment;
-        this.controller = new DocumentItemController();
+        this.branch = branch;
     }
 
-    public int getDocumentId() { return documentId; }
-    public int getItemId() { return itemId; }
-    public int getQuantity() { return quantity; }
-    public double getItemWeightAtTimeOfShipment() { return itemWeightAtTimeOfShipment; }
-
-    public void setDocumentId(int documentId) { this.documentId = documentId; }
-    public void setItemId(int itemId) { this.itemId = itemId; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
-    public void setItemWeightAtTimeOfShipment(double itemWeightAtTimeOfShipment) { this.itemWeightAtTimeOfShipment = itemWeightAtTimeOfShipment; }
-
-    public void persist() throws Exception {
-        if(isPersisted) {
-            System.out.println("DocumentItem for docID " + documentId + " and itemID " + itemId + " already persisted. Updates are handled by re-persisting the parent TransportDocumentDAO.");
-            return;
+    public void persist() {
+        if (!isPersist) {
+            try {
+                controller.addDocumentItem(this);
+                isPersist = true;
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to persist DocumentItemDAO: " + e.getMessage(), e);
+            }
         }
-        if (this.documentId == 0 && !isPersisted) {
-            throw new Exception("DocumentID must be set before persisting a DocumentItem.");
-        }
-        if (this.itemId == 0 && !isPersisted) {
-            throw new Exception("ItemID must be set before persisting a DocumentItem.");
-        }
-        controller.addDocumentItem(this);
-        this.isPersisted = true;
     }
 
-    public void persistAfterLoad() {
-        this.isPersisted = true;
+    public void AfterPersist() {
+        isPersist=true;
     }
 
-    public boolean isPersisted() {
-        return isPersisted;
+    public String getDriverName() {
+        return driverName;
+    }
+
+    public void setDriverName(String driverName) {
+        this.driverName = driverName;
+    }
+
+    public String getTruck() {
+        return truck;
+    }
+
+    public void setTruck(String truck) {
+        this.truck = truck;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public void setDateTime(LocalDateTime dateTime) {
+        this.dateTime = dateTime;
+    }
+
+    public ShiftBL.shiftType getWhichShift() {
+        return whichShift;
+    }
+
+    public void setWhichShift(ShiftBL.shiftType whichShift) {
+        this.whichShift = whichShift;
+    }
+
+    public String getItem() {
+        return item;
+    }
+
+    public void setItem(String item) {
+        this.item = item;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+        try {
+            controller.updateDocumentItemQuantity(this);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public String getBranch() {
+        return branch;
+    }
+
+    public void setBranch(String branch) {
+        this.branch = branch;
+    }
+    public void delete(){
+        try {
+            controller.deleteDocumentItem(this);
+
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
     }
 }

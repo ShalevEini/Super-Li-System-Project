@@ -1,7 +1,12 @@
 package DataAccessLayer.Transport;
 
+import General.LicenseType;
+
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class LicenseController {
     private final String _connection; // Database connection string
@@ -17,5 +22,93 @@ public class LicenseController {
 
         this._connection = "jdbc:sqlite:DataBase.db";
     }
+    public void addLicense(LicenseDAO license) throws Exception {
+        String sql = "INSERT INTO " + TABLE_NAME + " (" +
+                LicenseDAO.CN_WORKER_ID + ", " +
+                LicenseDAO.CN_LICENSE_TYPE + ") " +
+                "VALUES (?, ?)";
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, license.getWorkerId()); // גישה ישירה - או הוסף getter
+            stmt.setInt(2, license.getLicenseType().ordinal());
+
+            int rowsAffected = stmt.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new Exception("The license was not added.");
+            }
+
+        } catch (SQLException e) {
+            throw new Exception("Database error: " + e.getMessage(), e);
+        }
+    }
+    public void deleteLicensesByWorkerId(String workerId) throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + LicenseDAO.CN_WORKER_ID + " = ?";
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, workerId);
+            int rowsAffected = stmt.executeUpdate();
+
+            if (rowsAffected == 0) {
+                System.out.println("No licenses found for worker ID: " + workerId);
+            } else {
+                System.out.println("Deleted " + rowsAffected + " license(s) for worker ID: " + workerId);
+            }
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while deleting licenses: " + e.getMessage(), e);
+        }
+    }
+    public List<LicenseDAO> getAllLicenses() throws Exception {
+        List<LicenseDAO> licenses = new ArrayList<>();
+        String sql = "SELECT " + LicenseDAO.CN_WORKER_ID + ", " + LicenseDAO.CN_LICENSE_TYPE + " FROM " + TABLE_NAME;
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                String workerId = rs.getString(LicenseDAO.CN_WORKER_ID);
+                int licenseOrdinal = rs.getInt(LicenseDAO.CN_LICENSE_TYPE);
+                LicenseType licenseType = LicenseType.values()[licenseOrdinal];
+
+                LicenseDAO license = new LicenseDAO(licenseType, workerId);
+                licenses.add(license);
+            }
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while fetching licenses: " + e.getMessage(), e);
+        }
+
+        return licenses;
+    }
+    public List<LicenseDAO> getLicensesByWorkerId(String workerId) throws Exception {
+        List<LicenseDAO> licenses = new ArrayList<>();
+        String sql = "SELECT " + LicenseDAO.CN_LICENSE_TYPE + " FROM " + TABLE_NAME +
+                " WHERE " + LicenseDAO.CN_WORKER_ID + " = ?";
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, workerId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    int licenseOrdinal = rs.getInt(LicenseDAO.CN_LICENSE_TYPE);
+                    LicenseType licenseType = LicenseType.values()[licenseOrdinal];
+                    licenses.add(new LicenseDAO(licenseType, workerId));
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while fetching licenses for workerId '" + workerId + "': " + e.getMessage(), e);
+        }
+
+        return licenses;
+    }
+
 
 }

@@ -1,4 +1,4 @@
-package DataAccessLayer;
+package DataAccessLayer.Transport;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -24,75 +24,77 @@ public class ItemController {
         }
     }
 
-    public void addItem(ItemDAO itemDAO) throws Exception {
+    public void addItem(ItemDAO dao) throws Exception {
         String sql = "INSERT INTO " + TABLE_NAME + " (" +
                 ItemDAO.CN_NAME + ", " +
                 ItemDAO.CN_BASE_WEIGHT + ") VALUES (?, ?)";
 
         try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            pstmt.setString(1, itemDAO.getName());
-            pstmt.setDouble(2, itemDAO.getBaseWeight());
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, dao.getName());
+            pstmt.setDouble(2, dao.getBaseWeight());
+
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected == 0) {
                 throw new Exception("The item was not added to the database.");
             }
-            try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    itemDAO.setItemId(generatedKeys.getInt(1));
-                } else {
-                    throw new SQLException("Creating item failed, no ID obtained.");
-                }
-            }
+
         } catch (SQLException e) {
             if (e.getErrorCode() == 19) {
-                throw new Exception("Item with name '" + itemDAO.getName() + "' already exists.", e);
+                throw new Exception("Item with name '" + dao.getName() + "' already exists.", e);
             }
             throw new Exception("Database error adding item: " + e.getMessage(), e);
         }
     }
 
-    public ItemDAO getItemById(int itemId) {
-        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
-        ItemDAO itemDAO = null;
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, itemId);
-            ResultSet rs = pstmt.executeQuery();
-            if (rs.next()) {
-                itemDAO = new ItemDAO(
-                        rs.getInt(ItemDAO.CN_ITEM_ID),
-                        rs.getString(ItemDAO.CN_NAME),
-                        rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
-                );
-                itemDAO.persistAfterLoad();
-            }
-        } catch (SQLException e) {
-            System.err.println("Database error fetching item ID '" + itemId + "': " + e.getMessage());
-        }
-        return itemDAO;
-    }
+
+//    public ItemDAO getItemById(int itemId) {
+//        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
+//        ItemDAO itemDAO = null;
+//        try (Connection conn = DriverManager.getConnection(this.connectionString);
+//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+//            pstmt.setInt(1, itemId);
+//            ResultSet rs = pstmt.executeQuery();
+//            if (rs.next()) {
+//                itemDAO = new ItemDAO(
+//                        rs.getInt(ItemDAO.CN_ITEM_ID),
+//                        rs.getString(ItemDAO.CN_NAME),
+//                        rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
+//                );
+//                itemDAO.persistAfterLoad();
+//            }
+//        } catch (SQLException e) {
+//            System.err.println("Database error fetching item ID '" + itemId + "': " + e.getMessage());
+//        }
+//        return itemDAO;
+//    }
 
     public ItemDAO getItemByName(String name) {
         String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_NAME + " = ?";
         ItemDAO itemDAO = null;
+
         try (Connection conn = DriverManager.getConnection(this.connectionString);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, name);
             ResultSet rs = pstmt.executeQuery();
+
             if (rs.next()) {
                 itemDAO = new ItemDAO(
-                        rs.getInt(ItemDAO.CN_ITEM_ID),
                         rs.getString(ItemDAO.CN_NAME),
                         rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
                 );
                 itemDAO.persistAfterLoad();
             }
+
         } catch (SQLException e) {
             System.err.println("Database error fetching item name '" + name + "': " + e.getMessage());
         }
+
         return itemDAO;
     }
+
 
     public List<ItemDAO> getAllItems() {
         List<ItemDAO> itemsList = new ArrayList<>();
@@ -102,7 +104,6 @@ public class ItemController {
              ResultSet rs = pstmt.executeQuery()) {
             while (rs.next()) {
                 ItemDAO itemDAO = new ItemDAO(
-                        rs.getInt(ItemDAO.CN_ITEM_ID),
                         rs.getString(ItemDAO.CN_NAME),
                         rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
                 );
@@ -114,42 +115,47 @@ public class ItemController {
         }
         return itemsList;
     }
+//
+//    public void updateItem(ItemDAO itemDAO) throws Exception {
+//        String sql = "UPDATE " + TABLE_NAME + " SET " +
+//                ItemDAO.CN_NAME + " = ?, " +
+//                ItemDAO.CN_BASE_WEIGHT + " = ? " +
+//                "WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
+//        try (Connection conn = DriverManager.getConnection(this.connectionString);
+//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+//            pstmt.setString(1, itemDAO.getName());
+//            pstmt.setDouble(2, itemDAO.getBaseWeight());
+//            pstmt.setInt(3, itemDAO.getItemId());
+//            int rowsAffected = pstmt.executeUpdate();
+//            if (rowsAffected == 0) {
+//                throw new Exception("Item with ID '" + itemDAO.getItemId() + "' not found for update.");
+//            }
+//        } catch (SQLException e) {
+//            if (e.getErrorCode() == 19) {
+//                throw new Exception("Cannot update item: Name '" + itemDAO.getName() + "' may already exist for another item.", e);
+//            }
+//            throw new Exception("Database error updating item: " + e.getMessage(), e);
+//        }
+//    }
 
-    public void updateItem(ItemDAO itemDAO) throws Exception {
-        String sql = "UPDATE " + TABLE_NAME + " SET " +
-                ItemDAO.CN_NAME + " = ?, " +
-                ItemDAO.CN_BASE_WEIGHT + " = ? " +
-                "WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
+    public void deleteItemByName(String name) throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_NAME + " = ?";
+
         try (Connection conn = DriverManager.getConnection(this.connectionString);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, itemDAO.getName());
-            pstmt.setDouble(2, itemDAO.getBaseWeight());
-            pstmt.setInt(3, itemDAO.getItemId());
-            int rowsAffected = pstmt.executeUpdate();
-            if (rowsAffected == 0) {
-                throw new Exception("Item with ID '" + itemDAO.getItemId() + "' not found for update.");
-            }
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 19) {
-                throw new Exception("Cannot update item: Name '" + itemDAO.getName() + "' may already exist for another item.", e);
-            }
-            throw new Exception("Database error updating item: " + e.getMessage(), e);
-        }
-    }
 
-    public void deleteItem(int itemId) throws Exception {
-        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, itemId);
+            pstmt.setString(1, name);
             int rowsAffected = pstmt.executeUpdate();
+
             if (rowsAffected == 0) {
-                throw new Exception("Item with ID '" + itemId + "' not found for deletion.");
+                throw new Exception("Item with name '" + name + "' not found for deletion.");
             }
+
         } catch (SQLException e) {
             throw new Exception("Database error deleting item: " + e.getMessage(), e);
         }
     }
+
     public void deleteAllData() {
         String sql = "DELETE FROM " + TABLE_NAME;
         try (Connection con = DriverManager.getConnection(this.connectionString);
@@ -159,4 +165,5 @@ public class ItemController {
             System.err.println("Database error while deleting all rows from table '" + TABLE_NAME + "': " + e.getMessage());
         }
     }
+
 }

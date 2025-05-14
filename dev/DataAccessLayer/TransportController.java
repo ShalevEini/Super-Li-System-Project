@@ -1,5 +1,7 @@
 package DataAccessLayer;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -7,185 +9,139 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TransportController {
-    private static final String TABLE_NAME = "TransportDAO";
-    private final String connectionString;
-
+    private final String _connection; // Database connection string
+    public static final String TABLE_NAME = "TransportDAO";
+    private int rowsEffected = 0;
     public TransportController() {
-        this.connectionString = "jdbc:sqlite:DataBase.db";
-    }
+        String currentDirectory = System.getProperty("user.dir");
 
+        Path dbPath = Paths.get(currentDirectory, "DataAccessLayer", "DataBase.db")
+                .normalize()
+                .toAbsolutePath();
+
+
+        this._connection = "jdbc:sqlite:DataBase.db";
+    }
     public void addTransport(TransportDAO transportDAO) throws Exception {
         String sql = "INSERT INTO " + TABLE_NAME + " (" +
                 TransportDAO.CN_DATE_TIME + ", " +
+                TransportDAO.CN_WHICH_SHIFT + ", " +
                 TransportDAO.CN_TRUCK_LICENSE_NUMBER + ", " +
                 TransportDAO.CN_DRIVER_NAME + ", " +
                 TransportDAO.CN_SOURCE_ADDRESS + ", " +
                 TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT +
-                ") VALUES (?, ?, ?, ?, ?)";
+                ") VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn = DriverManager.getConnection(_connection);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, transportDAO.getDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            pstmt.setString(2, transportDAO.getTruckLicenseNumber());
-            pstmt.setString(3, transportDAO.getDriverName());
-            pstmt.setString(4, transportDAO.getSourceAddress());
-            pstmt.setDouble(5, transportDAO.getOverallShipmentWeight());
+            pstmt.setString(1, transportDAO.getDateTime().toString());
+            pstmt.setString(2, transportDAO.getWhichShift().name());
+            pstmt.setString(3, transportDAO.getTruckLicenseNumber());
+            pstmt.setString(4, transportDAO.getDriverName());
+            pstmt.setString(5, transportDAO.getSourceAddress());
+            pstmt.setDouble(6, transportDAO.getOverallShipmentWeight());
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected == 0) {
-                throw new Exception("The transport was not added to the database.");
+                throw new Exception("The transport was not added.");
             }
-            try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    transportDAO.setTransportId(generatedKeys.getInt(1));
-                } else {
-                    throw new SQLException("Creating transport failed, no ID obtained.");
-                }
-            }
+
         } catch (SQLException e) {
-            throw new Exception("Database error adding transport: " + e.getMessage(), e);
+            throw new Exception("Database error while inserting transport: " + e.getMessage(), e);
         }
     }
+    public void removeTransport(TransportDAO transportDAO) throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " +
+                TransportDAO.CN_DATE_TIME + " = ? AND " +
+                TransportDAO.CN_WHICH_SHIFT + " = ? AND " +
+                TransportDAO.CN_TRUCK_LICENSE_NUMBER + " = ? AND " +
+                TransportDAO.CN_DRIVER_NAME + " = ?";
 
-    public TransportDAO getTransportById(int transportId) {
-        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + TransportDAO.CN_TRANSPORT_ID + " = ?";
-        TransportDAO transportDAO = null;
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
+        try (Connection conn = DriverManager.getConnection(_connection);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, transportId);
-            ResultSet rs = pstmt.executeQuery();
-            if (rs.next()) {
-                transportDAO = new TransportDAO(
-                        rs.getInt(TransportDAO.CN_TRANSPORT_ID),
-                        LocalDateTime.parse(rs.getString(TransportDAO.CN_DATE_TIME), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-                        rs.getString(TransportDAO.CN_TRUCK_LICENSE_NUMBER),
-                        rs.getString(TransportDAO.CN_DRIVER_NAME),
-                        rs.getString(TransportDAO.CN_SOURCE_ADDRESS),
-                        rs.getDouble(TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT)
-                );
-                transportDAO.persistAfterLoad();
+
+            pstmt.setString(1, transportDAO.getDateTime().toString());
+            pstmt.setString(2, transportDAO.getWhichShift().name());
+            pstmt.setString(3, transportDAO.getTruckLicenseNumber());
+            pstmt.setString(4, transportDAO.getDriverName());
+
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected == 0) {
+                throw new Exception("No matching transport found to delete.");
             }
+
         } catch (SQLException e) {
-            System.err.println("Database error fetching transport ID '" + transportId + "': " + e.getMessage());
+            throw new Exception("Database error while deleting transport: " + e.getMessage(), e);
         }
-        return transportDAO;
     }
-
-    public List<TransportDAO> getAllTransports() {
-        List<TransportDAO> transportsList = new ArrayList<>();
-        String sql = "SELECT * FROM " + TABLE_NAME;
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
-            while (rs.next()) {
-                TransportDAO transportDAO = new TransportDAO(
-                        rs.getInt(TransportDAO.CN_TRANSPORT_ID),
-                        LocalDateTime.parse(rs.getString(TransportDAO.CN_DATE_TIME), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-                        rs.getString(TransportDAO.CN_TRUCK_LICENSE_NUMBER),
-                        rs.getString(TransportDAO.CN_DRIVER_NAME),
-                        rs.getString(TransportDAO.CN_SOURCE_ADDRESS),
-                        rs.getDouble(TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT)
-                );
-                transportDAO.persistAfterLoad();
-                TransportDocumentController tdc = new TransportDocumentController();
-                transportDAO.setTransportDocuments(tdc.getDocumentsByTransportId(transportDAO.getTransportId()));
-                transportsList.add(transportDAO);
-            }
-        } catch (SQLException e) {
-            System.err.println("Database error fetching all transports: " + e.getMessage());
-        }
-        return transportsList;
-    }
-
-    public List<TransportDAO> getTransportsByDriverName(String driverName) {
-        List<TransportDAO> transportsList = new ArrayList<>();
-        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + TransportDAO.CN_DRIVER_NAME + " = ?";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, driverName);
-            ResultSet rs = pstmt.executeQuery();
-            while (rs.next()) {
-                TransportDAO transportDAO = new TransportDAO(
-                        rs.getInt(TransportDAO.CN_TRANSPORT_ID),
-                        LocalDateTime.parse(rs.getString(TransportDAO.CN_DATE_TIME), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-                        rs.getString(TransportDAO.CN_TRUCK_LICENSE_NUMBER),
-                        rs.getString(TransportDAO.CN_DRIVER_NAME),
-                        rs.getString(TransportDAO.CN_SOURCE_ADDRESS),
-                        rs.getDouble(TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT)
-                );
-                transportDAO.persistAfterLoad();
-                TransportDocumentController tdc = new TransportDocumentController();
-                transportDAO.setTransportDocuments(tdc.getDocumentsByTransportId(transportDAO.getTransportId()));
-                transportsList.add(transportDAO);
-            }
-        } catch (SQLException e) {
-            System.err.println("Database error fetching transports for driver '" + driverName + "': " + e.getMessage());
-        }
-        return transportsList;
-    }
-
-
-    public void updateTransportDetail(String fieldName, int transportId, String newValue) throws Exception {
-        List<String> allowedFields = List.of(
-                TransportDAO.CN_DATE_TIME,
-                TransportDAO.CN_TRUCK_LICENSE_NUMBER,
+    public void updateStringField(TransportDAO transportDAO, String columnName, String newValue) throws Exception {
+        // הגנה מפני SQL Injection - רק שמות עמודות ידועים מותרים
+        List<String> allowedColumns = List.of(
                 TransportDAO.CN_DRIVER_NAME,
-                TransportDAO.CN_SOURCE_ADDRESS,
-                TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT
+                TransportDAO.CN_TRUCK_LICENSE_NUMBER,
+                TransportDAO.CN_SOURCE_ADDRESS
+                // אל תכניס CN_DATE_TIME ו-CN_WHICH_SHIFT לפה – אלה לא String לעריכה
         );
 
-        if (!allowedFields.contains(fieldName)) {
-            throw new IllegalArgumentException("Attempt to update non-allowed or non-existent field for Transport: " + fieldName);
+        if (!allowedColumns.contains(columnName)) {
+            throw new Exception("Invalid column name: " + columnName);
         }
 
-        String sql = "UPDATE " + TABLE_NAME + " SET " + fieldName + " = ? WHERE " + TransportDAO.CN_TRANSPORT_ID + " = ?";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
+        String sql = "UPDATE " + TABLE_NAME + " SET " + columnName + " = ? WHERE " +
+                TransportDAO.CN_DATE_TIME + " = ? AND " +
+                TransportDAO.CN_WHICH_SHIFT + " = ? AND " +
+                TransportDAO.CN_TRUCK_LICENSE_NUMBER + " = ? AND " +
+                TransportDAO.CN_DRIVER_NAME + " = ?";
+
+        try (Connection conn = DriverManager.getConnection(_connection);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            if (fieldName.equals(TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT)) {
-                pstmt.setDouble(1, Double.parseDouble(newValue));
-            } else {
-                pstmt.setString(1, newValue);
-            }
-            pstmt.setInt(2, transportId);
+            pstmt.setString(1, newValue);
+            pstmt.setString(2, transportDAO.getDateTime().toString());
+            pstmt.setString(3, transportDAO.getWhichShift().name());
+            pstmt.setString(4, transportDAO.getTruckLicenseNumber());
+            pstmt.setString(5, transportDAO.getDriverName());
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected == 0) {
-                System.err.println("No transport updated for ID '" + transportId + "'. It may not exist.");
+                throw new Exception("No matching transport found to update.");
             }
+
         } catch (SQLException e) {
-            throw new Exception("Database error updating transport detail for field '" + fieldName + "': " + e.getMessage(), e);
-        } catch (NumberFormatException e) {
-            throw new Exception("Invalid format for field '" + fieldName + "'. Expected a number for overallShipmentWeight.", e);
+            throw new Exception("Database error while updating transport field: " + e.getMessage(), e);
         }
     }
+    public void updateShipmentWeight(TransportDAO transportDAO, double newWeight) throws Exception {
+        String sql = "UPDATE " + TABLE_NAME + " SET " +
+                TransportDAO.CN_OVERALL_SHIPMENT_WEIGHT + " = ? WHERE " +
+                TransportDAO.CN_DATE_TIME + " = ? AND " +
+                TransportDAO.CN_WHICH_SHIFT + " = ? AND " +
+                TransportDAO.CN_TRUCK_LICENSE_NUMBER + " = ? AND " +
+                TransportDAO.CN_DRIVER_NAME + " = ?";
 
-    public void deleteTransportCascade(int transportId) throws Exception {
-        TransportDocumentController tdc = new TransportDocumentController();
-        tdc.deleteDocumentsByTransportIdCascade(transportId);
-
-        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + TransportDAO.CN_TRANSPORT_ID + " = ?";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
+        try (Connection conn = DriverManager.getConnection(_connection);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, transportId);
+
+            pstmt.setDouble(1, newWeight);
+            pstmt.setString(2, transportDAO.getDateTime().toString());
+            pstmt.setString(3, transportDAO.getWhichShift().name());
+            pstmt.setString(4, transportDAO.getTruckLicenseNumber());
+            pstmt.setString(5, transportDAO.getDriverName());
+
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected == 0) {
-                System.err.println("Transport with ID '" + transportId + "' not found for deletion.");
+                throw new Exception("No matching transport found to update weight.");
             }
+
         } catch (SQLException e) {
-            throw new Exception("Database error deleting transport: " + e.getMessage(), e);
+            throw new Exception("Database error while updating shipment weight: " + e.getMessage(), e);
         }
     }
 
-    public void deleteAllData() {
-        String sql = "DELETE FROM " + TABLE_NAME;
-        try (Connection con = DriverManager.getConnection(this.connectionString);
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-            stmt.executeUpdate();
-            System.out.println("Deleted all rows from table " + TABLE_NAME);
-        } catch (SQLException e) {
-            System.err.println("Database error while deleting all rows from table '" + TABLE_NAME + "': " + e.getMessage());
-        }
-    }
+
+
+
+
+
 }

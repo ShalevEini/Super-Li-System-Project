@@ -1,11 +1,20 @@
 package DomainLayer.ShipmentsBL;
 
+import DataAccessLayer.Transport.SiteController;
+import DataAccessLayer.Transport.SiteDAO;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SiteFacade {
     private Map<String, SiteBL> site=new HashMap<>();
-    public SiteFacade(){}
+    private SiteController controller=new SiteController();
+    public SiteFacade(){
+        LoadData();
+    }
+
+
     public SiteBL addSite(String address,String phoneNumber,String contactPerson){
         if(site.containsKey(address)){
             throw new IllegalArgumentException("Address is already in use");
@@ -24,7 +33,19 @@ public class SiteFacade {
         if(!site.containsKey(address)){
             throw new IllegalArgumentException("Address is not in use");
         }
+        try {
+            controller.deleteSite(address);
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
         SiteBL siteBL=site.remove(address);
         return siteBL;
+    }
+    public void LoadData(){
+        List<SiteDAO> siteDAOList=controller.getAllSites();
+        for (SiteDAO siteDAO:siteDAOList){
+            SiteBL siteBL=new SiteBL(siteDAO);
+            site.put(siteBL.getAddress(),siteBL);
+        }
     }
 }
