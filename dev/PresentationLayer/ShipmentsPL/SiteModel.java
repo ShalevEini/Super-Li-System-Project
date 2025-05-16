@@ -29,7 +29,14 @@ public class SiteModel {
         return contactPerson;
     }
 
+    @Override
     public String toString() {
-        return address + ", " + contactPerson + " (" + phoneNumber + ")";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Site Information:\n");
+        sb.append("  Address       : ").append(address).append("\n");
+        sb.append("  Contact Person: ").append(contactPerson).append("\n");
+        sb.append("  Phone Number  : ").append(phoneNumber).append("\n");
+        return sb.toString();
     }
+
 }

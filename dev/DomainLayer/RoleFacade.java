@@ -38,6 +38,10 @@ public class RoleFacade {
         }
         return result;
     }
+    public void removeRole(String role){
+        roles.remove(role);
+        roleController.deleteRoleByName(role);
+    }
     public  void CreateRoles(){
         roles.put("Shift manager",new RoleBL("Shift manager"));
         roles.put("HR",new RoleBL("HR"));
@@ -60,6 +64,8 @@ public class RoleFacade {
     }
     public void DeleteAllTheDate(){
         roleController.deleteAllFromTable();
+        roles=new Hashtable<>();
+
     }
 
 

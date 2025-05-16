@@ -38,6 +38,14 @@ public class TransportDocumentBL {
     public Map<ItemBL, Integer> getItems() {
         return items;
     }
+    public int getNumber(String item){
+        for(Map.Entry<ItemBL,Integer> entry:items.entrySet()){
+            if (entry.getKey().getName().equals(item)){
+                return  entry.getValue();
+            }
+        }
+        return 0;
+    }
     public void setItems(Map<ItemBL, Integer> items) {
         this.items = items;
     }
@@ -90,7 +98,7 @@ public class TransportDocumentBL {
             return items.get(item);
         }
         else {
-            throw  new IllegalArgumentException("Item not found");
+            return 0;
         }
     }
     public boolean isEmpty(){

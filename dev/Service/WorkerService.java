@@ -175,6 +175,20 @@ public class WorkerService {
             return new Result<>(e.getMessage());
         }
     }
+    public Result<List<WorkerSL>> getAllWorkerDrivers(){
+        try {
+            List<Worker> workers = workerFacade.getAllTheDriver();
+            List<WorkerSL> workerSLs = new ArrayList<>();
+            for (Worker worker : workers) {
+                workerSLs.add(new WorkerSL(worker));
+            }
+            Result<List<WorkerSL>> result=new Result<>(workerSLs);
+            return result;
+        }catch (Exception e){
+            Result<List<WorkerSL>> result=new Result<>(e.getMessage());
+            return result;
+        }
+    }
     public void CreateExapmle(){
         try {
             workerFacade.CreateExapmle();
@@ -196,6 +210,7 @@ public class WorkerService {
 
         }
     }
+
 
 
 }

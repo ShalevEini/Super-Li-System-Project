@@ -19,7 +19,7 @@ public class DocumentItemDAO {
     public static final String CN_QUANTITY = "quantity";
     public static final String CN_TRUCK = "truck";
     public static final String CN_WHICH_SHIFT = "whichShift";
-    public static final String CN_DATE = "date";
+    public static final String CN_DATE = "dateTime";
     public static final String CN_BRANCH = "branch";
 
     public DocumentItemDAO(String driverName, String truck, LocalDateTime dateTime,
@@ -108,8 +108,8 @@ public class DocumentItemDAO {
         this.quantity = quantity;
         try {
             if(isPersist){
-                controller.updateDocumentItemQuantity(this);
 
+                controller.updateDocumentItemQuantity(this);
             }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());

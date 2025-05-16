@@ -169,6 +169,19 @@ public class TransportController {
         return transports;
     }
 
+    public void deleteAllTransports() throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME;
+
+        try (Connection conn = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("Deleted " + rowsAffected + " transport(s) from the table.");
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while deleting all transports: " + e.getMessage(), e);
+        }
+    }
 
 
 

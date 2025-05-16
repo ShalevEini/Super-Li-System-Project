@@ -32,7 +32,12 @@ public class ItemModel {
         this.weight = weight;
     }
 
+    @Override
     public String toString() {
-        return name + " (" + weight + "kg)";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Item Information:\n");
+        sb.append("  Name  : ").append(name).append("\n");
+        sb.append("  Weight: ").append(weight).append(" kg\n");
+        return sb.toString();
     }
 }

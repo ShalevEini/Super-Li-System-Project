@@ -227,60 +227,131 @@ public class ShiftFacade {
         return shiftBL;
     }
     public void CreateExample(){
-        Date date=new Date(2025 - 1900, 4, 18, 12, 0);
-        String branch="super1";
-        Hashtable<String,Integer> howmuch=new Hashtable<>();
-        howmuch.put("Shift manager",1);
-        addShift(date,ShiftBL.shiftType.Day,branch,howmuch,7);
-        addShift(date,ShiftBL.shiftType.Day,"super2",new Hashtable<>(),7);
-
-        tryToAssignWorkerToShift("4","Transport worker",date,ShiftBL.shiftType.Day,"super1");
-        tryToAssignWorkerToShift("2","Shift manager",date,ShiftBL.shiftType.Day,"super1");
-        tryToAssignWorkerToShift("6","storekeeper",date,ShiftBL.shiftType.Day,"super1");
-
-        tryToAssignWorkerToShift("5","storekeeper",date,ShiftBL.shiftType.Day,"super2");
-        tryToAssignWorkerToShift("7","Shift manager",date,ShiftBL.shiftType.Day,"super2");
-        tryToAssignWorkerToShift("8","Transport worker",date,ShiftBL.shiftType.Day,"super2");
-
-        submit("super1",date, ShiftBL.shiftType.Day);
-        submit("super2",date, ShiftBL.shiftType.Day);
-
-////        workerFacade.CreateExapmle();
-//        Calendar cal1 = Calendar.getInstance();
-//        cal1.set(2025, Calendar.MAY, 18, 12, 0, 0);
-//        cal1.set(Calendar.MILLISECOND, 0);
-//        Hashtable<String,Integer> l=new Hashtable<>();
-//        l.put("storekeeper",1);
-//       ShiftBL b=new ShiftBL(new Hashtable<>(),cal1.getTime(),ShiftBL.shiftType.Day,branchFacade.getBranch("super1"),l,7);
-//
-//        try {
-//            BranchBL b=branchFacade.getBranch("super1");
-//            searchForShifts(b,cal1.getTime(), ShiftBL.shiftType.Day);
-//            System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for night");
-//        }
-//        catch (Exception e){
-//            addShift(cal1.getTime(), ShiftBL.shiftType.Night, "super1", l,7);
-//        }
-//
-//        cal1.set(2025, Calendar.MAY, 18, 12, 0, 0);
-//        cal1.set(Calendar.MILLISECOND, 0);
-//        Hashtable<String,Integer> l1=new Hashtable<>();
-//        try {
-//            BranchBL b=branchFacade.getBranch("super2");
-//            searchForShifts(b,cal1.getTime(), ShiftBL.shiftType.Day);
-//
-//            System.out.println("you can not load shift in super1 in 12/05/2025 12:00 for day");
-//        }catch (Exception e){
-//            addShift( cal1.getTime(), ShiftBL.shiftType.Day, "super1", l1,7);
-//
-//        }
-//        cal1.set(2024, Calendar.MAY, 12, 12, 0, 0);
-//        cal1.set(Calendar.MILLISECOND, 0);
-//        Hashtable<String,Integer> l2=new Hashtable<>();
-//        Hashtable<String,List<String>> l3=new Hashtable<>();
-//
-//        shiftList.get(branchFacade.getBranch("super1")).add(b);
+        createAndAssign_DayShift_AllRoles_Super1();
+        createAndAssign_DayShift_AllRoles_Super2();
+        createAndAssign_NightShift_OnlyManager_Super2();
+        createAndAssign_NightShift_AllRoles_Super1();
+        createAndAssign_AnotherDayShift_OnlyManager_Super1();
+        createAndAssign_AnotherDayShift_Super1();
+        createAndAssign_AnotherDayShift_Super120();
+        createAndAssign_AnotherDayShift_Super121();
     }
+    // 1. משמרת יום ב-super1 עם כל שלושת התפקידים
+    public void createAndAssign_DayShift_AllRoles_Super1() {
+        Date date = new Date(2026 - 1900, 4, 18, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        howMuch.put("storekeeper", 1);
+        howMuch.put("Transport worker", 1);
+
+        addShift(date, ShiftBL.shiftType.Day, "super1", howMuch, 7);
+
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Day, "super1");  // עובד רק כ־Shift manager
+        tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Day, "super1");    // עובד עם גם storekeeper
+        tryToAssignWorkerToShift("4", "Transport worker", date, ShiftBL.shiftType.Day, "super1");
+
+        submit("super1", date, ShiftBL.shiftType.Day);
+    }
+
+    // 2. משמרת יום ב-super2 עם כל שלושת התפקידים
+    public void createAndAssign_DayShift_AllRoles_Super2() {
+        Date date = new Date(2026 - 1900, 4, 18, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        howMuch.put("storekeeper", 1);
+        howMuch.put("Transport worker", 1);
+
+        addShift(date, ShiftBL.shiftType.Day, "super2", howMuch, 7);
+
+        tryToAssignWorkerToShift("6", "Shift manager", date, ShiftBL.shiftType.Day, "super2");
+        tryToAssignWorkerToShift("5", "storekeeper", date, ShiftBL.shiftType.Day, "super2");
+        tryToAssignWorkerToShift("7", "Transport worker", date, ShiftBL.shiftType.Day, "super2");
+
+        submit("super2", date, ShiftBL.shiftType.Day);
+    }
+
+    // 3. משמרת לילה ב-super2 עם רק Shift manager
+    public void createAndAssign_NightShift_OnlyManager_Super2() {
+        Date date = new Date(2026 - 1900, 4, 18, 22, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+
+        addShift(date, ShiftBL.shiftType.Night, "super2", howMuch, 7);
+
+        tryToAssignWorkerToShift("6", "Shift manager", date, ShiftBL.shiftType.Night, "super2");
+
+        submit("super2", date, ShiftBL.shiftType.Night);
+    }
+
+    // 4. משמרת לילה ב-super1 עם כל שלושת התפקידים
+    public void createAndAssign_NightShift_AllRoles_Super1() {
+        Date date = new Date(2026 - 1900, 4, 18, 22, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        howMuch.put("storekeeper", 1);
+        howMuch.put("Transport worker", 1);
+
+        addShift(date, ShiftBL.shiftType.Night, "super1", howMuch, 7);
+
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1"); // למרות שהוא רק Shift manager, לשם הדוגמה
+        tryToAssignWorkerToShift("8", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+
+        submit("super1", date, ShiftBL.shiftType.Night);
+    }
+
+    // 5. משמרת יום נוספת ב-super1 ביום אחר עם רק Shift manager
+    public void createAndAssign_AnotherDayShift_OnlyManager_Super1() {
+        Date date = new Date(2026 - 1900, 4, 19, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+
+        addShift(date, ShiftBL.shiftType.Day, "super1", howMuch, 7);
+
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Day, "super1");
+        tryToAssignWorkerToShift("8", "Transport worker", date, ShiftBL.shiftType.Day, "super1");
+
+        submit("super1", date, ShiftBL.shiftType.Day);
+    }
+    public void createAndAssign_AnotherDayShift_Super1() {
+        Date date = new Date(2026 - 1900, 4, 19, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+
+        addShift(date, ShiftBL.shiftType.Night, "super1", howMuch, 7);
+
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("8", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("9", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("10", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+
+        submit("super1", date, ShiftBL.shiftType.Night);
+    }
+    public void createAndAssign_AnotherDayShift_Super120() {
+        Date date = new Date(2026 - 1900, 4, 20, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+
+        addShift(date, ShiftBL.shiftType.Night, "super1", howMuch, 7);
+
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("8", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("4", "Transport worker", date, ShiftBL.shiftType.Night, "super1");
+
+        submit("super1", date, ShiftBL.shiftType.Night);
+    }
+    public void createAndAssign_AnotherDayShift_Super121() {
+        Date date = new Date(2026 - 1900, 4, 21, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        addShift(date, ShiftBL.shiftType.Night, "super1", howMuch, 7);
+        tryToAssignWorkerToShift("2", "Shift manager", date, ShiftBL.shiftType.Night, "super1");
+        tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1");
+        submit("super1", date, ShiftBL.shiftType.Night);
+    }
+
     public  boolean isSameDay(Date d1, Date d2) {
         Calendar c1 = Calendar.getInstance();
         c1.setTime(d1);

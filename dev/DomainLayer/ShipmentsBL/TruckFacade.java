@@ -16,16 +16,16 @@ public class TruckFacade {
     private TruckController controller=new TruckController();
     private LicenseTruckController licenseTruckController=new LicenseTruckController();
     public TruckFacade() {
-        LoadData();
+//        LoadData();
     }
-    public TruckBL addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licensesRequired) {
+    public TruckBL addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licensesRequired,double truckWeight) {
         if(trucks.containsKey(licensePlate)){
             throw new IllegalArgumentException("Truck already exists.");
         }
         if(maxWeight<=0){
             throw new IllegalArgumentException("Max weight must be greater than 0.");
         }
-        TruckBL truckBL = new TruckBL(licensePlate, model, maxWeight, licensesRequired);
+        TruckBL truckBL = new TruckBL(licensePlate, model, maxWeight, licensesRequired, truckWeight);
 
         trucks.put(licensePlate, truckBL);
         return truckBL;
@@ -84,5 +84,50 @@ public class TruckFacade {
             System.out.println(truckBL.toString());
             trucks.put(truckBL.getLicenseNumber(),truckBL);
         }
+    }
+    public List<TruckBL> getLicensesRequired() {
+        return new ArrayList<TruckBL>(trucks.values());
+    }
+    public void DeleteAllTheData(){
+        trucks=new HashMap<>();
+        controller.deleteAllData();
+        try {
+            licenseTruckController.deleteAllLicenses();
+
+        }catch (Exception e){
+
+        }
+
+    }
+    public  void CreateData(){
+        List<LicenseType> licenseTypes1=new ArrayList<>();
+        List<LicenseType> licenseTypes2=new ArrayList<>();
+        List<LicenseType> licenseTypes3=new ArrayList<>();
+        List<LicenseType> licenseTypes4=new ArrayList<>();
+        List<LicenseType> licenseTypes5=new ArrayList<>();
+
+        licenseTypes1.add(LicenseType.A);
+
+        licenseTypes2.add(LicenseType.A);
+        licenseTypes2.add(LicenseType.B);
+
+        licenseTypes3.add(LicenseType.A);
+        licenseTypes3.add(LicenseType.B);
+        licenseTypes3.add(LicenseType.C);
+
+        licenseTypes4.add(LicenseType.A);
+        licenseTypes4.add(LicenseType.B);
+        licenseTypes4.add(LicenseType.C);
+        licenseTypes4.add(LicenseType.D);
+
+        licenseTypes5.add(LicenseType.D);
+
+        addTruck("1","1",1000,licenseTypes1,200);
+        addTruck("2","2",2000,licenseTypes2,300);
+        addTruck("3","3",3000,licenseTypes3,400);
+        addTruck("4","4",4000,licenseTypes4,500);
+        addTruck("5","5",5000,licenseTypes5,600);
+
+
     }
 }

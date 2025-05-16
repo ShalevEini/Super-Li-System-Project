@@ -10,12 +10,13 @@ public class TruckModel {
     private final String model;
     private final double maxWeight;
     private final List<LicenseType> licensesRequired;
-
-    public TruckModel(List<LicenseType> licensesRequired, double maxWeight,  String model, String licensePlate) {
+    private  double truckWeight;
+    public TruckModel(List<LicenseType> licensesRequired, double maxWeight,  String model, String licensePlate,double truckWeight) {
         this.licensesRequired = licensesRequired;
         this.maxWeight = maxWeight;
         this.model = model;
         this.licensePlate = licensePlate;
+        this.truckWeight = truckWeight;
     }
 
     public TruckModel(TruckModel truck) {
@@ -29,6 +30,7 @@ public class TruckModel {
         this.maxWeight = truck.getMaxWeight();
         this.model = truck.getModel();
         this.licensePlate = truck.getLicenseNumber();
+        this.truckWeight=truck.getMaxWeight();
     }
 
 
@@ -53,6 +55,7 @@ public class TruckModel {
                 "licensePlate='" + licensePlate + '\'' +
                 ", model='" + model + '\'' +
                 ", maxWeight=" + maxWeight +
+                ", truckWeight=" + truckWeight +
                 ", licensesRequired=" + licensesRequired +
                 '}';
     }

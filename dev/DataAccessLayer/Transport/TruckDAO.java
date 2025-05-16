@@ -11,6 +11,7 @@ public class TruckDAO {
     private String licenseNumber;
     private String model;
     private double maxWeight;
+    private double truckWeight;
     private List<LicenseType> licensesRequired;
     private boolean isPersisted = false;
     private  TruckController controller;
@@ -19,12 +20,15 @@ public class TruckDAO {
     public static final String CN_LICENSE_NUMBER = "licenseNumber";
     public static final String CN_MODEL = "model";
     public static final String CN_MAX_WEIGHT = "maxWeight";
+    public static final String CN_TRUCK_WEIGHT = "truckWeight";
+
 //    public static final String CN_LICENSES_REQUIRED = "licensesRequired";
 
-    public TruckDAO(String licenseNumber, String model, double maxWeight) {
+    public TruckDAO(String licenseNumber, String model, double maxWeight,double truckWeight) {
         this.licenseNumber = licenseNumber;
         this.model = model;
         this.maxWeight = maxWeight;
+        this.truckWeight = truckWeight;
         this.controller = new TruckController();
         this.licenseTruckController=new LicenseTruckController();
     }
@@ -50,7 +54,8 @@ public class TruckDAO {
 //            controller.updateTruck(this);
 //        }
 //    }
-
+public double getTruckWeight() { return truckWeight; }
+    public void setTruckWeight(double truckWeight) { this.truckWeight = truckWeight; }
 
 
     public void persist(List<LicenseType> list) throws Exception {

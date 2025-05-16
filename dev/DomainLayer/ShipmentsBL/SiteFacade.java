@@ -12,7 +12,7 @@ public class SiteFacade {
     private Map<String, SiteBL> site=new HashMap<>();
     private SiteController controller=new SiteController();
     public SiteFacade(){
-        LoadData();
+//        LoadData();
     }
 
 
@@ -51,5 +51,20 @@ public class SiteFacade {
             SiteBL siteBL=new SiteBL(siteDAO);
             site.put(siteBL.getAddress(),siteBL);
         }
+    }
+    public List<SiteBL> getAllSites(){
+        return new ArrayList<>(site.values());
+    }
+    public  void DeleteAllTheData(){
+        controller.deleteAllData();
+        site=new HashMap<>();
+    }
+    public void CreateData(){
+        addSite("1","1","1");
+        addSite("2","2","2");
+        addSite("3","3","5");
+        addSite("4","4","5");
+        addSite("5","5","5");
+
     }
 }

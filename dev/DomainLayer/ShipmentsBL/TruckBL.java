@@ -11,16 +11,18 @@ public class TruckBL {
     private String licenseNumber;
     private String model;
     private double maxWeight;
+    private double truckWeight;
     private List<LicenseType> licensesRequired;
     private TruckDAO dao;
 
 
-    public TruckBL(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired) {
-        dao=new TruckDAO(licenseNumber,model,maxWeight);
+    public TruckBL(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired,double truckWeight) {
+        dao=new TruckDAO(licenseNumber,model,maxWeight,truckWeight);
         this.licenseNumber = licenseNumber;
         this.model = model;
         this.maxWeight = maxWeight;
         this.licensesRequired = licensesRequired;
+        this.truckWeight = truckWeight;
         try {
             dao.persist(licensesRequired);
         }catch (Exception e){
@@ -32,6 +34,7 @@ public class TruckBL {
         this.licenseNumber = truckDAO.getLicenseNumber();
         this.model = truckDAO.getModel();
         this.maxWeight = truckDAO.getMaxWeight();
+        this.truckWeight=truckDAO.getTruckWeight();
         this.licensesRequired = new ArrayList<>();
         truckDAO.persistAfterLoad();
         dao=truckDAO;
@@ -62,12 +65,16 @@ public class TruckBL {
     public void setLicensesRequired(List<LicenseType> list){
         this.licensesRequired=list;
     }
+    public double getTruckWeight() {
+        return truckWeight;
+    }
     @Override
     public String toString() {
         return "TruckBL {" +
                 "licenseNumber='" + licenseNumber + '\'' +
                 ", model='" + model + '\'' +
                 ", maxWeight=" + maxWeight +
+                ", truckWeight=" + truckWeight +
                 ", licensesRequired=" + licensesRequired +
                 '}';
     }

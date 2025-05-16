@@ -3,6 +3,7 @@ package Service;
 import DomainLayer.BranchBL;
 import DomainLayer.Worker;
 import DomainLayer.RoleBL;
+import General.LicenseType;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -16,6 +17,7 @@ public class WorkerSL {
     private String termsOfEmployment;
     private Date dealStartDate;
     private List<RoleSL> roles;
+    public List<LicenseType> licenseTypes;
     public WorkerSL(Worker w) {
         this.id = w.getId();
         this.name = w.getName();
@@ -25,6 +27,7 @@ public class WorkerSL {
         this.dealStartDate=w.getDealStartDate();
         this.roles=new ArrayList<RoleSL>();
         List<RoleBL> roleList=w.getRoles();
+        this.licenseTypes=w.getLicenseTypes();
         for(RoleBL r:roleList) {
             this.roles.add(new RoleSL(r));
         }
@@ -49,6 +52,9 @@ public class WorkerSL {
     }
     public double getSalary() {
         return salary;
+    }
+    public List<LicenseType> getLicenseTypes(){
+        return licenseTypes;
     }
     public void setSalary(double salary) {
         this.salary = salary;

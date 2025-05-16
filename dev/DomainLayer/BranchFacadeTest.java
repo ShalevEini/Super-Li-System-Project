@@ -1,17 +1,26 @@
 package DomainLayer;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BranchFacadeTest {
 
-    private BranchFacade branchFacade;
+    private static BranchFacade branchFacade;
 
-    @BeforeEach
-    void setUp() {
+    @BeforeAll
+    static void setUp() {
         branchFacade = new BranchFacade();
         branchFacade.DeleteAllTheDate();
+        branchFacade.CreateBranch();
+
+    }
+    @AfterAll
+    static void restore(){
+        branchFacade.DeleteAllTheDate();
+        branchFacade.CreateBranch();
     }
 
     @Test

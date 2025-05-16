@@ -88,4 +88,18 @@ public class LicenseTruckController {
 
         return licenses;
     }
+    public void deleteAllLicenses() throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME;
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            int rowsAffected = stmt.executeUpdate();
+
+            System.out.println("Deleted " + rowsAffected + " license(s) from the table.");
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while deleting all licenses: " + e.getMessage(), e);
+        }
+    }
 }

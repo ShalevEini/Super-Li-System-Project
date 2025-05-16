@@ -37,10 +37,10 @@ public class WorkerFacade {
         }
         return workers.get(id).isFire();
     }
-    public boolean isDriver(String id){
-        Worker w=workers.get(id);
-        return w.isDriver();
-    }
+//    public boolean isDriver(String id){
+//        Worker w=workers.get(id);
+//        return w.isDriver();
+//    }
 
 
     public Worker addWorker(String id,String name,String branch,String bank_Name,String bank_Branch,
@@ -149,7 +149,7 @@ public class WorkerFacade {
         }
         System.out.println(workers.size());
 
-        if(w.getAuthority().equals(Authority.ShiftManager)){
+        if(w.getAuthority().equals(Authority.ShiftManager)||w.getAuthority().equals(Authority.DriverAndShiftManager)){
             List<Worker> WorkersDetails=new ArrayList<>();
             BranchBL b=w.getBranch();
             for(Map.Entry<String,Worker> entry:workers.entrySet()){
@@ -330,10 +330,25 @@ public class WorkerFacade {
         w.setLicenseTypes(list);
 
     }
-    public void CreateExapmle(){
-        CreateShiftManager();
-        CreateWorker();
+    public boolean getLicence(String id,LicenseType type){
+        Worker w=workers.get(id);
+        return w.getLicenseTypes().contains(type);
+    }
+    public boolean isDriver(String id){
+        Worker w=workers.get(id);
+        return  w.isDriver();
+    }
 
+    public void CreateExapmle(){
+        createShiftManagerSuper1();
+        createShiftManagerWithStorekeeper();
+        createTransportWorkerWithLicenses();
+        createStorekeeperInSuper2();
+        createShiftManagerInSuper2();
+        createTransportWorkerInSuper1();
+        createCashierInSuper2();
+        createDriverInSuper1();
+        createDriverInSuper11();
     }
     public void CreateBranch(){
         branchFacade.CreateBranch();
@@ -360,41 +375,106 @@ public class WorkerFacade {
         workers.put("0",w1);
 
     }
-    public void CreateShiftManager(){
-        List<RoleBL> roles=new LinkedList<>();
-        RoleBL role= roleFacade.getRole("Shift manager");
-        roles.add(role);
-        BranchBL b=branchFacade.getBranch("super1");
-        Worker w=new Worker("2","2",b,"treasure solider","Gedera","1",
-                10000,"Full job",CreateDate(),roles,"2");
-        workers.put("2",w);
-        List<RoleBL> roles1=new LinkedList<>();
-        RoleBL role1= roleFacade.getRole("Shift manager");
-        RoleBL role2= roleFacade.getRole("storekeeper");
-        roles1.add(role1);
-        roles1.add(role2);
-        BranchBL b1=branchFacade.getBranch("super1");
-        Worker w1=new Worker("3","3",b1,"treasure solider","Gedera","1",
-                10000,"Full job",CreateDate(),roles1,"3");
-        workers.put("3",w1);
-    }
-    public  void CreateWorker(){
-        List<RoleBL> roles=new LinkedList<>();
-        RoleBL role= roleFacade.getRole("storekeeper");
-        roles.add(role);
-        BranchBL b=branchFacade.getBranch("super1");
-        Worker w=new Worker("4","4",b,"treasure solider","Gedera","1",
-                10000,"Full job",CreateDate(),roles,"4");
-        workers.put("4",w);
 
-        List<RoleBL> roles1=new LinkedList<>();
-        RoleBL role1= roleFacade.getRole("cashier");
-        roles1.add(role1);
-        BranchBL b1=branchFacade.getBranch("super2");
-        Worker w1=new Worker("5","5",b1,"treasure solider","Gedera","1",
-                10000,"Full job",CreateDate(),roles1,"5");
-        workers.put("5",w1);
+    public void createShiftManagerSuper1() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Shift manager")));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("2", "2", branch, "treasure solider", "Gedera", "1",
+                10000, "Full job", CreateDate(), roles, "2");
+        workers.put("2", w);
     }
+
+    public void createShiftManagerWithStorekeeper() {
+        List<RoleBL> roles = new ArrayList<>(List.of(
+                roleFacade.getRole("Shift manager"),
+                roleFacade.getRole("storekeeper")
+        ));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("3", "3", branch, "treasure solider", "Gedera", "1",
+                10000, "Full job", CreateDate(), roles, "3");
+        workers.put("3", w);
+    }
+
+    public void createTransportWorkerWithLicenses() {
+        List<RoleBL> roles = new ArrayList<>(List.of(
+                roleFacade.getRole("storekeeper"),
+                roleFacade.getRole("Transport worker")
+        ));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("4", "4", branch, "treasure solider", "Gedera", "1",
+                10000, "Full job", CreateDate(), roles, "4");
+
+        List<LicenseType> licenseTypes = List.of(LicenseType.C, LicenseType.D);
+        w.setLicenseTypes(licenseTypes);
+
+        workers.put("4", w);
+    }
+
+    public void createStorekeeperInSuper2() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("storekeeper")));
+        BranchBL branch = branchFacade.getBranch("super2");
+        Worker w = new Worker("5", "5", branch, "treasure solider", "Gedera", "1",
+                10000, "Full job", CreateDate(), roles, "5");
+        workers.put("5", w);
+    }
+
+    public void createShiftManagerInSuper2() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Shift manager")));
+        BranchBL branch = branchFacade.getBranch("super2");
+        Worker w = new Worker("6", "6", branch, "treasure solider", "Gedera", "1",
+                9500, "Part-Time", CreateDate(), roles, "6");
+        workers.put("6", w);
+    }
+
+    public void createTransportWorkerInSuper1() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("8", "8", branch, "treasure solider", "Gedera", "1",
+                7200, "Full-Time", CreateDate(), roles, "8");
+        List<LicenseType> licenseTypes1 = new ArrayList<>();
+        licenseTypes1.add(LicenseType.A);
+        licenseTypes1.add(LicenseType.B);
+        licenseTypes1.add(LicenseType.C);
+        licenseTypes1.add(LicenseType.D);
+
+        w.setLicenseTypes(licenseTypes1);
+        workers.put("8", w);
+    }
+
+    public void createCashierInSuper2() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
+        BranchBL branch = branchFacade.getBranch("super2");
+        Worker w = new Worker("7", "7", branch, "treasure solider", "Gedera", "1",
+                6000, "Full job", CreateDate(), roles, "7");
+        List<LicenseType> licenseTypes1 = new ArrayList<>();
+        licenseTypes1.add(LicenseType.A);
+        w.setLicenseTypes(licenseTypes1);
+        workers.put("7", w);
+    }
+    public void createDriverInSuper1() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("9", "9", branch, "treasure solider", "Gedera", "1",
+                6000, "Full job", CreateDate(), roles, "9");
+        List<LicenseType> licenseTypes1 = new ArrayList<>();
+        licenseTypes1.add(LicenseType.A);
+        w.setLicenseTypes(licenseTypes1);
+        workers.put("9", w);
+    }
+    public void createDriverInSuper11() {
+        List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
+        BranchBL branch = branchFacade.getBranch("super1");
+        Worker w = new Worker("10", "10", branch, "treasure solider", "Gedera", "1",
+                6000, "Full job", CreateDate(), roles, "10");
+        List<LicenseType> licenseTypes1 = new ArrayList<>();
+        licenseTypes1.add(LicenseType.D);
+        w.setLicenseTypes(licenseTypes1);
+        workers.put("10", w);
+    }
+
+
+
+
     public Date CreateDate(){
         Date date = null;
         try {
@@ -436,6 +516,14 @@ public class WorkerFacade {
         workerController.deleteAllFromTable(WorkerController.TABLE_NAME);
         branchFacade.DeleteAllTheDate();
         roleFacade.DeleteAllTheDate();
+        try {
+            licenseController.deleteAllLicenses();
+
+        }catch (Exception e){
+
+        }
+        workers=new Hashtable<>();
+
     }
     public void LoadDataWorker(){
         try {
@@ -460,6 +548,30 @@ public class WorkerFacade {
             }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
+        }
+    }
+    public List<Worker> getAllTheDriver(){
+        List<Worker> workerList=new ArrayList<>();
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            boolean isGood=entry.getValue().isDriver();
+            if(isGood){
+                workerList.add(entry.getValue());
+            }
+        }
+        return workerList;
+    }
+    public void removeWorkerTest(String id){
+        workers.remove(id);
+        workerController.deleteWorkerById(id);
+        workerController.deleteWorkerRole(id);
+    }
+    public void LogOut()
+    {
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+            Worker w=entry.getValue();
+            if(w.isLoggedIn()){
+                w.setLoggedIn(false);
+            }
         }
     }
 

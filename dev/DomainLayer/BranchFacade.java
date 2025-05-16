@@ -48,6 +48,7 @@ public class BranchFacade {
         }
     }
     public void DeleteAllTheDate(){
+        branches=new Hashtable<>();
         branchController.deleteAllFromTable();
     }
     public String getBranchByAddress(String address){
@@ -60,6 +61,10 @@ public class BranchFacade {
             }
         }
         return  null;
+    }
+    public void removeBranch(String branch){
+        branches.remove(branch);
+        branchController.deleteByBranchName(branch);
     }
     public List<BranchBL> getBranch() {
         List<BranchBL> list = new ArrayList<>();

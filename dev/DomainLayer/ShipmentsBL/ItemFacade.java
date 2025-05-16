@@ -3,6 +3,7 @@ package DomainLayer.ShipmentsBL;
 import DataAccessLayer.Transport.ItemController;
 import DataAccessLayer.Transport.ItemDAO;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ public class ItemFacade {
     private Map<String, ItemBL> itemBLMap=new HashMap<String, ItemBL>();
     private ItemController controller=new ItemController();
     public ItemFacade() {
-        LoadData();
+//        LoadData();
     }
     public ItemBL addItem(String itemName,double weight ) {
         if(itemBLMap.containsKey(itemName)) {
@@ -46,5 +47,20 @@ public class ItemFacade {
             ItemBL itemBL=new ItemBL(itemDAO);
             itemBLMap.put(itemBL.getName(),itemBL);
         }
+    }
+    public List<ItemBL> getAllItems() {
+        return new ArrayList<ItemBL>(itemBLMap.values());
+    }
+    public void DeleteAllData(){
+        itemBLMap=new HashMap<>();
+        controller.deleteAllData();
+    }
+    public void CreateData(){
+        addItem("1",1);
+        addItem("2",2);
+        addItem("3",3);
+        addItem("4",4);
+        addItem("5",5);
+
     }
 }

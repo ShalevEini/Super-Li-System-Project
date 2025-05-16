@@ -199,6 +199,19 @@ public class DocumentItemController {
         }
     }
 
+    public void deleteAllDocumentItems() throws Exception {
+        String sql = "DELETE FROM " + TABLE_NAME;
+
+        try (Connection conn = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("Deleted " + rowsAffected + " document item(s) from the table.");
+
+        } catch (SQLException e) {
+            throw new Exception("Database error while deleting all document items: " + e.getMessage(), e);
+        }
+    }
 
 
 

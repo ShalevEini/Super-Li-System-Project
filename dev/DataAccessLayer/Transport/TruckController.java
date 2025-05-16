@@ -29,14 +29,16 @@ public class TruckController {
         String sql = "INSERT INTO " + TABLE_NAME + " (" +
                 TruckDAO.CN_LICENSE_NUMBER + ", " +
                 TruckDAO.CN_MODEL + ", " +
-                TruckDAO.CN_MAX_WEIGHT + ") VALUES (?, ?, ?)";
+                TruckDAO.CN_TRUCK_WEIGHT + ", " +
+                TruckDAO.CN_MAX_WEIGHT + ") VALUES (?, ?, ?,?)";
 
         try (Connection conn = DriverManager.getConnection(this.connectionString);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, truckDAO.getLicenseNumber());
             pstmt.setString(2, truckDAO.getModel());
-            pstmt.setDouble(3, truckDAO.getMaxWeight());
+            pstmt.setDouble(3, truckDAO.getTruckWeight());
+            pstmt.setDouble(4, truckDAO.getMaxWeight());
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected == 0) {
@@ -66,7 +68,8 @@ public class TruckController {
                 TruckDAO truckDAO = new TruckDAO(
                         rs.getString(TruckDAO.CN_LICENSE_NUMBER),
                         rs.getString(TruckDAO.CN_MODEL),
-                        rs.getDouble(TruckDAO.CN_MAX_WEIGHT)
+                        rs.getDouble(TruckDAO.CN_MAX_WEIGHT),
+                        rs.getDouble(TruckDAO.CN_TRUCK_WEIGHT)
                 );
                 truckDAO.persistAfterLoad();
                 trucksList.add(truckDAO);

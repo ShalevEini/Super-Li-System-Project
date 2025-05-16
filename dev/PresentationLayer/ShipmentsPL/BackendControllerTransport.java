@@ -26,8 +26,8 @@ public class BackendControllerTransport {
     public  BackendControllerTransport(ServiceFactory serviceFactory){
         this.serviceFactory=serviceFactory;
     }
-    public TruckModel addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licensesRequired ){
-        Result<TruckSL> truckBLResult=serviceFactory.getTruckService().addTruck(licensePlate,model,maxWeight,licensesRequired);
+    public TruckModel addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licensesRequired,double truckWeight ){
+        Result<TruckSL> truckBLResult=serviceFactory.getTruckService().addTruck(licensePlate,model,maxWeight,licensesRequired,truckWeight);
         if(truckBLResult.getErrorMessage()!=null){
             throw  new RuntimeException(truckBLResult.getErrorMessage());
         }
@@ -239,6 +239,39 @@ public class BackendControllerTransport {
         List<SiteModel> list=new ArrayList<>();
         for(SiteSL b:result.getData()){
             list.add(new SiteModel(b));
+        }
+        return list;
+    }
+    public List<SiteModel> getAllSites(){
+        Result<List<SiteSL>> result=serviceFactory.getSiteService().getSites();
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<SiteModel> list=new ArrayList<>();
+        for(SiteSL b:result.getData()){
+            list.add(new SiteModel(b));
+        }
+        return list;
+    }
+    public List<ItemModel> getAllItems(){
+        Result<List<ItemSL>> result=serviceFactory.getItemService().getAllItems();
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<ItemModel> list=new ArrayList<>();
+        for(ItemSL b:result.getData()){
+            list.add(new ItemModel(b));
+        }
+        return list;
+    }
+    public List<TruckModel> getAllTruck(){
+        Result<List<TruckSL> >result=serviceFactory.getTruckService().getAllTrucks();
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<TruckModel> list=new ArrayList<>();
+        for(TruckSL b:result.getData()){
+            list.add(new TruckModel(b));
         }
         return list;
     }

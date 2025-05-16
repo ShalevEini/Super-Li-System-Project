@@ -55,6 +55,10 @@ public class ShipmentManagerScreen implements Screen {
         System.out.println("14. change Driver");
         System.out.println("15.  change Truck");
         System.out.println("16. View Shipments not completed");
+        System.out.println("17. get all the trucks");
+        System.out.println("18. get all the sites");
+        System.out.println("19. get all the items");
+        System.out.println("20. get all the driver");
 
         System.out.print("Your choice: ");
     }
@@ -123,6 +127,22 @@ public class ShipmentManagerScreen implements Screen {
              }
              case "16" -> {
                  getTransportMapNotComplited();
+                 return  false;
+             }
+             case "17" -> {
+                 printTruck();
+                 return  false;
+             }
+             case "18" -> {
+                 printSite();
+                 return  false;
+             }
+             case "19" -> {
+                 printItem();
+                 return  false;
+             }
+             case "20" -> {
+                 printDriver();
                  return  false;
              }
              default -> System.out.println("Unexpected value: " + selection);
@@ -374,6 +394,8 @@ public  void RemoveTransport(){
 
             System.out.print("Truck Max Weight: ");
             double capacity = scanner.nextDouble();
+            System.out.print("Truck Weight: ");
+            double weight = scanner.nextDouble();
 
             System.out.println("Enter license types (A/B/C/D), one per line. Type 'done' to finish:");
             List<LicenseType> licenses = new ArrayList<>();
@@ -395,7 +417,7 @@ public  void RemoveTransport(){
                     }
                 }
             }
-            TruckModel truckModel= backendControllerTransport.addTruck(plate, model, capacity, licenses);
+            TruckModel truckModel= backendControllerTransport.addTruck(plate, model, capacity, licenses,weight);
             if(truckModel==null){
                 System.out.println("Truck remove fail");
             } else if (!truckModel.getLicensePlate().equals(plate)) {
@@ -697,6 +719,34 @@ public  void RemoveTransport(){
             }
         }catch (Exception e) {
             System.out.println(e.getMessage());
+        }
+    }
+    public void printTruck(){
+        List<TruckModel> truckModels=backendControllerTransport.getAllTruck();
+        System.out.println("the truck");
+        for(TruckModel truckModel:truckModels){
+            System.out.println(truckModel.toString());
+        }
+    }
+    public void printSite(){
+        List<SiteModel> siteModels=backendControllerTransport.getAllSites();
+        System.out.println("the sites");
+        for(SiteModel siteModel:siteModels){
+            System.out.println(siteModel.toString());
+        }
+    }
+    public void printItem(){
+        List<ItemModel> itemModels=backendControllerTransport.getAllItems();
+        System.out.println("the items");
+        for(ItemModel itemModel:itemModels){
+            System.out.println(itemModel.toString());
+        }
+    }
+    public void printDriver(){
+        List<WorkerModel> workerModels=backendController.getAllDriver();
+        System.out.println("the drivers");
+        for(WorkerModel workerModel:workerModels){
+            System.out.println(workerModel.toString());
         }
     }
     private LicenseType parseLicenseType(String type) {

@@ -252,6 +252,17 @@ public class BackendController {
         }
         return result.getData();
     }
+    public List<WorkerModel> getAllDriver(){
+        Result<List<WorkerSL>> result=serviceFactory.getWorkerService().getAllWorkerDrivers();
+        if (result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<WorkerModel> workerModels=new ArrayList<>();
+        for (WorkerSL workerSL:result.getData()){
+            workerModels.add(new WorkerModel(workerSL));
+        }
+        return workerModels;
+    }
 
     //////transportModel
 }

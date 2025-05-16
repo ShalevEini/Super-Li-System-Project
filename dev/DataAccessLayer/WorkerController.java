@@ -227,6 +227,21 @@ public class WorkerController {
             System.err.println("Database error while deleting all rows from table '" + name + "': " + e.getMessage());
         }
     }
+    public void deleteWorkerById(String workerId) {
+        String sql = "DELETE FROM WorkerDAO WHERE " + WorkerDAO.CN_ID + " = ?";
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, workerId);
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("Deleted " + rowsAffected + " worker(s) with " + WorkerDAO.CN_ID + " = " + workerId);
+
+        } catch (SQLException e) {
+            System.err.println("Error deleting worker with " + WorkerDAO.CN_ID + " '" + workerId + "': " + e.getMessage());
+        }
+    }
+
 
 
 

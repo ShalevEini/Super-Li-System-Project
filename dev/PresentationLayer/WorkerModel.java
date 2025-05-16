@@ -1,5 +1,6 @@
 package PresentationLayer;
 
+import General.LicenseType;
 import Service.BranchSL;
 import Service.RoleSL;
 import Service.WorkerSL;
@@ -16,6 +17,8 @@ public class WorkerModel {
     private String termsOfEmployment;
     private Date dealStartDate;
     private List<RoleModel> roles;
+    public List<LicenseType> licenseTypes;
+
     public WorkerModel(WorkerSL w) {
         this.id = w.getId();
         this.name = w.getName();
@@ -24,6 +27,7 @@ public class WorkerModel {
         this.termsOfEmployment=w.getTermsOfEmployment();
         this.dealStartDate=w.getDealStartDate();
         this.roles=new ArrayList<RoleModel>();
+        this.licenseTypes=w.getLicenseTypes();
         for (RoleSL role : w.getRoles()) {
             this.roles.add(new RoleModel(role));
         }
@@ -70,21 +74,34 @@ public class WorkerModel {
     public void setRoles(List<RoleModel> roles) {
         this.roles = roles;
     }
-    public String toString(){
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Worker Information:\n");
+        sb.append("ID: ").append(id).append("\n");
+        sb.append("Name: ").append(name).append("\n");
+        sb.append("Branch: ").append(branch).append("\n");
+        sb.append("Salary: ").append(salary).append("\n");
+        sb.append("Terms of Employment: ").append(termsOfEmployment).append("\n");
+        sb.append("Deal Start Date: ").append(dealStartDate).append("\n");
 
-        String withoutRole= "id: "+id+"\n"+
-                "name: "+name+"\n"+
-                branch.toString()+"\n"+
-                "salary: "+salary+"\n"+
-                "terms of employment: "+termsOfEmployment+"\n"+
-                "deal start date: "+dealStartDate.toString()+"\n";
-        String Roles="role: ";
-        for(RoleModel roleModel:roles){
-            Roles=Roles+roleModel.toString();
+        if (roles != null && !roles.isEmpty()) {
+            sb.append("Roles:\n");
+            for (RoleModel role : roles) {
+                sb.append("  - ").append(role).append("\n");
+            }
         }
-        return withoutRole+Roles;
 
+        if (licenseTypes != null && !licenseTypes.isEmpty()) {
+            sb.append("License Types:\n");
+            for (LicenseType license : licenseTypes) {
+                sb.append("  - ").append(license).append("\n");
+            }
+        }
+
+        return sb.toString();
     }
+
     public boolean isDriver(){
         for(RoleModel roleModel:roles){
             if(roleModel.getRoleName().equals("Transport worker"));

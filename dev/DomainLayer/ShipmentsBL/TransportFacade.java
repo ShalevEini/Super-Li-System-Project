@@ -29,7 +29,7 @@ public class TransportFacade {
         this.workerFacade=workerFacade;
         this.branchFacade=branchFacade;
         this.shiftFacade=shiftFacade;
-        LoadData();
+//        LoadData();
     }
     public boolean getAvilableWorker(LocalDateTime date,ShiftBL.shiftType type,String workerId,String truck){
         for(TransportBL transportBL:transportMap){
@@ -114,7 +114,7 @@ public class TransportFacade {
         }
         List<TransportDocumentBL> documentBLS=getTransportDocumentBL(product);
         double weight=getWeight(product);
-        if(weight>truckBL.getMaxWeight()){
+        if(weight+truckBL.getTruckWeight()>truckBL.getMaxWeight()){
             throw new RuntimeException("the weight is too big");
         }
 
@@ -138,7 +138,7 @@ public class TransportFacade {
     }
     public boolean oneOfTheDestination(String branch,List<TransportDocumentBL>destinations){
         for(TransportDocumentBL transportDocumentBL:destinations){
-            System.out.println(transportDocumentBL.getDestination().getName());
+//            System.out.println(transportDocumentBL.getDestination().getName());
             if(transportDocumentBL.getDestination().getName().equals(branch)){
                 return  true;
             }
@@ -150,10 +150,10 @@ public class TransportFacade {
     public TransportBL findTransport(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type) {
         workerFacade.getWorker(workerId);
         for(TransportBL transportBL:transportMap){
-            System.out.println(transportBL.getDateTime());
-            System.out.println(transportBL.getDriverName());
-            System.out.println(transportBL.getTruck());
-            System.out.println(transportBL.getShiftType());
+//            System.out.println(transportBL.getDateTime());
+//            System.out.println(transportBL.getDriverName());
+//            System.out.println(transportBL.getTruck());
+//            System.out.println(transportBL.getShiftType());
             if(transportBL.getTruck().equals(truckLicensePlate)&&
             transportBL.getDriverName().equals(workerId)&&
             transportBL.getDateTime().equals(localDateTime)&&
@@ -189,7 +189,7 @@ public class TransportFacade {
         ItemBL itemBL=itemFacade.getItem(Product);
         BranchBL branchBL=branchFacade.getBranch(Branch);
         TruckBL truckBL=truckFacade.getTruck(truckLicensePlate);
-        if(itemBL.getWeight()*num+transportBL.getTransportWeight()>truckBL.getMaxWeight()){
+        if(itemBL.getWeight()*num+transportBL.getTransportWeight()+truckBL.getTruckWeight()>truckBL.getMaxWeight()){
             throw new RuntimeException("the weight is too big");
         }
         transportBL.addProduct(itemBL,num,branchBL);
@@ -242,7 +242,7 @@ public class TransportFacade {
         for(TruckBL truckBL:truckBLS1){
             boolean isGood=getAvilableTruck(date,type,truckBL.getLicenseNumber());
             if(isGood){
-                if(truckBL.getMaxWeight()>=weight){
+                if(truckBL.getMaxWeight()>=weight+truckBL.getTruckWeight()){
                     truckBLS.add(truckBL);
                 }
             }
@@ -284,7 +284,7 @@ public class TransportFacade {
             throw new RuntimeException("you can not drive this truck");
         }
         double weight=transportBL.getTransportWeight();
-        if(weight>truckBL.getMaxWeight()){
+        if(weight+truckBL.getTruckWeight()>truckBL.getMaxWeight()){
             throw new RuntimeException("the weight is too big");
         }
         transportBL.setTruckLicensePlate(newtruckLicensePlate);
@@ -304,7 +304,7 @@ public class TransportFacade {
         }
         Worker w=workerFacade.getWorker(newDriver);
         boolean one=transportBL.oneOfTheDestination(w.getBranch().getName());
-        System.out.println(one+",one");
+//        System.out.println(one+",one");
         if(!one){
             throw new RuntimeException("the driver do not belong to any of the branches");
         }
@@ -325,7 +325,7 @@ public class TransportFacade {
         boolean isFree=getAvilableTruck(date,type,truck);
         double weight=getWeight(product);
         TruckBL truckBL=truckFacade.getTruck(truck);
-        boolean canhold=weight<=truckBL.getMaxWeight();
+        boolean canhold=(weight+truckBL.getTruckWeight())<=truckBL.getMaxWeight();
         return isFree&& canhold;
     }
     public void LoadData(){
@@ -338,7 +338,7 @@ public class TransportFacade {
                 Map<String,Map<String,Integer>> getDoc=getDoc(documentItemDAOS);
                 List<TransportDocumentBL> documentBLS=getTransportDocumentBL(getDoc);
                 double weight= getWeight(getDoc);
-                System.out.println(weight);
+//                System.out.println(weight);
                 SiteBL siteBL=siteFacade.getSite(transportDAO.getSourceAddress());
                 transportDAO.setPersisted(true);
                 TransportBL transportBL=new TransportBL(transportDAO,siteBL,documentBLS,weight,documentItemDAOS);
@@ -352,7 +352,7 @@ public class TransportFacade {
         Map<String,Map<String,Integer>> list=new HashMap<>();
         for(DocumentItemDAO documentItemDAO:documentItemDAOS){
             list.computeIfAbsent(documentItemDAO.getBranch(), k -> new HashMap<>());
-            System.out.println(documentItemDAO.getBranch()+"."+documentItemDAO.getItem());
+//            System.out.println(documentItemDAO.getBranch()+"."+documentItemDAO.getItem());
             list.get(documentItemDAO.getBranch()).put(documentItemDAO.getItem(),documentItemDAO.getQuantity());
         }
         return list;
@@ -387,6 +387,58 @@ public class TransportFacade {
             }
         }
         return  branches;
+    }
+    public void CreateTransport(){
+        LocalDateTime dateTime = LocalDateTime.of(2026, 5, 18, 12, 0);
+        SiteBL siteBL=siteFacade.getSite("1");
+        if(siteBL==null){
+            throw new RuntimeException("rdgrdgdsrgsg");
+        }
+        Map<String,Map<String,Integer>> products=new HashMap<>();
+        Map<String,Integer> super1=new HashMap<>();
+        super1.put("1",50);
+        super1.put("2",10);
+        products.put("super1",super1);
+        TransportBL transportBL=new TransportBL(dateTime,"1","8",siteBL,
+                getTransportDocumentBL(products),getWeight(products),ShiftBL.shiftType.Night );
+        transportMap.add(transportBL);
+    }
+    public void CreateTransport1(){
+        LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
+        SiteBL siteBL=siteFacade.getSite("1");
+        if(siteBL==null){
+            throw new RuntimeException("rdgrdgdsrgsg");
+        }
+        Map<String,Map<String,Integer>> products=new HashMap<>();
+        Map<String,Integer> super1=new HashMap<>();
+        super1.put("1",50);
+        super1.put("2",10);
+        products.put("super1",super1);
+        TransportBL transportBL=new TransportBL(dateTime,"1","8",siteBL,
+                getTransportDocumentBL(products),getWeight(products),ShiftBL.shiftType.Night );
+        transportMap.add(transportBL);
+    }
+
+    public void DeleteAllTheData(){
+        try {
+            truckFacade.DeleteAllTheData();
+            siteFacade.DeleteAllTheData();
+            itemFacade.DeleteAllData();
+            workerFacade.DeleteAllTheData();
+            transportController.deleteAllTransports();
+            documentItemController.deleteAllDocumentItems();
+        }catch (Exception e){
+        }
+    }
+    public  void CreateData(){
+        truckFacade.CreateData();
+        siteFacade.CreateData();
+        itemFacade.CreateData();
+        workerFacade.LoadDefultData();
+        workerFacade.CreateExapmle();
+        shiftFacade.CreateExample();
+        CreateTransport();
+        CreateTransport1();
     }
 
 

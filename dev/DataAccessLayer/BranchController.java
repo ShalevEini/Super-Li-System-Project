@@ -76,6 +76,20 @@ public class BranchController {
             System.err.println("Database error while deleting all rows from table '" + TABLE_NAME + "': " + e.getMessage());
         }
     }
+    public void deleteByBranchName(String branchName) {
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + BranchDAO.CN_Branch_NAME + " = ?";
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, branchName);
+            int rowsAffected = stmt.executeUpdate();
+            System.out.println("Deleted " + rowsAffected + " rows from table " + TABLE_NAME + " where " + BranchDAO.CN_Branch_NAME + " = " + branchName);
+
+        } catch (SQLException e) {
+            System.err.println("Database error while deleting rows from table '" + TABLE_NAME + "' for branch '" + branchName + "': " + e.getMessage());
+        }
+    }
 
 
 

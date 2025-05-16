@@ -1,5 +1,7 @@
 package DomainLayer;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -9,14 +11,28 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ShiftFacadeTest {
-    private ShiftFacade shiftFacade;
-    private WorkerFacade workerFacade;
-    @BeforeEach
-    void setUp() {
-        BranchFacade branchFacade = new BranchFacade();
-        RoleFacade roleFacade = new RoleFacade();
+    private static ShiftFacade shiftFacade;
+    private static WorkerFacade workerFacade;
+    private static BranchFacade branchFacade;
+    private static RoleFacade roleFacade;
+    @BeforeAll
+    static void setUp() {
+        branchFacade = new BranchFacade();
+        roleFacade = new RoleFacade();
         workerFacade = new WorkerFacade(branchFacade, roleFacade);
         shiftFacade = new ShiftFacade(workerFacade, roleFacade, branchFacade);
+        workerFacade.DeleteAllTheData();
+        workerFacade.LoadDefultData();
+        workerFacade.CreateExapmle();
+
+
+    }
+    @AfterAll
+    static void restore(){
+        workerFacade.DeleteAllTheData();
+        shiftFacade=new ShiftFacade(workerFacade,roleFacade,branchFacade);
+        workerFacade.LoadDefultData();
+        workerFacade.CreateExapmle();
         shiftFacade.CreateExample();
     }
 
