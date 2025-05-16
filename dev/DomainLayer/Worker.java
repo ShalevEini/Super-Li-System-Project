@@ -26,7 +26,7 @@ public class Worker {
     private boolean isLoggedIn = false;
     private List<LicenseType> licenseTypes=new ArrayList<>();
     private WorkerDAO dao;
-    List<LicenseDAO> licenseDAOS=new ArrayList<>();
+    private List<LicenseDAO> licenseDAOS=new ArrayList<>();
     // Constructor
     public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,

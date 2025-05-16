@@ -11,7 +11,7 @@ public class ItemFacade {
     private Map<String, ItemBL> itemBLMap=new HashMap<String, ItemBL>();
     private ItemController controller=new ItemController();
     public ItemFacade() {
-        LoadDate();
+        LoadData();
     }
     public ItemBL addItem(String itemName,double weight ) {
         if(itemBLMap.containsKey(itemName)) {
@@ -40,7 +40,7 @@ public class ItemFacade {
         itemBLMap.remove(itemName);
         return itemBL;
     }
-    public void LoadDate(){
+    public void LoadData(){
         List<ItemDAO> list=controller.getAllItems();
         for(ItemDAO itemDAO:list){
             ItemBL itemBL=new ItemBL(itemDAO);

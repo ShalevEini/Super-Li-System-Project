@@ -2,6 +2,7 @@ package DomainLayer;
 
 import DataAccessLayer.BranchController;
 import DataAccessLayer.BranchDAO;
+import DomainLayer.ShipmentsBL.TruckBL;
 
 import java.util.*;
 
@@ -60,4 +61,13 @@ public class BranchFacade {
         }
         return  null;
     }
+    public List<BranchBL> getBranch() {
+        List<BranchBL> list = new ArrayList<>();
+        Enumeration<BranchBL> elements = branches.elements();
+        while (elements.hasMoreElements()) {
+            list.add(elements.nextElement());
+        }
+        return list;
+    }
+
 }

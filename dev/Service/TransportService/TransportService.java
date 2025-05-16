@@ -167,5 +167,29 @@ public class TransportService {
             return  new Result<>(e.getMessage());
         }
     }
+    public Result<List<SiteSL>> LegalSites(Date date,ShiftBL.shiftType type){
+        try {
+            List<SiteBL> list=transportFacade.LegalSites(date,type);
+            List<SiteSL> list1=new ArrayList<>();
+            for(SiteBL siteBL:list){
+                list1.add(new SiteSL(siteBL));
+            }
+            return new Result<>(list1);
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
+    }
+    public Result<List<BranchSL>> LegalBranches(Date date,ShiftBL.shiftType type){
+        try {
+            List<BranchBL> list=transportFacade.LegalBranches(date,type);
+            List<BranchSL> list1=new ArrayList<>();
+            for(BranchBL branchBL:list){
+                list1.add(new BranchSL(branchBL));
+            }
+            return new Result<>(list1);
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
+        }
+    }
 
 }

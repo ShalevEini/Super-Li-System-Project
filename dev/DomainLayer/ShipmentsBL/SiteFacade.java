@@ -3,6 +3,7 @@ package DomainLayer.ShipmentsBL;
 import DataAccessLayer.Transport.SiteController;
 import DataAccessLayer.Transport.SiteDAO;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,9 @@ public class SiteFacade {
         }
         SiteBL siteBL=site.remove(address);
         return siteBL;
+    }
+    public List<SiteBL> getSite() {
+        return new ArrayList<>(site.values());
     }
     public void LoadData(){
         List<SiteDAO> siteDAOList=controller.getAllSites();

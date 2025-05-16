@@ -47,26 +47,26 @@ public class SiteController {
         }
     }
 
-    public SiteDAO getSiteByAddress(String address) {
-        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + SiteDAO.CN_ADDRESS + " = ?";
-        SiteDAO siteDAO = null;
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, address);
-            ResultSet rs = pstmt.executeQuery();
-            if (rs.next()) {
-                siteDAO = new SiteDAO(
-                        rs.getString(SiteDAO.CN_ADDRESS),
-                        rs.getString(SiteDAO.CN_PHONE_NUMBER),
-                        rs.getString(SiteDAO.CN_CONTACT_PERSON)
-                );
-                siteDAO.persistAfterLoad();
-            }
-        } catch (SQLException e) {
-            System.err.println("Database error fetching site '" + address + "': " + e.getMessage());
-        }
-        return siteDAO;
-    }
+//    public SiteDAO getSiteByAddress(String address) {
+//        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + SiteDAO.CN_ADDRESS + " = ?";
+//        SiteDAO siteDAO = null;
+//        try (Connection conn = DriverManager.getConnection(this.connectionString);
+//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+//            pstmt.setString(1, address);
+//            ResultSet rs = pstmt.executeQuery();
+//            if (rs.next()) {
+//                siteDAO = new SiteDAO(
+//                        rs.getString(SiteDAO.CN_ADDRESS),
+//                        rs.getString(SiteDAO.CN_PHONE_NUMBER),
+//                        rs.getString(SiteDAO.CN_CONTACT_PERSON)
+//                );
+//                siteDAO.persistAfterLoad();
+//            }
+//        } catch (SQLException e) {
+//            System.err.println("Database error fetching site '" + address + "': " + e.getMessage());
+//        }
+//        return siteDAO;
+//    }
 
     public List<SiteDAO> getAllSites() {
         List<SiteDAO> sitesList = new ArrayList<>();

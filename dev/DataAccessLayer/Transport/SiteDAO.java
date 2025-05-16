@@ -8,7 +8,7 @@ public class SiteDAO {
     private String contactPerson;
 
     private boolean isPersisted = false;
-    private transient SiteController controller;
+    private  SiteController controller;
 
     public static final String CN_ADDRESS = "address";
     public static final String CN_PHONE_NUMBER = "phoneNumber";

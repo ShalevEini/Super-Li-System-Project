@@ -360,6 +360,34 @@ public class TransportFacade {
     public boolean isTheDestination(String branch,TransportBL transportBL){
         return transportBL.isInTheDestination(branch);
     }
+    public List<SiteBL> LegalSites(Date date,ShiftBL.shiftType type){
+        List<SiteBL> siteBLS=new ArrayList<>();
+        List<SiteBL> siteBLS1=siteFacade.getSite();
+        for(SiteBL siteBL:siteBLS1){
+            String b= branchFacade.getBranchByAddress(siteBL.getAddress());
+            if(b==null){
+                siteBLS.add(siteBL);
+            }
+            else{
+               boolean istrue= shiftFacade.isThereIsStoreKeeper(b,date,type);
+               if(istrue){
+                   siteBLS.add(siteBL);
+               }
+            }
+        }
+        return  siteBLS;
+    }
+    public List<BranchBL> LegalBranches(Date date,ShiftBL.shiftType type){
+        List<BranchBL> branches=new ArrayList<>();
+        List<BranchBL> branchBLS=branchFacade.getBranch();
+        for(BranchBL branchBL:branchBLS){
+            boolean isTrue=shiftFacade.isThereIsStoreKeeper(branchBL.getName(),date,type);
+            if(isTrue){
+                branches.add(branchBL);
+            }
+        }
+        return  branches;
+    }
 
 
 

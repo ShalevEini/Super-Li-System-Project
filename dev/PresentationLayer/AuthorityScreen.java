@@ -379,6 +379,7 @@ public class AuthorityScreen {
                 if(type==null){
                     continue;
                 }
+
                 boolean isSubmit= controller.isSubmit(date,type,branch);
                 if(isSubmit){
                     System.out.println("you already do assign to this shift");

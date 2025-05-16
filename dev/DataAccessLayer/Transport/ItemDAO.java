@@ -7,7 +7,7 @@ public class ItemDAO {
     private double baseWeight;
 
     private boolean isPersisted = false;
-    private transient ItemController controller;
+    private  ItemController controller;
 
     public static final String CN_ITEM_ID = "itemId";
     public static final String CN_NAME = "name";

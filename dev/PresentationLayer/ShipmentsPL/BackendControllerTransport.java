@@ -4,7 +4,9 @@ import DomainLayer.ShiftBL;
 import DomainLayer.ShipmentsBL.TruckBL;
 import DomainLayer.Worker;
 import General.LicenseType;
+import PresentationLayer.BranchModel;
 import PresentationLayer.WorkerModel;
+import Service.BranchSL;
 import Service.Result;
 import Service.ServiceFactory;
 import Service.TransportService.ItemSL;
@@ -217,6 +219,28 @@ public class BackendControllerTransport {
             throw new RuntimeException(listResult.getErrorMessage());
         }
         return new TransportModel(listResult.getData());
+    }
+    public List<BranchModel> LegalBranches(Date date,ShiftBL.shiftType type){
+        Result<List<BranchSL>> result=serviceFactory.getTransportService().LegalBranches(date,type);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<BranchModel> list=new ArrayList<>();
+        for(BranchSL b:result.getData()){
+            list.add(new BranchModel(b));
+        }
+        return list;
+    }
+    public List<SiteModel> LegalSite(Date date,ShiftBL.shiftType type){
+        Result<List<SiteSL>> result=serviceFactory.getTransportService().LegalSites(date,type);
+        if(result.getErrorMessage()!=null){
+            throw new RuntimeException(result.getErrorMessage());
+        }
+        List<SiteModel> list=new ArrayList<>();
+        for(SiteSL b:result.getData()){
+            list.add(new SiteModel(b));
+        }
+        return list;
     }
 
 

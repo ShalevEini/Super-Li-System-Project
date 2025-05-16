@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import DomainLayer.ShiftBL;
 import General.LicenseType;
 import PresentationLayer.BackendController;
+import PresentationLayer.BranchModel;
 import PresentationLayer.ShipmentsPL.*;
 import PresentationLayer.WorkerModel;
 
@@ -152,6 +153,24 @@ public class ShipmentManagerScreen implements Screen {
         }
         return type;
     }
+    public void printAvilableBrances(Date date,ShiftBL.shiftType type){
+        List<BranchModel> branchModels=backendControllerTransport.LegalBranches(date,type);
+        if(branchModels.isEmpty()){
+            throw new RuntimeException("there is no legal branch");
+        }
+        for(BranchModel branchModel:branchModels){
+            System.out.println(branchModel.toString());
+        }
+    }
+    public void printAvilableSite(Date date,ShiftBL.shiftType type){
+        List<SiteModel> SiteModels=backendControllerTransport.LegalSite(date,type);
+        if(SiteModels.isEmpty()){
+            throw new RuntimeException("there is no legal branch");
+        }
+        for(SiteModel SiteModel:SiteModels){
+            System.out.println(SiteModel.toString());
+        }
+    }
 
     public void AddShipments(){
         try {
@@ -171,7 +190,11 @@ public class ShipmentManagerScreen implements Screen {
                 return;
             }
             List<String> branches = new ArrayList<>();
+            Date result1 = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+
             Map<String, Map<String, Integer>> products = new HashMap<>();
+            System.out.println("the avilabale branches");
+            printAvilableBrances(result1,type1);
             while (true) {
                 System.out.println("enter the branch name");
                 String branch = scanner.nextLine();
@@ -229,6 +252,7 @@ public class ShipmentManagerScreen implements Screen {
             }
             String site="";
             String b=null;
+            printAvilableSite(result1,type1);
             while (true){
                 System.out.println("enter the name of the source");
                 site=scanner.nextLine();
@@ -249,12 +273,14 @@ public class ShipmentManagerScreen implements Screen {
                         System.out.println(e.getMessage());
                     }
                 }
+
             }
 
             if (b!=null){
                 branches.add(b);
             }
             boolean isAviW = printAvilableWorkers(branches, dateTime, type1, truck);
+
             String worker = null;
             while (true) {
                 System.out.println("enter the worker");
@@ -297,7 +323,7 @@ public class ShipmentManagerScreen implements Screen {
             list.addAll(l);
         }
         if(list.isEmpty()){
-            return  false;
+            throw new RuntimeException("there is no such worker who can work in this shift");
         }
         for(WorkerModel workerModel:list){
             System.out.println(workerModel.toString());
