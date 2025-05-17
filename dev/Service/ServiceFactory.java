@@ -38,7 +38,7 @@ public class ServiceFactory {
         this.siteService=new SiteService(siteFacade);
         this.truckService=new TruckService(truckFacade);
         this.transportService=new TransportService(TransportFacade);
-        LoadData();
+//        LoadData();
     }
     public WorkerService getWorkerService() {
         return workerService;

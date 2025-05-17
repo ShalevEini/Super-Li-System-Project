@@ -1,15 +1,19 @@
 package PresentationLayer;
 import DomainLayer.ShiftBL;
 import DomainLayer.ShipmentsBL.SiteBL;
+import DomainLayer.ShipmentsBL.TransportBL;
 import General.LicenseType;
 import PresentationLayer.Screens.DriverScreen;
 import PresentationLayer.Screens.DriverShiftManagerScreen;
 import PresentationLayer.Screens.ShipmentManagerScreen;
 import PresentationLayer.ShipmentsPL.BackendControllerTransport;
+import PresentationLayer.ShipmentsPL.TransportModel;
 import PresentationLayer.WorkersModels.ShipmentManagerModel;
 import Service.ServiceFactory;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -27,10 +31,9 @@ public class AuthorityScreen {
     }
     public void LoadData(){
         if(!isLoad){
-            controller.CreateData();
+            controller.LoadData();
             isLoad=true;
         }
-
     }
     public void LoginScreen() {
         boolean stop=false;
@@ -47,14 +50,14 @@ public class AuthorityScreen {
 //        }
         while(!stop)
         {
-//            if(!isLoad){
-//                System.out.println("do you want to load data answer yes or no");
-//                String answer=scanner.nextLine();
-//                if(answer.equals("yes"))
-//                {
-//                    LoadData();
-//                }
-//            }
+            if(!isLoad){
+                System.out.println("do you want to load data answer yes or no");
+                String answer=scanner.nextLine();
+                if(answer.equals("yes"))
+                {
+                    LoadData();
+                }
+            }
 
             System.out.println("Enter id");
             String id = scanner.nextLine();
@@ -304,6 +307,7 @@ public class AuthorityScreen {
                     System.out.println(e.getMessage());
                 }
             } else if(actionNumber.equals("8")){
+                boolean isHere=true;
                 try{
                     System.out.println("give Id of worker number 1");
                     String id1 = scanner.nextLine();
@@ -357,10 +361,21 @@ public class AuthorityScreen {
                     }
                     BranchModel branch1 = controller.getWorkerBranch(id1);
                     BranchModel branch2 = controller.getWorkerBranch(id2);
+
                     List<WorkerModel> workers = controller.SwitchWorker(date1, type1, branch1.getBranchName(), date2, type2, branch2.getBranchName(), id1, id2);
-                    System.out.println(workers);
+                    try {
+                        SwitchDrivers(id1,id2,convertToLocalDateTime(date1),convertToLocalDateTime(date2),type1,type2);
+                        System.out.println(workers);
+
+                    }catch (Exception e){
+                        controller.SwitchWorker(date1, type1, branch1.getBranchName(), date2, type2, branch2.getBranchName(), id1, id2);
+                        System.out.println(e.getMessage());
+
+                    }
                 } catch (Exception e){
+
                     System.out.println(e.getMessage());
+
                 }
             } else if (actionNumber.equals("9")) {
                 System.out.println("what is the shift's branch");
@@ -862,6 +877,21 @@ public class AuthorityScreen {
         }
         return isExist;
     }
+    public void SwitchDrivers(String id1,String id2,LocalDateTime date1,LocalDateTime date2,ShiftBL.shiftType type1,ShiftBL.shiftType type2){
+        boolean Worker1IsDiver=controller.isDriver(id1);
+        boolean Worker2IsDriver= controller.isDriver(id2);
+        if(Worker1IsDiver && Worker2IsDriver){
+            TransportModel transportModel1= controllerTransport.findTransportById(id1,date1,type1);
+            TransportModel transportModel2= controllerTransport.findTransportById(id2,date2,type2);
+
+            if(transportModel1!=null){
+                controllerTransport.changeDriver(id1,date1,transportModel1.getTruck(),type1,id2);
+            }
+            if(transportModel2!=null){
+                controllerTransport.changeDriver(id2,date2,transportModel2.getTruck(),type2,id1);
+            }
+        }
+    }
     private LicenseType parseLicenseType(String type) {
         switch (type.toUpperCase()) {
             case "A":
@@ -875,5 +905,11 @@ public class AuthorityScreen {
             default:
                 return null;
         }
+    }
+
+    public static LocalDateTime convertToLocalDateTime(Date date) {
+        return date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime();
     }
 }

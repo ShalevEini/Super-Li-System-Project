@@ -210,6 +210,13 @@ public class WorkerService {
 
         }
     }
+    public boolean isDriver(String id){
+        try {
+            return workerFacade.isDriver(id);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+    }
 
 
 

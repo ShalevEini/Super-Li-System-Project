@@ -65,6 +65,15 @@ public class TransportService {
             return  new Result<>(e.getMessage());
         }
     }
+    public Result<TransportSL> findTransportById(String workerId, LocalDateTime localDateTime, ShiftBL.shiftType type) {
+        try {
+            TransportBL transportBL=transportFacade.findfTheTransportById(workerId,type,localDateTime);
+            TransportSL transportSL=new TransportSL(transportBL);
+            return new Result<>(transportSL);
+        } catch (Exception e){
+            return  new Result<>(e.getMessage());
+        }
+    }
     public Result<List<TransportSL>> getTransportMap() {
         try {
 

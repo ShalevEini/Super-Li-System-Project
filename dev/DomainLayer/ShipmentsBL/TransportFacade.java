@@ -372,10 +372,15 @@ public class TransportFacade {
                 siteBLS.add(siteBL);
             }
             else{
-               boolean istrue= shiftFacade.isThereIsStoreKeeper(b,date,type);
-               if(istrue){
-                   siteBLS.add(siteBL);
-               }
+                try {
+                    boolean istrue= shiftFacade.isThereIsStoreKeeper(b,date,type);
+                    if(istrue){
+                        siteBLS.add(siteBL);
+                    }
+                }catch (Exception e){
+
+                }
+
             }
         }
         return  siteBLS;
@@ -384,10 +389,16 @@ public class TransportFacade {
         List<BranchBL> branches=new ArrayList<>();
         List<BranchBL> branchBLS=branchFacade.getBranch();
         for(BranchBL branchBL:branchBLS){
-            boolean isTrue=shiftFacade.isThereIsStoreKeeper(branchBL.getName(),date,type);
-            if(isTrue){
-                branches.add(branchBL);
+            try {
+                boolean isTrue=shiftFacade.isThereIsStoreKeeper(branchBL.getName(),date,type);
+                if(isTrue){
+                    branches.add(branchBL);
+                }
             }
+            catch (Exception e){
+
+            }
+
         }
         return  branches;
     }
@@ -420,6 +431,27 @@ public class TransportFacade {
         TransportBL transportBL=new TransportBL(dateTime,"1","8",siteBL,
                 getTransportDocumentBL(products),getWeight(products),ShiftBL.shiftType.Night );
         transportMap.add(transportBL);
+    }
+    public boolean CanUseTheTruck(String id,ShiftBL.shiftType type,LocalDateTime dateTime,String newDriver){
+        TransportBL transportBL=findfTheTransportById(id,type,dateTime);
+        if(transportBL==null){
+            return  true;
+        }
+        String truck=transportBL.getTruck();
+        Worker w=workerFacade.getWorker(newDriver);
+        boolean canDrive=truckFacade.canDrive(truck,w.getLicenseTypes());
+        return canDrive;
+    }
+    public TransportBL findfTheTransportById(String id,ShiftBL.shiftType type,LocalDateTime dateTime){
+        TransportBL transportBL=null;
+        for(TransportBL transportBL1:transportMap){
+            if(transportBL1.getDriverName().equals(id)&&
+            transportBL1.getShiftType().equals(type)&&
+            transportBL1.getDateTime().equals(dateTime)){
+                transportBL=transportBL1;
+            }
+        }
+        return transportBL;
     }
 
     public void DeleteAllTheData(){

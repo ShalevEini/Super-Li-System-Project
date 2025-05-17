@@ -184,6 +184,15 @@ public class BackendControllerTransport {
 
         return new TransportModel(listResult.getData());
     }
+    public TransportModel findTransportById(String workerId, LocalDateTime localDateTime,
+                                         ShiftBL.shiftType type){
+        Result<TransportSL> listResult=serviceFactory.getTransportService().findTransportById(workerId, localDateTime,type);
+        if(listResult.getErrorMessage()!=null){
+            throw new RuntimeException(listResult.getErrorMessage());
+        }
+
+        return new TransportModel(listResult.getData());
+    }
     public TransportModel addTransportItem(Integer num,String Product,String workerId,String Branch
             ,LocalDateTime localDateTime,String truckLicensePlate,ShiftBL.shiftType type){
         Result<TransportSL> listResult=serviceFactory.getTransportService().addTransportItem(num, Product, workerId, Branch

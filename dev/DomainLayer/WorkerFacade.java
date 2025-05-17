@@ -23,8 +23,9 @@ public class WorkerFacade {
         this.roleFacade = roleFacade;
         workerController=new WorkerController();
         licenseController=new LicenseController();
-//        LoadData();
+        LoadDefult();
     }
+
 
     public Worker getWorker(String id) {
         if(workers.get(id) == null)
@@ -574,6 +575,42 @@ public class WorkerFacade {
             }
         }
     }
+    public void LoadDefult(){
+        roleFacade.LoadRoles();
+        branchFacade.LoadDataBranch();
+
+        WorkerDAO workerDAOShipmentManager=workerController.getWorkerById("0");
+        WorkerDAO workerDAOHR=workerController.getWorkerById("1");
+
+        List<WorkerRoleDAO> workerRoleDAOSShipmentManager=workerController.getAllTheWorkerRoles("0");
+        List<WorkerRoleDAO> workerRoleDAOSHR=workerController.getAllTheWorkerRoles("1");
+
+        List<RoleBL> listHR=new ArrayList<>();
+        for(WorkerRoleDAO workerRoleDAO:workerRoleDAOSHR){
+            RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+            listHR.add(roleBL);
+        }
+        BranchBL branchBLHR=branchFacade.getBranch(workerDAOHR.getBranchName());
+
+        List<RoleBL> listShipmentManager=new ArrayList<>();
+        for(WorkerRoleDAO workerRoleDAO:workerRoleDAOSShipmentManager){
+            RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+            listShipmentManager.add(roleBL);
+        }
+        BranchBL branchBLShipmentManager=branchFacade.getBranch(workerDAOHR.getBranchName());
+
+        Worker HR=new Worker(workerDAOHR,branchBLHR);
+        HR.setRoles(listHR);
+        HR.setAuthority(Authority.HR);
+
+        Worker ShipmentManager=new Worker(workerDAOShipmentManager,branchBLShipmentManager);
+        ShipmentManager.setRoles(listShipmentManager);
+        ShipmentManager.setAuthority(Authority.ShipmentManager);
+
+        workers.put("0",ShipmentManager);
+        workers.put("1",HR);
+    }
+
 
 
 

@@ -14,6 +14,9 @@ public class BackendController {
     public BackendController(ServiceFactory serviceFactory) {
         this.serviceFactory = serviceFactory;
     }
+    public void LoadData(){
+        serviceFactory.LoadData();
+    }
     public AuthorityModel getAuthority(AuthoritySL authority){
         switch (authority) {
             case HR :
@@ -262,6 +265,9 @@ public class BackendController {
             workerModels.add(new WorkerModel(workerSL));
         }
         return workerModels;
+    }
+    public boolean isDriver(String id){
+        return serviceFactory.getWorkerService().isDriver(id);
     }
 
     //////transportModel

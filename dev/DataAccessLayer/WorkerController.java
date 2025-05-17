@@ -243,6 +243,38 @@ public class WorkerController {
     }
 
 
+    public WorkerDAO getWorkerById(String id) {
+        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + WorkerDAO.CN_ID + " = ?";
+        WorkerDAO worker = null;
+
+        try (Connection con = DriverManager.getConnection(_connection);
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                String name = rs.getString(WorkerDAO.CN_NAME);
+                String bankName = rs.getString(WorkerDAO.CN_BANK_NAME);
+                String bankBranch = rs.getString(WorkerDAO.CN_BANK_BRANCH);
+                String bankNumber = rs.getString(WorkerDAO.CN_BANK_NUMBER);
+                double salary = rs.getDouble(WorkerDAO.CN_SALARY);
+                String termsOfEmployment = rs.getString(WorkerDAO.CN_TERMS_OF_EMPLOYMENT);
+                Date dealStartDate = new Date(rs.getLong(WorkerDAO.CN_DEAL_START_DATE));
+                boolean isFire = rs.getBoolean(WorkerDAO.CN_IS_FIRE);
+                String password = rs.getString(WorkerDAO.CN_PASSWORD);
+                String branchName = rs.getString(WorkerDAO.CN_BRANCH_NAME);
+
+                worker = new WorkerDAO(id, name, bankName, bankBranch, bankNumber,
+                        salary, termsOfEmployment, dealStartDate, password, branchName, isFire);
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Database error while fetching worker by ID '" + id + "': " + e.getMessage());
+        }
+
+        return worker;
+    }
 
 
 
