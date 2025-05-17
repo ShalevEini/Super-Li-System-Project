@@ -35,7 +35,7 @@ class TransportFacadeTest {
     }
 
     @Test
-    void CreateTransport(){
+    void createTransportSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 18, 12, 0);
         Map<String, Map<String,Integer>> products=new HashMap<>();
         Map<String,Integer> super1=new HashMap<>();
@@ -75,7 +75,7 @@ class TransportFacadeTest {
     }
 
     @Test
-    void CreateTransportWithOutStorekeeperWithError() {
+    void createTransportFailsWithoutStorekeeper() {
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
 
         Map<String, Map<String, Integer>> products = new HashMap<>();
@@ -94,7 +94,7 @@ class TransportFacadeTest {
 
     }
     @Test
-    void RemoveTransportFail1() {
+    void removeTransportFailsIfTransportDoesNotExist_case1() {
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 18, 12, 0);
 
         Exception exception = assertThrows(RuntimeException.class, () -> {
@@ -104,7 +104,7 @@ class TransportFacadeTest {
         assertEquals("the transport you are trying to delete is not exist", exception.getMessage());
     }
     @Test
-    void RemoveTransportFail2() {
+    void removeTransportFailsIfTransportDoesNotExist_case2() {
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 18, 12, 0);
 
         Exception exception = assertThrows(RuntimeException.class, () -> {
@@ -116,7 +116,7 @@ class TransportFacadeTest {
 
     }
     @Test
-    void RemoveTransport3(){
+    void removeTransportSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 18, 12, 0);
         TransportBL transportBL=  transportFacade.removeTransport("8", dateTime, "1", ShiftBL.shiftType.Night);
         assertEquals(transportBL.getDriverName(),"8");
@@ -140,7 +140,7 @@ class TransportFacadeTest {
         assertEquals(transportBL.getTransportWeight(),70);
     }
     @Test
-    void AddAndRemoveTransport(){
+    void createAndThenRemoveTransportSuccessfully(){
 
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 20, 12, 0);
         Map<String, Map<String,Integer>> products=new HashMap<>();
@@ -198,7 +198,7 @@ class TransportFacadeTest {
         assertEquals(transportBL.getTransportWeight(),70);
     }
     @Test
-    void CreateTransportFailTrucklicence(){
+    void createTransportFailsDueToMissingTruckLicense(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 20, 12, 0);
 
         Map<String, Map<String, Integer>> products = new HashMap<>();
@@ -216,7 +216,7 @@ class TransportFacadeTest {
         assertEquals("he is not driver", exception.getMessage());
     }
     @Test
-    void CreateTransportFailTruckWeight(){
+    void createTransportFailsDueToOverweight(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 20, 12, 0);
 
         Map<String, Map<String, Integer>> products = new HashMap<>();
@@ -234,7 +234,7 @@ class TransportFacadeTest {
         assertEquals("the weight is too big", exception.getMessage());
     }
     @Test
-    void CreateTransportFailWhereThereIsTruck(){
+    void createTransportFailsWhenTruckAlreadyAssigned(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
 
         Map<String, Map<String, Integer>> products = new HashMap<>();
@@ -252,7 +252,7 @@ class TransportFacadeTest {
         assertEquals("he is not driver", exception.getMessage());
     }
     @Test
-    void AddItemToTransportAndRemoveIt(){
+    void addItemToTransportAndThenRemoveItSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
 
           TransportBL transportBL=  transportFacade.addTransportItem("super1", 3
@@ -275,7 +275,7 @@ class TransportFacadeTest {
         }
     }
     @Test
-    void RemoveToTransportAndAddIt(){
+    void removeItemFromTransportAndThenReAddSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
         TransportBL transportBL=  transportFacade.removeTransportItem(3,"1","8","super1",dateTime
                 ,"1", ShiftBL.shiftType.Night);
@@ -298,7 +298,7 @@ class TransportFacadeTest {
         }
     }
     @Test
-    void RemoveIt(){
+    void removeMoreItemsThanExistFails(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
 
         Exception exception = assertThrows(RuntimeException.class, () -> {
@@ -308,7 +308,7 @@ class TransportFacadeTest {
         assertEquals("you remove too much item", exception.getMessage()); // optional: check the message
     }
     @Test
-    void AddIt(){
+    void addItemFailsDueToExceedingWeightLimit(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
 
 
@@ -319,7 +319,7 @@ class TransportFacadeTest {
         assertEquals("the weight is too big", exception.getMessage()); // optional: check the message
     }
     @Test
-    void RemoveItAfterBranchOfTheTransportDelete(){
+    void removeItemFailsIfBranchWouldBeLeftWithoutAnyItems(){
 
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 20, 12, 0);
         Map<String, Map<String,Integer>> products=new HashMap<>();
@@ -342,7 +342,7 @@ class TransportFacadeTest {
         transportBL=  transportFacade.removeTransport("8", dateTime, "4", ShiftBL.shiftType.Night);
     }
     @Test
-    void ChangeDriverAndRestore(){
+    void changeDriverAndThenRestoreSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
         TransportBL transportBL=transportFacade.changeDriver("8",dateTime,"1", ShiftBL.shiftType.Night,"9");
         assertEquals(transportBL.getDriverName(),"9");
@@ -350,7 +350,7 @@ class TransportFacadeTest {
         assertEquals(transportBL.getDriverName(),"8");
     }
     @Test
-    void ChangeTruckAndRestore(){
+    void changeTruckAndThenRestoreSuccessfully(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
         TransportBL transportBL=transportFacade.changeTruck("8",dateTime,"1", ShiftBL.shiftType.Night,"4");
         assertEquals(transportBL.getTruck(),"4");
@@ -358,7 +358,7 @@ class TransportFacadeTest {
         assertEquals(transportBL.getTruck(),"1");
     }
     @Test
-    void ChangeDriverError(){
+    void changeDriverFailsIfNewDriverHasConflict(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
         Exception exception = assertThrows(RuntimeException.class, () -> {
             TransportBL transportBL=transportFacade.changeDriver("8",dateTime,"1", ShiftBL.shiftType.Night,"10");
@@ -366,7 +366,7 @@ class TransportFacadeTest {
         assertEquals(exception.getMessage(),"the truck is not free");
     }
     @Test
-    void ChangeTruckError(){
+    void changeTruckFailsIfDriverCannotOperateTruck(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
         TransportBL transportBL=transportFacade.changeDriver("8",dateTime,"1", ShiftBL.shiftType.Night,"9");
 
@@ -380,14 +380,14 @@ class TransportFacadeTest {
         assertEquals(transportBL.getDriverName(),"8");
     }
     @Test
-    void getTransportMap(){
+    void getAllTransportsForDriver_returnsOnlyHisTransports(){
         List<TransportBL> transportBLS=transportFacade.getTransportList("8");
         for(TransportBL transportBL:transportBLS){
             assertEquals(transportBL.getDriverName(),"8");
         }
     }
     @Test
-    void getTransportMapAddForWorkerID(){
+    void addTransportForDriverIncreasesTransportListSize(){
         List<TransportBL> transportBLS=transportFacade.getTransportList("8");
         for(TransportBL transportBL:transportBLS){
             assertEquals(transportBL.getDriverName(),"8");
@@ -407,7 +407,7 @@ class TransportFacadeTest {
         transportBL=  transportFacade.removeTransport("8", dateTime, "4", ShiftBL.shiftType.Night);
     }
     @Test
-    void getTransportMap1(){
+    void getAllTransportsFromSystemMap_returnsExpectedListSize(){
         List<TransportBL> transportBLS=transportFacade.getTransportMap();
 
         int size=transportBLS.size();
@@ -425,7 +425,7 @@ class TransportFacadeTest {
         transportBL=  transportFacade.removeTransport("8", dateTime, "4", ShiftBL.shiftType.Night);
     }
     @Test
-    void CreateTransportWhereThereIsNoShift(){
+    void createTransportFailsWhenNoShiftExists(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 25, 12, 0);
         Map<String, Map<String,Integer>> products=new HashMap<>();
         Map<String,Integer> super1=new HashMap<>();
@@ -442,7 +442,7 @@ class TransportFacadeTest {
         assertEquals(exception.getMessage(),"shift not found with date: Mon May 25 12:00:00 IDT 2026 and type: Night");
     }
     @Test
-    void CreateTransportWhereThereIsNoTransport(){
+    void createTransportFailsWhenDriverInvalid(){
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 21, 12, 0);
         Map<String, Map<String,Integer>> products=new HashMap<>();
         Map<String,Integer> super1=new HashMap<>();
@@ -455,6 +455,17 @@ class TransportFacadeTest {
                     dateTime,products,"1");
         });
         assertEquals(exception.getMessage(),"he is not driver");
+    }
+    @Test
+    void RemoveItemThatIsNotExist(){
+        LocalDateTime dateTime = LocalDateTime.of(2026, 5, 19, 12, 0);
+        Exception exception = assertThrows(RuntimeException.class, () -> {
+            TransportBL transportBL=  transportFacade.removeTransportItem(3,"10","8","super1",dateTime
+                    ,"1", ShiftBL.shiftType.Night);
+        });
+        assertEquals(exception.getMessage(),"the item do not exist transport");
+
+
     }
 
 

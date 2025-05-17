@@ -204,6 +204,9 @@ public class TransportFacade {
             throw new IllegalArgumentException("the transport you are trying to delete is not exist");
         }
         ItemBL itemBL=itemFacade.getItem(Product);
+        if(itemBL==null){
+            throw new RuntimeException("the item do not exist transport");
+        }
         BranchBL branchBL=branchFacade.getBranch(Branch);
         Worker w=workerFacade.getWorker(workerId);
 
@@ -439,6 +442,12 @@ public class TransportFacade {
         shiftFacade.CreateExample();
         CreateTransport();
         CreateTransport1();
+    }
+    public void LoadDataAll(){
+        truckFacade.LoadData();
+        siteFacade.LoadData();
+        itemFacade.LoadData();
+        LoadData();
     }
 
 

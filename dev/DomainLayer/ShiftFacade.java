@@ -227,17 +227,18 @@ public class ShiftFacade {
         return shiftBL;
     }
     public void CreateExample(){
-        createAndAssign_DayShift_AllRoles_Super1();
-        createAndAssign_DayShift_AllRoles_Super2();
-        createAndAssign_NightShift_OnlyManager_Super2();
-        createAndAssign_NightShift_AllRoles_Super1();
-        createAndAssign_AnotherDayShift_OnlyManager_Super1();
-        createAndAssign_AnotherDayShift_Super1();
-        createAndAssign_AnotherDayShift_Super120();
-        createAndAssign_AnotherDayShift_Super121();
+        createDayShiftWithAllRolesInSuper1();
+        createDayShiftWithAllRolesInSuper2();
+        createNightShiftWithOnlyManagerInSuper2();
+        createNightShiftWithAllRolesInSuper1();
+        createAdditionalDayShiftWithOnlyManagerInSuper1();
+        createNightShiftWithMultipleWorkersInSuper1();
+        createNightShiftOnMay20WithMultipleWorkersInSuper1();
+        createNightShiftOnMay21WithManagerAndStorekeeperInSuper1();
+
     }
     // 1. משמרת יום ב-super1 עם כל שלושת התפקידים
-    public void createAndAssign_DayShift_AllRoles_Super1() {
+    public void createDayShiftWithAllRolesInSuper1() {
         Date date = new Date(2026 - 1900, 4, 18, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -254,7 +255,7 @@ public class ShiftFacade {
     }
 
     // 2. משמרת יום ב-super2 עם כל שלושת התפקידים
-    public void createAndAssign_DayShift_AllRoles_Super2() {
+    public void createDayShiftWithAllRolesInSuper2() {
         Date date = new Date(2026 - 1900, 4, 18, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -271,7 +272,7 @@ public class ShiftFacade {
     }
 
     // 3. משמרת לילה ב-super2 עם רק Shift manager
-    public void createAndAssign_NightShift_OnlyManager_Super2() {
+    public void createNightShiftWithOnlyManagerInSuper2() {
         Date date = new Date(2026 - 1900, 4, 18, 22, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -284,7 +285,7 @@ public class ShiftFacade {
     }
 
     // 4. משמרת לילה ב-super1 עם כל שלושת התפקידים
-    public void createAndAssign_NightShift_AllRoles_Super1() {
+    public void createNightShiftWithAllRolesInSuper1() {
         Date date = new Date(2026 - 1900, 4, 18, 22, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -301,7 +302,7 @@ public class ShiftFacade {
     }
 
     // 5. משמרת יום נוספת ב-super1 ביום אחר עם רק Shift manager
-    public void createAndAssign_AnotherDayShift_OnlyManager_Super1() {
+    public void createAdditionalDayShiftWithOnlyManagerInSuper1() {
         Date date = new Date(2026 - 1900, 4, 19, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -313,7 +314,7 @@ public class ShiftFacade {
 
         submit("super1", date, ShiftBL.shiftType.Day);
     }
-    public void createAndAssign_AnotherDayShift_Super1() {
+    public void createNightShiftWithMultipleWorkersInSuper1() {
         Date date = new Date(2026 - 1900, 4, 19, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -328,7 +329,7 @@ public class ShiftFacade {
 
         submit("super1", date, ShiftBL.shiftType.Night);
     }
-    public void createAndAssign_AnotherDayShift_Super120() {
+    public void createNightShiftOnMay20WithMultipleWorkersInSuper1() {
         Date date = new Date(2026 - 1900, 4, 20, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
@@ -342,7 +343,7 @@ public class ShiftFacade {
 
         submit("super1", date, ShiftBL.shiftType.Night);
     }
-    public void createAndAssign_AnotherDayShift_Super121() {
+    public void createNightShiftOnMay21WithManagerAndStorekeeperInSuper1() {
         Date date = new Date(2026 - 1900, 4, 21, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);

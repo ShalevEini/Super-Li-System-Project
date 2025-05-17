@@ -11,11 +11,11 @@ public class main {
         Scanner sc = new Scanner(System.in);
         System.out.println("Hello, World!");
         AuthorityScreen a =new AuthorityScreen();
-        System.out.println("do you want load default data press 0");
-        String filename = sc.nextLine();
-        if(filename.equals("0")){
-            a.LoadData();
-        }
+//        System.out.println("do you want load default data press 0");
+//        String filename = sc.nextLine();
+//        if(filename.equals("0")){
+//            a.LoadData();
+//        }
         a.LoginScreen();
 
     }

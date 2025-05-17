@@ -339,17 +339,18 @@ public class WorkerFacade {
         return  w.isDriver();
     }
 
-    public void CreateExapmle(){
-        createShiftManagerSuper1();
-        createShiftManagerWithStorekeeper();
-        createTransportWorkerWithLicenses();
+    public void CreateExapmle() {
+        createShiftManagerInSuper1();
+        createShiftManagerAndStorekeeperInSuper1();
+        createTransportWorkerWithLicensesInSuper1();
         createStorekeeperInSuper2();
         createShiftManagerInSuper2();
         createTransportWorkerInSuper1();
-        createCashierInSuper2();
-        createDriverInSuper1();
-        createDriverInSuper11();
+        createTransportWorkerWithLicenseAInSuper2();
+        createTransportWorkerWithLicenseAInSuper1();
+        createTransportWorkerWithLicenseDInSuper1();
     }
+
     public void CreateBranch(){
         branchFacade.CreateBranch();
     }
@@ -376,7 +377,7 @@ public class WorkerFacade {
 
     }
 
-    public void createShiftManagerSuper1() {
+    public void createShiftManagerInSuper1() {
         List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Shift manager")));
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("2", "2", branch, "treasure solider", "Gedera", "1",
@@ -384,7 +385,7 @@ public class WorkerFacade {
         workers.put("2", w);
     }
 
-    public void createShiftManagerWithStorekeeper() {
+    public void createShiftManagerAndStorekeeperInSuper1() {
         List<RoleBL> roles = new ArrayList<>(List.of(
                 roleFacade.getRole("Shift manager"),
                 roleFacade.getRole("storekeeper")
@@ -395,7 +396,7 @@ public class WorkerFacade {
         workers.put("3", w);
     }
 
-    public void createTransportWorkerWithLicenses() {
+    public void createTransportWorkerWithLicensesInSuper1() {
         List<RoleBL> roles = new ArrayList<>(List.of(
                 roleFacade.getRole("storekeeper"),
                 roleFacade.getRole("Transport worker")
@@ -441,7 +442,7 @@ public class WorkerFacade {
         workers.put("8", w);
     }
 
-    public void createCashierInSuper2() {
+    public void createTransportWorkerWithLicenseAInSuper2() {
         List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
         BranchBL branch = branchFacade.getBranch("super2");
         Worker w = new Worker("7", "7", branch, "treasure solider", "Gedera", "1",
@@ -451,7 +452,7 @@ public class WorkerFacade {
         w.setLicenseTypes(licenseTypes1);
         workers.put("7", w);
     }
-    public void createDriverInSuper1() {
+    public void createTransportWorkerWithLicenseAInSuper1() {
         List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("9", "9", branch, "treasure solider", "Gedera", "1",
@@ -461,7 +462,7 @@ public class WorkerFacade {
         w.setLicenseTypes(licenseTypes1);
         workers.put("9", w);
     }
-    public void createDriverInSuper11() {
+    public void createTransportWorkerWithLicenseDInSuper1() {
         List<RoleBL> roles = new ArrayList<>(List.of(roleFacade.getRole("Transport worker")));
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("10", "10", branch, "treasure solider", "Gedera", "1",
@@ -509,7 +510,6 @@ public class WorkerFacade {
         LoadDataBranch();
         LoadDataRole();
         LoadDataWorker();
-
     }
     public void DeleteAllTheData(){
         workerController.deleteAllFromTable(WorkerController.TABLE_NAME_ROLEWORKER);

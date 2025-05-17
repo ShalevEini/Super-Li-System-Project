@@ -191,5 +191,12 @@ public class TransportService {
             throw  new RuntimeException(e.getMessage());
         }
     }
+    public void LoadData(){
+        try {
+            transportFacade.LoadDataAll();
+        }catch (Exception e){
+
+        }
+    }
 
 }

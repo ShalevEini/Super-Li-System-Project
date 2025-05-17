@@ -178,6 +178,13 @@ public class ShiftService {
 
         }
     }
+    public void LoadData(){
+        try {
+            sf.CreateExample();
+        }catch (Exception e){
+
+        }
+    }
 
 
 

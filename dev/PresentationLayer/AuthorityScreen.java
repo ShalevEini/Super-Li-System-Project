@@ -47,14 +47,14 @@ public class AuthorityScreen {
 //        }
         while(!stop)
         {
-            if(!isLoad){
-                System.out.println("do you want to load data answer yes or no");
-                String answer=scanner.nextLine();
-                if(answer.equals("yes"))
-                {
-                    LoadData();
-                }
-            }
+//            if(!isLoad){
+//                System.out.println("do you want to load data answer yes or no");
+//                String answer=scanner.nextLine();
+//                if(answer.equals("yes"))
+//                {
+//                    LoadData();
+//                }
+//            }
 
             System.out.println("Enter id");
             String id = scanner.nextLine();
