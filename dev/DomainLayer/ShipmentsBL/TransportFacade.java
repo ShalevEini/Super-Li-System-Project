@@ -33,7 +33,7 @@ public class TransportFacade {
     }
     public boolean getAvilableWorker(LocalDateTime date,ShiftBL.shiftType type,String workerId,String truck){
         for(TransportBL transportBL:transportMap){
-            if(transportBL.getDateTime().equals(date)&& transportBL.getShiftType().equals(type)&&
+            if(isSameDate(date,transportBL.getDateTime())&& transportBL.getShiftType().equals(type)&&
                     transportBL.getDriverName().equals(workerId)){
                 return false;
             }
@@ -54,7 +54,7 @@ public class TransportFacade {
     }
     public boolean getAvilableTruck(LocalDateTime date,ShiftBL.shiftType type,String truck){
         for(TransportBL transportBL:transportMap){
-            if(transportBL.getDateTime().equals(date)&& transportBL.getShiftType().equals(type)&&
+            if(isSameDate(date,transportBL.getDateTime())&& transportBL.getShiftType().equals(type)&&
                     transportBL.getTruck().equals(truck)){
                 return false;
             }
@@ -150,13 +150,10 @@ public class TransportFacade {
     public TransportBL findTransport(String workerId, LocalDateTime localDateTime, String truckLicensePlate, ShiftBL.shiftType type) {
         workerFacade.getWorker(workerId);
         for(TransportBL transportBL:transportMap){
-//            System.out.println(transportBL.getDateTime());
-//            System.out.println(transportBL.getDriverName());
-//            System.out.println(transportBL.getTruck());
-//            System.out.println(transportBL.getShiftType());
+
             if(transportBL.getTruck().equals(truckLicensePlate)&&
             transportBL.getDriverName().equals(workerId)&&
-            transportBL.getDateTime().equals(localDateTime)&&
+           isSameDate(localDateTime,transportBL.getDateTime())&&
             transportBL.getShiftType().equals(type)){
                 return  transportBL;
             }
@@ -316,7 +313,7 @@ public class TransportFacade {
     }
     public  boolean canRemove(String DriverId,ShiftBL.shiftType type,LocalDateTime dateTime){
         for(TransportBL transportBL:transportMap){
-            if(transportBL.getDateTime().equals(dateTime)&&
+            if(isSameDate(dateTime,transportBL.getDateTime())&&
             transportBL.getDriverName().equals(DriverId)&&
             transportBL.getShiftType().equals(type)){
                 return  false;
@@ -447,13 +444,15 @@ public class TransportFacade {
         for(TransportBL transportBL1:transportMap){
             if(transportBL1.getDriverName().equals(id)&&
             transportBL1.getShiftType().equals(type)&&
-            transportBL1.getDateTime().equals(dateTime)){
+            isSameDate(transportBL1.getDateTime(),dateTime)){
                 transportBL=transportBL1;
             }
         }
         return transportBL;
     }
-
+    public boolean isSameDate(LocalDateTime dateTime1, LocalDateTime dateTime2) {
+        return dateTime1.toLocalDate().isEqual(dateTime2.toLocalDate());
+    }
     public void DeleteAllTheData(){
         try {
             truckFacade.DeleteAllTheData();

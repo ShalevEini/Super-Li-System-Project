@@ -368,9 +368,8 @@ public class AuthorityScreen {
                         System.out.println(workers);
 
                     }catch (Exception e){
-                        controller.SwitchWorker(date1, type1, branch1.getBranchName(), date2, type2, branch2.getBranchName(), id1, id2);
+                        controller.SwitchWorker(date1, type1, branch2.getBranchName(), date2, type2, branch1.getBranchName(), id1, id2);
                         System.out.println(e.getMessage());
-
                     }
                 } catch (Exception e){
 

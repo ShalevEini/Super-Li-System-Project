@@ -537,7 +537,9 @@ public class WorkerFacade {
                     list.add(roleBL);
                 }
                 List<LicenseDAO> licenseDAOS=licenseController.getLicensesByWorkerId(w.getId());
-
+                if(w.getId().equals("1")){
+                   System.out.println("HR");
+                }
 
                 BranchBL b=branchFacade.getBranch(w.getBranchName());
                 Worker worker=new Worker(w,b);
