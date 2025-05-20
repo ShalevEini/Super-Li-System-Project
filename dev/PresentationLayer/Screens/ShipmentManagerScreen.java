@@ -297,7 +297,10 @@ public class ShipmentManagerScreen implements Screen {
             }
 
             if (b!=null){
-                branches.add(b);
+                if(!branches.contains(b)){
+                    branches.add(b);
+
+                }
             }
             boolean isAviW = printAvilableWorkers(branches, dateTime, type1, truck);
 
