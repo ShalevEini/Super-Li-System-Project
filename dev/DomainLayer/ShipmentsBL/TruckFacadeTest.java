@@ -27,9 +27,9 @@ class TruckFacadeTest {
     void AddTruck(){
         List<LicenseType> licenseTypes1=new ArrayList<>();
         licenseTypes1.add(LicenseType.A);
-        TruckBL TruckBL =truckFacade.addTruck("5","5",1000,licenseTypes1,200);
-        assertEquals(TruckBL.getLicenseNumber(),"5");
-        assertEquals(TruckBL.getModel(),"5");
+        TruckBL TruckBL =truckFacade.addTruck("6","6",1000,licenseTypes1,200);
+        assertEquals(TruckBL.getLicenseNumber(),"6");
+        assertEquals(TruckBL.getModel(),"6");
         assertEquals(TruckBL.getMaxWeight(),1000);
         assertEquals(TruckBL.getTruckWeight(),200);
         assertTrue(TruckBL.getTruckLicenseTypes().contains(LicenseType.A));

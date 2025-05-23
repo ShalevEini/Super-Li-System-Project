@@ -445,7 +445,7 @@ public class AuthorityScreen {
                         System.out.println("criteria were not met, you should try again!");
                         controller.deleteWorkersOfShift(date, type, branch);
                     }else {
-                        controller.submit(date, type, branch);
+//                        controller.submit(date, type, branch);
                     }
                 } catch (Exception e){
                     try{

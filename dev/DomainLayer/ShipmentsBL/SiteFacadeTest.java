@@ -22,14 +22,14 @@ class SiteFacadeTest {
 
     @Test
     void AddItem(){
-        SiteBL siteBL =siteFacade.addSite("6","6","6");
-        SiteBL siteBL1=siteFacade.removeSite("6");
-        assertEquals(siteBL.getAddress(),"6");
-        assertEquals(siteBL.getContactPerson(),"6");
-        assertEquals(siteBL.getPhoneNumber(),"6");
-        assertEquals(siteBL1.getAddress(),"6");
-        assertEquals(siteBL1.getContactPerson(),"6");
-        assertEquals(siteBL1.getPhoneNumber(),"6");
+        SiteBL siteBL =siteFacade.addSite("7","7","7");
+        SiteBL siteBL1=siteFacade.removeSite("7");
+        assertEquals(siteBL.getAddress(),"7");
+        assertEquals(siteBL.getContactPerson(),"7");
+        assertEquals(siteBL.getPhoneNumber(),"7");
+        assertEquals(siteBL1.getAddress(),"7");
+        assertEquals(siteBL1.getContactPerson(),"7");
+        assertEquals(siteBL1.getPhoneNumber(),"7");
     }
     @Test
     void Remove(){

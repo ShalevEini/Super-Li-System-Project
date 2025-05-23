@@ -375,7 +375,7 @@ public class ShiftFacade {
         BranchBL currBranch = branchFacade.getBranch(branch);
 
         ShiftBL shiftBL = searchForShifts(currBranch, date, shiftType);
-        return shiftBL.getISSubmit();
+        return shiftBL.isShiftEmpty();
     }
     public List<Worker> getAllthePosibleWorker(String branch, Date date, ShiftBL.shiftType shiftType){
         BranchBL branchBL=branchFacade.getBranch(branch);

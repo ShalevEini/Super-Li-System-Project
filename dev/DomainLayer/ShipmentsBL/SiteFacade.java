@@ -65,6 +65,8 @@ public class SiteFacade {
         addSite("3","3","5");
         addSite("4","4","5");
         addSite("5","5","5");
+        addSite("6","6","6");
+
     }
 
 }
