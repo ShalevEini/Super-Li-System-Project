@@ -281,7 +281,7 @@ public class ShiftBL {
 //        return isSubmit;
 //    }
     public boolean ContainStoreKeeper(){
-        if(!isShiftEmpty()){
+        if(!WasTheShiftSubmitted()){
             return  false;
         }
         else {
@@ -296,7 +296,7 @@ public class ShiftBL {
         }
     }
     public boolean ContainDriver(String id){
-        if(!isShiftEmpty()){
+        if(!WasTheShiftSubmitted()){
             return  false;
         }
         else {
