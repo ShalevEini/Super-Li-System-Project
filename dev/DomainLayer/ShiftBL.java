@@ -15,7 +15,7 @@ public class ShiftBL {
     private BranchBL branch;
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
     private double HowMuchTimeTheShift;
-    private  boolean isSubmit=false;
+//    private  boolean isSubmit=false;
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
                  BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
@@ -274,14 +274,14 @@ public class ShiftBL {
     public boolean isWorkerInShift(Worker worker){
         return existsInShift(worker);
     }
-    public void  setSubmit(boolean submit){
-        this.isSubmit=submit;
-    }
-    public boolean getISSubmit(){
-        return isSubmit;
-    }
+//    public void  setSubmit(boolean submit){
+//        this.isSubmit=submit;
+//    }
+//    public boolean getISSubmit(){
+//        return isSubmit;
+//    }
     public boolean ContainStoreKeeper(){
-        if(!isSubmit){
+        if(!isShiftEmpty()){
             return  false;
         }
         else {
@@ -296,7 +296,7 @@ public class ShiftBL {
         }
     }
     public boolean ContainDriver(String id){
-        if(!isSubmit){
+        if(!isShiftEmpty()){
             return  false;
         }
         else {
