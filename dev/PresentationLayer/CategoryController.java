@@ -2,22 +2,25 @@ package PresentationLayer;
 
 import java.util.ArrayList;
 import java.util.List;
-import DomainLayer.CategoryBL;
-import DomainLayer.CategoryFacade;
+import ServiceLayer.ServiceFactory;
+import ServiceLayer.Response;
+import ServiceLayer.CategorySL;
 
 public class CategoryController {
-    private final CategoryFacade categoryFacade;
+    private final ServiceFactory serviceFactory;
 
     public CategoryController() {
-        this.categoryFacade = CategoryFacade.getInstance();
+        this.serviceFactory = ServiceFactory.getInstance();
     }
 
     /**
      * Create a new category and add it to the system
      */
     public void addCategory(String name) {
-        CategoryBL category = new CategoryBL(name, new ArrayList<>(), new ArrayList<>());
-        categoryFacade.addCategory(category);
+        Response<Void> response = serviceFactory.getCategoryService().addCategory(name);
+        if (!response.isSuccess()) {
+            System.out.println("Failed to add category: " + response.getMessage());
+        }
     }
 
     /**
@@ -25,31 +28,40 @@ public class CategoryController {
      * All items in this category will have this discount applied
      */
     public void setCategoryDiscount(String categoryName, float discount) {
-        categoryFacade.setDiscount(categoryName, discount);
+        Response<Void> response = serviceFactory.getCategoryService().setCategoryDiscount(categoryName, discount);
+        if (!response.isSuccess()) {
+            System.out.println("Failed to set category discount: " + response.getMessage());
+        }
     }
 
     /**
      * Add a subcategory to a parent category
      */
     public void addSubcategory(String parentCategoryName, String subcategoryName) {
-        CategoryBL subcategory = new CategoryBL(subcategoryName, new ArrayList<>(), new ArrayList<>());
-        categoryFacade.addSubCategory(parentCategoryName, subcategory);
+        Response<Void> response = serviceFactory.getCategoryService().addSubcategory(parentCategoryName, subcategoryName);
+        if (!response.isSuccess()) {
+            System.out.println("Failed to add subcategory: " + response.getMessage());
+        }
     }
 
     /**
      * Get a category by name
      */
-    public CategoryBL getCategory(String categoryName) {
-        return categoryFacade.getCategory(categoryName);
+    public CategoryPL getCategory(String categoryName) {
+        Response<CategorySL> response = serviceFactory.getCategoryService().getCategory(categoryName);
+        if (!response.isSuccess()) {
+            return null;
+        }
+        return new CategoryPL(response.getData());
     }
 
     /**
      * Add an item to a category
      */
     public void addItemToCategory(String categoryName, String itemName) {
-        CategoryBL category = categoryFacade.getCategory(categoryName);
-        if (category != null) {
-            category.addItem(itemName);
+        Response<Void> response = serviceFactory.getCategoryService().addItemToCategory(categoryName, itemName);
+        if (!response.isSuccess()) {
+            System.out.println("Failed to add item to category: " + response.getMessage());
         }
     }
 
@@ -57,28 +69,33 @@ public class CategoryController {
      * Get all items in a category
      */
     public List<String> getCategoryItems(String categoryName) {
-        CategoryBL category = categoryFacade.getCategory(categoryName);
-        if (category != null) {
-            return category.getItems();
+        Response<List<String>> response = serviceFactory.getCategoryService().getCategoryItems(categoryName);
+        if (!response.isSuccess()) {
+            return new ArrayList<>();
         }
-        return new ArrayList<>();
+        return response.getData();
     }
 
     /**
      * Get all subcategories of a category
      */
     public List<String> getSubcategories(String categoryName) {
-        CategoryBL category = categoryFacade.getCategory(categoryName);
-        if (category != null) {
-            return category.getSubcategories();
+        Response<List<String>> response = serviceFactory.getCategoryService().getSubcategories(categoryName);
+        if (!response.isSuccess()) {
+            return new ArrayList<>();
         }
-        return new ArrayList<>();
+        return response.getData();
     }
 
     /**
      * Check if a category exists
      */
     public boolean categoryExists(String categoryName) {
-        return categoryFacade.getCategory(categoryName) != null;
+        Response<Boolean> response = serviceFactory.getCategoryService().categoryExists(categoryName);
+        if (!response.isSuccess()) {
+            System.out.println("Failed to check category existence: " + response.getMessage());
+            return false;
+        }
+        return response.getData();
     }
 }

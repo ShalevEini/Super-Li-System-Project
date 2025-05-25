@@ -1,4 +1,5 @@
 package DomainLayer;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +8,7 @@ public class ItemFacade {
     private Map<String, ItemBL> items;
     private List<DefectItem> DefectItems;
 
-    //singleton instance
+    // singleton instance
     private static ItemFacade instance = null;
 
     private ItemFacade() {
@@ -41,7 +42,23 @@ public class ItemFacade {
 
     public DefectItem getDefectItem(String itemName, Date date) {
         for (DefectItem defectItem : DefectItems) {
-            if (defectItem.getName().equals(itemName) && defectItem.getDate().getTime()==(date.getTime() / (1000 * 60 * 60 * 24) * (1000 * 60 * 60 * 24))) {
+            if (defectItem.getName().equals(itemName) && defectItem.getDate()
+                    .getTime() == (date.getTime() / (1000 * 60 * 60 * 24) * (1000 * 60 * 60 * 24))) {
+                return defectItem;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Get a defect item based on name, date, and defect type
+     */
+    public DefectItem getDefectItem(String itemName, Date date, DefectItem.DefectType defectType) {
+        for (DefectItem defectItem : DefectItems) {
+            if (defectItem.getName().equals(itemName) &&
+                    defectItem.getDate().getTime() == (date.getTime() / (1000 * 60 * 60 * 24) * (1000 * 60 * 60 * 24))
+                    &&
+                    defectItem.getDefectType() == defectType) {
                 return defectItem;
             }
         }
@@ -66,7 +83,9 @@ public class ItemFacade {
             return;
         }
         for (DefectItem existingItem : DefectItems) {
-            if (existingItem.getName().equals(defectItem.getName()) && existingItem.getDate().equals(defectItem.getDate())) {
+            if (existingItem.getName().equals(defectItem.getName()) &&
+                    existingItem.getDate().equals(defectItem.getDate()) &&
+                    existingItem.getDefectType() == defectItem.getDefectType()) {
                 existingItem.increaseAmount(defectItem.getAmount());
                 return;
             }

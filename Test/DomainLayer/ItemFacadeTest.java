@@ -222,4 +222,34 @@ class ItemFacadeTest {
         itemFacade.removeFromShelf("RemoveItem", 20);
         assertEquals(7, testItem.getShelfCount());
     }
+
+    @Test
+    @DisplayName("Test adding and retrieving DefectItem with specific DefectType")
+    void testDefectItemWithType() {
+        // Create test defect items with different types
+        String itemName = "DefectTestItem";
+        java.util.Date today = new java.util.Date();
+
+        // Create a DAMAGED defect item
+        DefectItem damagedItem = new DefectItem(itemName, today, 3, DefectItem.DefectType.DAMAGED);
+        itemFacade.addDefectItem(damagedItem);
+
+        // Create an EXPIRED defect item for the same product but with different type
+        DefectItem expiredItem = new DefectItem(itemName, today, 2, DefectItem.DefectType.EXPIRED);
+        itemFacade.addDefectItem(expiredItem);
+
+        // Both should be stored separately since they have different types
+        assertEquals(2, itemFacade.getDefectItems().size());
+
+        // Test retrieving by type
+        DefectItem retrievedDamaged = itemFacade.getDefectItem(itemName, today, DefectItem.DefectType.DAMAGED);
+        DefectItem retrievedExpired = itemFacade.getDefectItem(itemName, today, DefectItem.DefectType.EXPIRED);
+
+        assertNotNull(retrievedDamaged);
+        assertNotNull(retrievedExpired);
+        assertEquals(DefectItem.DefectType.DAMAGED, retrievedDamaged.getDefectType());
+        assertEquals(DefectItem.DefectType.EXPIRED, retrievedExpired.getDefectType());
+        assertEquals(3, retrievedDamaged.getAmount());
+        assertEquals(2, retrievedExpired.getAmount());
+    }
 }

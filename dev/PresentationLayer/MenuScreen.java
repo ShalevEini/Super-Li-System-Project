@@ -7,8 +7,6 @@ import java.util.Scanner;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 
-import DomainLayer.CategoryBL;
-
 public class MenuScreen {
     private final CategoryController categoryController;
     private final ItemController itemController;
@@ -224,7 +222,7 @@ public class MenuScreen {
         System.out.print("Enter category name: ");
         String name = scanner.nextLine();
 
-        CategoryBL category = categoryController.getCategory(name);
+        CategoryPL category = categoryController.getCategory(name);
         if (category == null) {
             System.out.println("Category not found.");
             return;
@@ -419,14 +417,22 @@ public class MenuScreen {
             System.out.println("Quantity must be greater than zero.");
             return;
         }
-
         if (count > item.getShelfCount()) {
             System.out.println("Not enough units on shelf.");
             return;
         }
 
-        itemController.reportDefectItem(name, count);
-        System.out.println(count + " defective units of '" + name + "' reported.");
+        System.out.println("Select defect type:");
+        System.out.println("1. Damaged");
+        System.out.println("2. Expired");
+        int defectTypeChoice = readInt("Enter your choice (1-2): ");
+
+        DomainLayer.DefectItem.DefectType defectType;
+        defectType = (defectTypeChoice == 1) ? DomainLayer.DefectItem.DefectType.DAMAGED
+                : DomainLayer.DefectItem.DefectType.EXPIRED;
+
+        itemController.reportDefectItem(name, count, defectType);
+        System.out.println(count + " " + defectType.toString().toLowerCase() + " units of '" + name + "' reported.");
     }
 
     private void checkStockLevels() {
@@ -532,29 +538,28 @@ public class MenuScreen {
 
         // Add Items
         itemController.addItem("Smartphone", "Shelf A1", "Samsung", 599.99f,
-            new String[] { "Electronics", "Phones" }, 10);
+                new String[] { "Electronics", "Phones" }, 10);
         categoryController.addItemToCategory("Electronics", "Smartphone");
         categoryController.addItemToCategory("Phones", "Smartphone");
-        
+
         itemController.addItem("Laptop", "Shelf B2", "Dell", 899.99f,
-            new String[] { "Electronics", "Computers" }, 5);
+                new String[] { "Electronics", "Computers" }, 5);
         categoryController.addItemToCategory("Electronics", "Laptop");
         categoryController.addItemToCategory("Computers", "Laptop");
-        
+
         itemController.addItem("Milk", "Shelf C3", "Tnuva", 3.99f,
-            new String[] { "Food", "Dairy" }, 20);
+                new String[] { "Food", "Dairy" }, 20);
         categoryController.addItemToCategory("Food", "Milk");
         categoryController.addItemToCategory("Dairy", "Milk");
-        
+
         itemController.addItem("Bread", "Shelf D4", "Angel", 2.49f,
-            new String[] { "Food", "Bakery" }, 15);
+                new String[] { "Food", "Bakery" }, 15);
         categoryController.addItemToCategory("Food", "Bread");
         categoryController.addItemToCategory("Bakery", "Bread");
-        
-        itemController.addItem("T-Shirt", "Shelf E5", "Nike", 19.99f,
-            new String[] { "Clothing" }, 25);
-        categoryController.addItemToCategory("Clothing", "T-Shirt");
 
+        itemController.addItem("T-Shirt", "Shelf E5", "Nike", 19.99f,
+                new String[] { "Clothing" }, 25);
+        categoryController.addItemToCategory("Clothing", "T-Shirt");
 
         // Add stock to warehouse
         itemController.addStock("Smartphone", 15);

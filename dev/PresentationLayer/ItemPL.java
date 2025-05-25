@@ -1,6 +1,7 @@
 package PresentationLayer;
 
 import DomainLayer.ItemBL;
+import ServiceLayer.ItemSL;
 
 public class ItemPL {
     private String name;
@@ -9,6 +10,13 @@ public class ItemPL {
     private int minAmount;
 
     public ItemPL(ItemBL item) {
+        this.name = item.getName();
+        this.shelfCount = item.getShelfCount();
+        this.warehouseCount = item.getWarehouseCount();
+        this.minAmount = item.getMinAmount();
+    }
+    
+    public ItemPL(ItemSL item) {
         this.name = item.getName();
         this.shelfCount = item.getShelfCount();
         this.warehouseCount = item.getWarehouseCount();
