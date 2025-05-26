@@ -1,5 +1,6 @@
 package BuisnessLayer;
 
+import DTO.SupplierDTO;
 import Utils.DeliveryMethod;
 
 import java.util.ArrayList;
@@ -52,4 +53,17 @@ public class SupplierBL {
     }
 
     public List<Agreement> getAgreements() { return agreements; }
+
+    public SupplierDTO toDTO() {
+        return new SupplierDTO(id, name, bankAccount, deliveryMethod);
+    }
+
+    public SupplierBL(SupplierDTO d) {
+        this.id             = d.id();
+        this.name           = d.name();
+        this.bankAccount    = d.bankAccount();
+        this.deliveryMethod = d.deliveryMethod();
+        this.contacts        = new ArrayList<>();
+        this.agreements      = new ArrayList<>();
+    }
 }

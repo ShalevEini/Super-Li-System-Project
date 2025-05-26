@@ -1,5 +1,6 @@
 package BuisnessLayer;
 
+import DTO.AgreementDTO;
 import Utils.Day;
 import Utils.PaymentTerm;
 
@@ -74,7 +75,21 @@ public class Agreement {
         return sb.toString();
     }
 
+    public AgreementDTO toDTO() {
+        return new AgreementDTO(agreementId, supplierId, paymentTerm, deliveryDays);
+    }
+
     public Collection<ItemBL> getItems() {
         return items;
+    }
+    public Agreement(AgreementDTO d) {
+        this.agreementId  = d.id();
+        this.supplierId   = d.supplierId();
+        this.paymentTerm  = d.paymentTerm();
+        if (d.deliveryDays() != null)
+            this.deliveryDays = d.deliveryDays();
+        else
+            this.deliveryDays = new ArrayList<>();
+        this.items = new ArrayList<>();
     }
 }

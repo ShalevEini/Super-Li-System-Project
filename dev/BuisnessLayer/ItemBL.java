@@ -1,5 +1,7 @@
 package BuisnessLayer;
 
+import DTO.ItemDTO;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -77,4 +79,15 @@ public class ItemBL {
         return Objects.hash(supplierId, supplierCatalogNumber);
     }
 
+    public ItemDTO toDTO() {
+        return new ItemDTO(supplierId, supplierCatalogNumber, itemName, price);
+    }
+
+    public ItemBL(ItemDTO d) {
+        this.supplierId      = d.supplierId();
+        this.supplierCatalogNumber = d.supplierCatalogNumber();
+        this.itemName            = d.itemName();
+        this.price           = d.price();
+        this.discountPerUnits = new HashMap<>();
+    }
 }

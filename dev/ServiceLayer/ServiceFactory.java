@@ -4,6 +4,8 @@ import BuisnessLayer.ItemFacade;
 import BuisnessLayer.OrderFacade;
 import BuisnessLayer.SupplierFacade;
 
+import java.sql.Connection;
+
 public class ServiceFactory {
     private static ServiceFactory instance;
     SupplierService supplierService;

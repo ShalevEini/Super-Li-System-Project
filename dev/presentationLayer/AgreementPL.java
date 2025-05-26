@@ -2,7 +2,6 @@ package presentationLayer;
 
 import Utils.Day;
 import Utils.PaymentTerm;
-import presentationLayer.ItemPL;
 
 import java.util.ArrayList;
 import java.util.Collection;

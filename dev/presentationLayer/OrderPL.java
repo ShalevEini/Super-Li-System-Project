@@ -1,7 +1,5 @@
 package presentationLayer;
 
-import BuisnessLayer.ItemBL;
-import BuisnessLayer.OrderBL;
 import BuisnessLayer.SupplierContact;
 import ServiceLayer.ItemSL;
 import ServiceLayer.OrderSL;

@@ -1,5 +1,7 @@
 package BuisnessLayer;
 
+import DTO.SupplierContactDTO;
+
 public class SupplierContact {
     private String fullName;
     private String email;
@@ -9,6 +11,12 @@ public class SupplierContact {
         this.fullName = fullName;
         this.email = email;
         this.phoneNumber = phoneNumber;
+    }
+
+    public SupplierContact(SupplierContactDTO contactDTO) {
+        this.fullName = contactDTO.name();
+        this.email = contactDTO.email();
+        this.phoneNumber = contactDTO.phone();
     }
 
     public String getFullName() {

@@ -1,5 +1,7 @@
 package BuisnessLayer;
 
+import DTO.OrderDTO;
+import DTO.SupplierContactDTO;
 import Utils.DeliveryMethod;
 import Utils.OrderStatus;
 import java.util.Date;
@@ -10,7 +12,7 @@ public class OrderBL {
     private final int orderId;
     private final int supplierId;
     private final String supplierName;
-    private SupplierContact supplierContact;
+    private final SupplierContact supplierContact;
     private final Date orderDate;
     private Date expectedDeliveryDate;
     private final DeliveryMethod deliveryMethod;
@@ -82,6 +84,26 @@ public class OrderBL {
 
     public SupplierContact getSupplierContact() {
         return supplierContact;
+    }
+
+    public OrderDTO toDTO() {
+        return new OrderDTO(orderId, supplierId, supplierName,
+                new SupplierContactDTO(supplierId, supplierContact.getFullName(), supplierContact.getEmail(), supplierContact.getPhoneNumber()),
+                orderDate, expectedDeliveryDate,
+                deliveryMethod, status, totalCost);
+    }
+
+    public OrderBL(OrderDTO d) {
+        this.orderId                     = d.id();
+        this.supplierId             = d.supplierId();
+        this.supplierName           = d.supplierName();
+        this.supplierContact        = new SupplierContact(d.contact());
+        this.orderDate              = d.orderDate();
+        this.expectedDeliveryDate   = d.expectedDeliveryDate();
+        this.deliveryMethod         = d.deliveryMethod();
+        this.status                 = d.status();
+        this.totalCost              = d.totalCost();
+        this.items                  = new HashMap<>();
     }
 
 }

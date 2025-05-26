@@ -235,12 +235,17 @@ public class MenuScreen {
                     printResponse(response, "Item added.");
                 }
                 case "2" -> {
-                    int supplierId = readInt("Enter Supplier ID:", scanner);
+                    int supplierId   = readInt("Enter Supplier ID:", scanner);
                     int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
 
                     var response = controller.getItem(supplierId, catalogNumber);
-                    printResponse(response, response.getData().toString());
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        System.out.println(response.getData());      // ItemPL.toString()
+                    }
                 }
+
                 case "3" -> {
                     int supplierId = readInt("Enter Supplier ID:", scanner);
                     int catalogNumber = readInt("Enter Supplier Catalog Number:", scanner);
