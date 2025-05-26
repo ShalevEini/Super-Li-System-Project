@@ -1,0 +1,18 @@
+package DataAccessLayer.API;
+
+import DTO.OrderDTO;
+import DTO.OrderItemDTO;
+
+import java.sql.SQLException;
+import java.util.List;
+
+public interface OrderDAO {
+    OrderDTO save(OrderDTO o) throws SQLException;
+    OrderDTO find(int id) throws SQLException;
+    List<OrderDTO> findBySupplier(int supplierId) throws SQLException;
+    void delete(int id) throws SQLException;
+
+    void addItem(OrderItemDTO item) throws SQLException;
+    List<OrderItemDTO> findItems(int orderId) throws SQLException;
+    void deleteItems(int orderId) throws SQLException;
+}
