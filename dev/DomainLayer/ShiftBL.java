@@ -379,6 +379,12 @@ public class ShiftBL {
             throw  new RuntimeException(e.getMessage());
         }
     }
+    public int HowMuchFromTheRole(String role){
+        if(workers.get(role)==null){
+            return 0;
+        }
+        return workers.get(role).size();
+    }
 
 
 }

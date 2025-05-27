@@ -312,12 +312,23 @@ public class TransportFacade {
         return  transportBL;
     }
     public  boolean canRemove(String DriverId,ShiftBL.shiftType type,LocalDateTime dateTime){
+        Date date = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
+
         for(TransportBL transportBL:transportMap){
             if(isSameDate(dateTime,transportBL.getDateTime())&&
             transportBL.getDriverName().equals(DriverId)&&
             transportBL.getShiftType().equals(type)){
                 return  false;
             }
+            if(isSameDate(dateTime,transportBL.getDateTime())&&
+                    transportBL.getShiftType().equals(type)){
+                Worker worker =workerFacade.getWorker(DriverId);
+                int How=shiftFacade.CountStoreKeeper(worker.getBranch().getName(),date,type);
+                if(How==1){
+                    return false;
+                }
+            }
+
         }
         return true;
     }
