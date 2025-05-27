@@ -25,6 +25,7 @@ public class ServiceFactory {
         RoleFacade roleFacade = new RoleFacade();
         WorkerFacade workerFacade = new WorkerFacade(branchFacade, roleFacade);
         this.workerService=new WorkerService(workerFacade);
+        workerFacade.LoadDefult();
         ShiftFacade shiftFacade = new ShiftFacade(workerFacade,roleFacade,branchFacade);
         this.shiftService = new ShiftService(shiftFacade);
 //        LoadData();

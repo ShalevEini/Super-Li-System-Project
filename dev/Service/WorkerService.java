@@ -203,6 +203,13 @@ public class WorkerService {
             System.out.println(e.getMessage());
         }
     }
+    public void LoadDefult(){
+        try {
+            workerFacade.LoadDefult();
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+    }
     public void LoadData(){
         try {
             workerFacade.LoadData();
