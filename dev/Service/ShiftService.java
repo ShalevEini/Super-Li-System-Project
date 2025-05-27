@@ -180,9 +180,9 @@ public class ShiftService {
     }
     public void LoadData(){
         try {
-            sf.CreateExample();
+            sf.loadData();
         }catch (Exception e){
-
+            throw new RuntimeException(e.getMessage());
         }
     }
 

@@ -1,5 +1,10 @@
 package DomainLayer;
 
+import DataAccessLayer.Shift.RoleShiftDAO;
+import DataAccessLayer.Shift.ShiftDAO;
+import DataAccessLayer.Shift.WorkerShiftDAO;
+import DataAccessLayer.Shift.potentialWorkersDAO;
+
 import javax.management.relation.Role;
 import java.util.*;
 
@@ -16,9 +21,11 @@ public class ShiftBL {
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
     private double HowMuchTimeTheShift;
 //    private  boolean isSubmit=false;
+    private ShiftDAO dao;
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
                  BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
+        this.dao=new ShiftDAO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
@@ -26,13 +33,51 @@ public class ShiftBL {
         this.howMuchWorkerYouNeed = howMuchWorkerYouNeed;
         this.potentialWorkers = new LinkedList<>();
         this.HowMuchTimeTheShift = HowMuchTimeTheShift;
+        try {
+            dao.Persist(howMuchWorkerYouNeed);
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
     }
+    public ShiftBL(ShiftDAO dao,BranchBL branch) {
+        this.dao=dao;
+        this.branch=branch;
+        this.howMuchWorkerYouNeed = new Hashtable<>();
+        this.potentialWorkers = new LinkedList<>();
+        this.workers= new Hashtable<>();
+        this.whichShift = dao.getWhichShift();
+        this.date = dao.getShiftDate();
+        this.HowMuchTimeTheShift=dao.getHowMuchTimeTheShift();
 
+
+    }
+    public void putWorkerInShift(WorkerShiftDAO workerShiftDAO){
+        List<String> workers = this.workers.get(workerShiftDAO.getRole());
+        if(workers==null) {
+            workers = new LinkedList<>();
+            this.workers.put(workerShiftDAO.getRole(),workers);
+        }
+        workers = this.workers.get(workerShiftDAO.getRole());
+        workers.add(workerShiftDAO.getWorkerId());
+    }
     // Getters and Setters
     public Dictionary<String, List<String>>  getWorkers() {
         return workers;
     }
-
+    public void putRoleInShift(RoleShiftDAO roleShiftDAO){
+        if(howMuchWorkerYouNeed.get(roleShiftDAO.getRole())==null){
+            howMuchWorkerYouNeed.put(roleShiftDAO.getRole(),roleShiftDAO.getHowMuch());
+        }
+        else {
+            howMuchWorkerYouNeed.put(roleShiftDAO.getRole(),roleShiftDAO.getHowMuch());
+        }
+    }
+    public void putPotentialWorkers(potentialWorkersDAO potentialWorkers) {
+        if(this.potentialWorkers==null) {
+            this.potentialWorkers=new LinkedList<>();
+        }
+        this.potentialWorkers.add(potentialWorkers.getWorkerId());
+    }
     public void setWorkers(Dictionary<String, List<String>>  workers) {
         this.workers = workers;
     }
@@ -80,7 +125,7 @@ public class ShiftBL {
     public boolean WasTheShiftSubmitted(){
         return !workers.isEmpty();
     }
-    private boolean existsInShift(Worker worker){
+    public boolean existsInShift(Worker worker){
         Enumeration<String> workerTypes = workers.keys();
         while(workerTypes.hasMoreElements()){
             List<String> workersOfRole = workers.get(workerTypes.nextElement());
@@ -117,6 +162,7 @@ public class ShiftBL {
         }
         if(worker.getBranch() != branch)
             throw new RuntimeException("worker is not in the same branch as the shift");
+        dao.AddPotentialWorker(worker.getId());
         potentialWorkers.add(worker.getId());
     }
     public void addWorker(Worker worker, String role){
@@ -132,6 +178,7 @@ public class ShiftBL {
         if(workers.get(role) == null){
                 workers.put(role, new LinkedList<>());
         }
+        dao.AddWorker(worker.getId(),role);
         workers.get(role).add(worker.getId());
     }
 
@@ -173,6 +220,8 @@ public class ShiftBL {
                 }
             }
         }
+        dao.deleteWorkerFromShift(worker.getId());
+
     }
     public void removeWorkerForSwitch(Worker worker){
         if(!existsInShift(worker)){
@@ -261,6 +310,14 @@ public class ShiftBL {
         return true;
     }
     public void deleteWorkersOfShift(){
+
+        for (Enumeration<String> keys = workers.keys(); keys.hasMoreElements(); ) {
+            String key = keys.nextElement();
+            List<String> value = workers.get(key);
+            for(String id: value){
+                dao.deleteWorkerFromShift(id);
+            }
+        }
         this.workers = new Hashtable<>();
     }
 
@@ -313,6 +370,13 @@ public class ShiftBL {
                 }
             }
             return  false;
+        }
+    }
+    public void deleteTheShift(){
+        try {
+            dao.deleteData();
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
         }
     }
 

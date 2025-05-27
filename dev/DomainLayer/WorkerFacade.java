@@ -23,7 +23,7 @@ public class WorkerFacade {
         this.roleFacade = roleFacade;
         workerController=new WorkerController();
         licenseController=new LicenseController();
-        LoadDefult();
+//        LoadDefult();
     }
 
 
@@ -211,6 +211,14 @@ public class WorkerFacade {
         }
         w.setLoggedIn(false);
         return w;
+
+    }
+    public void logout(){
+        for(Map.Entry<String,Worker> entry:workers.entrySet()){
+             if (entry.getValue().isLoggedIn()) {
+                 entry.getValue().setLoggedIn(false);
+             }
+        }
 
     }
     public int howMuchFromThisRole(String role){

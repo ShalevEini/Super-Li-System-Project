@@ -459,6 +459,7 @@ public class TransportFacade {
             siteFacade.DeleteAllTheData();
             itemFacade.DeleteAllData();
             workerFacade.DeleteAllTheData();
+            shiftFacade.DeleteAllTheData();
             transportController.deleteAllTransports();
             documentItemController.deleteAllDocumentItems();
         }catch (Exception e){

@@ -1,5 +1,7 @@
 package DomainLayer;
 
+import DataAccessLayer.Shift.*;
+
 import java.util.*;
 
 public class ShiftFacade {
@@ -7,11 +9,13 @@ public class ShiftFacade {
     private  WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
+    private ShiftController shiftController;
     public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
         shiftList = new Hashtable<>();
         this.workerFacade = workerFacade;
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;
+        this.shiftController = new ShiftController();
     }
     private void checkIfDatePassed(Date date){
         Date currDate = new Date();
@@ -110,6 +114,7 @@ public class ShiftFacade {
             if(isSameDay(date,shift.getDate()) && shift.getWhichShift().equals(whichShift)){
                 if(shift.WasTheShiftSubmitted())//cannot remove a shift once workers were assigned to it
                     throw new RuntimeException("cannot remove a shift once submitted");
+                shift.deleteTheShift();
                 shiftsToSearch.remove(shift);//i want unit test to see if it works
                 return shift;
             }
@@ -235,6 +240,7 @@ public class ShiftFacade {
         createNightShiftWithMultipleWorkersInSuper1();
         createNightShiftOnMay20WithMultipleWorkersInSuper1();
         createNightShiftOnMay21WithManagerAndStorekeeperInSuper1();
+        CreateEmptyShift();
 
     }
     // 1. משמרת יום ב-super1 עם כל שלושת התפקידים
@@ -352,6 +358,13 @@ public class ShiftFacade {
         tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1");
         submit("super1", date, ShiftBL.shiftType.Night);
     }
+    public void CreateEmptyShift() {
+        Date date = new Date(2026 - 1900, 4, 30, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        addShift(date, ShiftBL.shiftType.Day, "super1", howMuch, 7);
+        submit("super1", date, ShiftBL.shiftType.Day);
+    }
 
     public  boolean isSameDay(Date d1, Date d2) {
         Calendar c1 = Calendar.getInstance();
@@ -430,6 +443,52 @@ public class ShiftFacade {
         return  shiftBL.ContainDriver(worker);
     }
 
+
+    public void loadData(){
+        List<ShiftDAO> shiftDAOs=shiftController.getAllShifts();
+        List<WorkerShiftDAO> workerShiftDAOs=shiftController.getAllWorkerShifts();
+        List<RoleShiftDAO> roleShiftDAOs=shiftController.getAllRoleShifts();
+        List<potentialWorkersDAO> potentialWorkersDAOS=shiftController.getAllPotentialWorkers();
+        for(ShiftDAO shiftDAO:shiftDAOs){
+            BranchBL branchBL=branchFacade.getBranch(shiftDAO.getShiftBranch());
+            ShiftBL shiftBL=new ShiftBL(shiftDAO,branchBL);
+            shiftDAO.persistAfterLoad();
+            for(WorkerShiftDAO workerShiftDAO:workerShiftDAOs){
+                if(shiftDAO.getWhichShift().equals(workerShiftDAO.getWhichShift()) &&
+                        shiftDAO.getShiftBranch().equals(workerShiftDAO.getShiftBranch())
+                        && shiftDAO.getShiftDate().equals(workerShiftDAO.getShiftDate())){
+                    shiftBL.putWorkerInShift(workerShiftDAO);
+                }
+            }
+            for(RoleShiftDAO roleShiftDAO:roleShiftDAOs){
+                if(shiftDAO.getWhichShift().equals(roleShiftDAO.getWhichShift()) &&
+                        shiftDAO.getShiftBranch().equals(roleShiftDAO.getShiftBranch())
+                        && shiftDAO.getShiftDate().equals(roleShiftDAO.getShiftDate())){
+                    shiftBL.putRoleInShift(roleShiftDAO);
+                }
+            }
+            for(potentialWorkersDAO potentialWorkersDAO:potentialWorkersDAOS){
+                if(shiftDAO.getWhichShift().equals(potentialWorkersDAO.getWhichShift()) &&
+                        shiftDAO.getShiftBranch().equals(potentialWorkersDAO.getShiftBranch())
+                        && shiftDAO.getShiftDate().equals(potentialWorkersDAO.getShiftDate())){
+                    shiftBL.putPotentialWorkers(potentialWorkersDAO);
+                }
+            }
+            if(shiftList.get(branchBL)==null) {
+                List<ShiftBL> shifts = new LinkedList<>();
+                shiftList.put(branchBL, shifts);
+            }
+            List<ShiftBL> shifts=shiftList.get(branchBL);
+            shifts.add(shiftBL);
+        }
+    }
+    public void DeleteAllTheData(){
+        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_WORKER_SHIFT);
+        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_POTENTIAL_WORKERS);
+        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_ROLE_SHIFT);
+        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME);
+        shiftList=new Hashtable<>();
+    }
 
 
 
