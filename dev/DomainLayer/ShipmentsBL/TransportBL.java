@@ -149,9 +149,8 @@ public class TransportBL {
         TransportDocumentBL d = null;
         DocumentItemDAO d1=null;
         for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-            System.out.println(documentItemDAO.getBranch()+","+documentItemDAO.getItem());
+//            System.out.println(documentItemDAO.getBranch()+","+documentItemDAO.getItem());
             if(documentItemDAO.getBranch().equals(siteBL.getName())&& documentItemDAO.getItem().equals(itemBL.getName())){
-
                 d1=documentItemDAO;
             }
         }
@@ -173,9 +172,15 @@ public class TransportBL {
             int howMuch=d.getNum(itemBL);
             d.AddProduct(itemBL,num);
             if(d1!=null){
-                System.out.println(d1.getBranch()+","+d1.getItem());
-
+//                System.out.println(d1.getBranch()+","+d1.getItem());
                 d1.setQuantity(d.getNum(itemBL));
+            }
+            else {
+
+                DocumentItemDAO documentItemDAO=new DocumentItemDAO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,siteBL.getName());
+                documentItemDAO.persist();
+                documentItemDAOS.add(documentItemDAO);
+
             }
         }
         this.shipmentWeight=shipmentWeight+itemBL.getWeight()*num;
@@ -215,10 +220,16 @@ public class TransportBL {
                         d1.delete();
                         documentItemDAOS.remove(d1);
                     }
+                    else{
+                        throw new RuntimeException("transport Class remove product fail product not found 1");
+                    }
                 }
             }else {
                 if (d1!=null){
                     d1.setQuantity(d.getNum(itemBL));
+                }
+                else {
+                    throw new RuntimeException("transport Class remove product fail product not found 1");
 
                 }
             }
