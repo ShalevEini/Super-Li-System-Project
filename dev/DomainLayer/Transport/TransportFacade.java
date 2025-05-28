@@ -202,6 +202,12 @@ public class TransportFacade {
         if(itemBL.getWeight()*num+transportBL.getTransportWeight()+truckBL.getTruckWeight()>truckBL.getMaxWeight()){
             throw new RuntimeException("the weight of the transport is too big is too big");
         }
+        Date date = Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+
+        boolean isStorekeeper= shiftFacade.isThereIsStoreKeeper(Branch,date,type);
+        if(!isStorekeeper){
+            throw new RuntimeException("there is no storekeeper or shift");
+        }
         transportBL.addProduct(itemBL,num,branchBL);
         return  transportBL;
     }
