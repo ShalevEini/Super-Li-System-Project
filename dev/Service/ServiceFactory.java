@@ -1,17 +1,19 @@
 package Service;
 
-import DomainLayer.BranchFacade;
-import DomainLayer.RoleFacade;
-import DomainLayer.ShiftFacade;
-import DomainLayer.ShipmentsBL.ItemFacade;
-import DomainLayer.ShipmentsBL.SiteFacade;
-import DomainLayer.ShipmentsBL.TransportFacade;
-import DomainLayer.ShipmentsBL.TruckFacade;
-import DomainLayer.WorkerFacade;
-import Service.TransportService.ItemService;
-import Service.TransportService.SiteService;
-import Service.TransportService.TransportService;
-import Service.TransportService.TruckService;
+import DomainLayer.Branch.BranchFacade;
+import DomainLayer.Role.RoleFacade;
+import DomainLayer.Shift.ShiftFacade;
+import DomainLayer.Item.ItemFacade;
+import DomainLayer.Site.SiteFacade;
+import DomainLayer.Transport.TransportFacade;
+import DomainLayer.Truck.TruckFacade;
+import DomainLayer.Worker.WorkerFacade;
+import Service.TransportMoudle.ItemService;
+import Service.TransportMoudle.SiteService;
+import Service.TransportMoudle.TransportService;
+import Service.TransportMoudle.TruckService;
+import Service.WorkerMoudle.ShiftService;
+import Service.WorkerMoudle.WorkerService;
 
 public class ServiceFactory {
     WorkerService workerService;

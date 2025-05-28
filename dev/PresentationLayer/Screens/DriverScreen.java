@@ -1,20 +1,15 @@
 package PresentationLayer.Screens;
 
-import DomainLayer.ShiftBL;
+import DomainLayer.Shift.ShiftBL;
 import General.LicenseType;
-import PresentationLayer.BackendController;
-import PresentationLayer.ShiftModel;
-import PresentationLayer.ShipmentsPL.BackendControllerTransport;
-import PresentationLayer.ShipmentsPL.ItemModel;
-import PresentationLayer.ShipmentsPL.TransportDocumentModel;
-import PresentationLayer.ShipmentsPL.TransportModel;
-import PresentationLayer.WorkerModel;
-import PresentationLayer.WorkersModels.DriverModel;
+import PresentationLayer.WorkerMoudle.BackendController;
+import PresentationLayer.WorkerMoudle.ShiftModel;
+import PresentationLayer.TransportMoulde.BackendControllerTransport;
+import PresentationLayer.TransportMoulde.TransportModel;
+import PresentationLayer.WorkerMoudle.WorkerModel;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;

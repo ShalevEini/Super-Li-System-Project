@@ -1,0 +1,106 @@
+package DataAccessLayer.Truck;
+
+import General.LicenseType;
+
+import java.util.List;
+
+public class TruckDAO {
+    private String licenseNumber;
+    private String model;
+    private double maxWeight;
+    private double truckWeight;
+    private List<LicenseType> licensesRequired;
+    private boolean isPersisted = false;
+    private TruckController controller;
+    private LicenseTruckController licenseTruckController;
+
+    public static final String CN_LICENSE_NUMBER = "licenseNumber";
+    public static final String CN_MODEL = "model";
+    public static final String CN_MAX_WEIGHT = "maxWeight";
+    public static final String CN_TRUCK_WEIGHT = "truckWeight";
+
+//    public static final String CN_LICENSES_REQUIRED = "licensesRequired";
+
+    public TruckDAO(String licenseNumber, String model, double maxWeight,double truckWeight) {
+        this.licenseNumber = licenseNumber;
+        this.model = model;
+        this.maxWeight = maxWeight;
+        this.truckWeight = truckWeight;
+        this.controller = new TruckController();
+        this.licenseTruckController=new LicenseTruckController();
+    }
+
+
+
+    public String getLicenseNumber() { return licenseNumber; }
+    public String getModel() { return model; }
+    public double getMaxWeight() { return maxWeight; }
+    public List<LicenseType> getLicensesRequired() { return  licensesRequired; }
+//    public String getLicensesRequiredAsString() { return licensesRequiredString; }
+
+//    public void setModel(String model) throws Exception {
+//        this.model = model;
+//        if (isPersisted) {
+//            controller.updateTruck(this);
+//        }
+//    }
+//
+//    public void setMaxWeight(double maxWeight) throws Exception {
+//        this.maxWeight = maxWeight;
+//        if (isPersisted) {
+//            controller.updateTruck(this);
+//        }
+//    }
+public double getTruckWeight() { return truckWeight; }
+    public void setTruckWeight(double truckWeight) { this.truckWeight = truckWeight; }
+
+
+    public void persist(List<LicenseType> list) throws Exception {
+//        if (isPersisted) {
+//            System.out.println("Object with license number " + licenseNumber + " already persisted. Use setters to update.");
+//            return;
+//        }
+        controller.addTruckBasic(this);
+        for (LicenseType type:list){
+            licenseTruckController.addLicense(type,licenseNumber);
+
+        }
+        this.isPersisted = true;
+    }
+
+    public void persistAfterLoad() {
+        this.isPersisted = true;
+    }
+
+    public boolean isPersisted() {
+        return isPersisted;
+    }
+
+//    private String convertLicenseListToString(List<LicenseType> licenses) {
+//        if (licenses == null || licenses.isEmpty()) {
+//            return "";
+//        }
+//        return licenses.stream().map(Enum::name).collect(Collectors.joining(","));
+//    }
+
+//    private List<LicenseType> convertStringToLicenseList(String licensesStr) {
+//        List<LicenseType> licenses = new ArrayList<>();
+//        if (licensesStr != null && !licensesStr.trim().isEmpty()) {
+//            String[] parts = licensesStr.split(",");
+//            for (String part : parts) {
+//                if (!part.trim().isEmpty()) {
+//                    try {
+//                        licenses.add(LicenseType.valueOf(part.trim().toUpperCase()));
+//                    } catch (IllegalArgumentException e) {
+//                        System.err.println("Warning: Invalid license type '" + part + "' found in data for truck " + this.licenseNumber + ". Ignoring.");
+//                    }
+//                }
+//            }
+//        }
+//        return licenses;
+//    }
+//
+//    public TruckBL toDomainObject() {
+//        return new TruckBL(this.licenseNumber, this.model, this.maxWeight, this.licensesRequired);
+//    }
+}

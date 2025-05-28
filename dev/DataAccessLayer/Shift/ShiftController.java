@@ -5,10 +5,9 @@ import java.nio.file.Paths;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Dictionary;
 import java.util.List;
-import DataAccessLayer.Shift.ShiftDAO;
-import DomainLayer.ShiftBL;
+
+import DomainLayer.Shift.ShiftBL;
 
 public class ShiftController {
     private final String _connection; // Database connection string

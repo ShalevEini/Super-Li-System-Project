@@ -1,7 +1,6 @@
 package DataAccessLayer.Shift;
 
-import DataAccessLayer.Shift.ShiftDAO;
-import DomainLayer.ShiftBL;
+import DomainLayer.Shift.ShiftBL;
 
 import java.util.Date;
 

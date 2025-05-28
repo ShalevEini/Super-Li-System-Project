@@ -1,9 +1,6 @@
 
-import DataAccessLayer.BranchController;
-import PresentationLayer.AuthorityScreen;
+import PresentationLayer.Screens.AuthorityScreen;
 
-import java.io.FileNotFoundException;
-import java.util.Date;
 import java.util.Scanner;
 
 public class main {

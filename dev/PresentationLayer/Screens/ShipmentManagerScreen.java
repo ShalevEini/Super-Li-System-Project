@@ -2,12 +2,12 @@ package PresentationLayer.Screens;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-import DomainLayer.ShiftBL;
+import DomainLayer.Shift.ShiftBL;
 import General.LicenseType;
-import PresentationLayer.BackendController;
-import PresentationLayer.BranchModel;
-import PresentationLayer.ShipmentsPL.*;
-import PresentationLayer.WorkerModel;
+import PresentationLayer.WorkerMoudle.BackendController;
+import PresentationLayer.WorkerMoudle.BranchModel;
+import PresentationLayer.TransportMoulde.*;
+import PresentationLayer.WorkerMoudle.WorkerModel;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -235,6 +235,12 @@ public class ShipmentManagerScreen implements Screen {
                 while (true) {
                     System.out.println("enter the item name");
                     String item = scanner.nextLine();
+                    try {
+                        backendControllerTransport.getItem(item);
+                    }catch (Exception e){
+                        System.out.println(e.getMessage());
+                        continue;
+                    }
                     System.out.println("enter the item number");
                     Integer number = scanner.nextInt();
                     scanner.nextLine();
@@ -245,6 +251,12 @@ public class ShipmentManagerScreen implements Screen {
                         break;
                     }
                 }
+                System.out.println("do you want to stop the add transport answer yes");
+                String answer =scanner.nextLine();
+                if(answer.equals("yes")){
+                    return;
+                }
+
                 products.put(branch, produ);
                 branches.add(branch);
                 System.out.println("do you want to stop the branch order please press stop else press anything");
@@ -252,6 +264,7 @@ public class ShipmentManagerScreen implements Screen {
                 if (isStop1.equals("stop")) {
                     break;
                 }
+
             }
             boolean isAvi = printAvilableTruck(type1, dateTime, products);
             if (!isAvi) {
@@ -262,12 +275,31 @@ public class ShipmentManagerScreen implements Screen {
             while (true) {
                 System.out.println("enter the truck license");
                 String license = scanner.nextLine();
-                boolean canUse = backendControllerTransport.canUseTheTruck(license, dateTime, type1, products);
+                boolean canUse=false;
+                try {
+                     canUse = backendControllerTransport.canUseTheTruck(license, dateTime, type1, products);
+
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                    System.out.println("do you want to stop the add transport answer yes");
+                    String answer =scanner.nextLine();
+                    if(answer.equals("yes")){
+                        return;
+                    }
+                    continue;
+
+                }
+
                 if (!canUse) {
                     System.out.println("the truck is ileagal");
                 } else {
                     truck = license;
                     break;
+                }
+                System.out.println("do you want to stop the add transport answer yes");
+                String answer =scanner.nextLine();
+                if(answer.equals("yes")){
+                    return;
                 }
             }
             String site="";
@@ -276,6 +308,17 @@ public class ShipmentManagerScreen implements Screen {
             while (true){
                 System.out.println("enter the name of the source");
                 site=scanner.nextLine();
+                try {
+                    backendControllerTransport.getSite(site);
+                }catch (Exception e){
+                    System.out.println(e.getMessage());
+                    System.out.println("do you want to stop the add transport answer yes");
+                    String answer =scanner.nextLine();
+                    if(answer.equals("yes")){
+                        return;
+                    }
+                    continue;
+                }
                 b= backendController.getBranchAddress(site);
                 if(b==null){
                     break;
@@ -291,15 +334,22 @@ public class ShipmentManagerScreen implements Screen {
                         }
                     }catch (Exception e){
                         System.out.println(e.getMessage());
+                        System.out.println("do you want to stop the add transport answer yes");
+                        String answer =scanner.nextLine();
+                        if(answer.equals("yes")){
+                            return;
+                        }
+                        System.out.println(e.getMessage());
                     }
                 }
+
+
 
             }
 
             if (b!=null){
                 if(!branches.contains(b)){
                     branches.add(b);
-
                 }
             }
             boolean isAviW = printAvilableWorkers(branches, dateTime, type1, truck);
@@ -315,6 +365,11 @@ public class ShipmentManagerScreen implements Screen {
                 } else {
                     worker = workerID;
                     break;
+                }
+                System.out.println("do you want to stop the add transport answer yes");
+                String answer =scanner.nextLine();
+                if(answer.equals("yes")){
+                    return;
                 }
             }
 
