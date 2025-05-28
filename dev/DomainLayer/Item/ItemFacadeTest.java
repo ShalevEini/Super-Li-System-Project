@@ -32,10 +32,15 @@ class ItemFacadeTest {
     @Test
     void test02_removeItem_ShouldReturnItemAndSetNullInStore(){
         ItemBL itemBL =itemFacade.removeItem("1");
-        ItemBL itemBL1=itemFacade.getItem("1");
+
+        Exception exception = assertThrows(RuntimeException.class, () -> {
+            ItemBL itemBL1=itemFacade.getItem("1");
+        });
+
         assertEquals(itemBL.getName(),"1");
         assertEquals(itemBL.getWeight(),1);
-        assertNull(itemBL1);
+        assertEquals("the item doesn't exist",exception.getMessage());
+
     }
     @Test
     void test03_getItem_WhenExists_ShouldReturnCorrectItem(){

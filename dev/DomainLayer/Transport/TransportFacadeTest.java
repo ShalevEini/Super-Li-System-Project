@@ -470,7 +470,7 @@ class TransportFacadeTest {
             TransportBL transportBL=  transportFacade.removeTransportItem(3,"10","8","super1",dateTime
                     ,"1", ShiftBL.shiftType.Night);
         });
-        assertEquals(exception.getMessage(),"the item do not exist in the transport");
+        assertEquals(exception.getMessage(),"the item doesn't exist");
 
 
     }
