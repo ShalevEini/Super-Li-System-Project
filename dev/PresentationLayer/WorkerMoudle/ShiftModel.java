@@ -28,7 +28,7 @@ public class ShiftModel {
         this.branch = new BranchModel(shiftSL.getBranch());
         System.out.println(shiftSL.getHowMuchWorkerYouNeed().size());
         this.howMuchWorkerYouNeed = shiftSL.getHowMuchWorkerYouNeed();
-        System.out.println(howMuchWorkerYouNeed.size());
+//        System.out.println(howMuchWorkerYouNeed.size());
 
         this.time = shiftSL.getTime();
     }

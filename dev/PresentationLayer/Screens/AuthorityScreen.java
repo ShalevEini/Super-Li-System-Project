@@ -890,7 +890,7 @@ public class AuthorityScreen {
     public void printAllTheShift() {
         Map<BranchModel, List<ShiftModel>> shifts = controller.getAllShifts();
 
-        System.out.println("\n🗓️ All Scheduled Shifts by Branch");
+        System.out.println("\n All Scheduled Shifts by Branch");
         System.out.println("====================================\n");
 
         if (shifts.isEmpty()) {
@@ -905,7 +905,7 @@ public class AuthorityScreen {
             System.out.println(branch);  // משתמש ב־toString() המעוצב של BranchModel
 
             if (shiftList.isEmpty()) {
-                System.out.println("  🚫 No shifts scheduled for this branch.\n");
+                System.out.println("  No shifts scheduled for this branch.\n");
             } else {
                 for (ShiftModel shift : shiftList) {
                     System.out.println(shift);  // משתמש ב־toString() המעוצב של ShiftModel
