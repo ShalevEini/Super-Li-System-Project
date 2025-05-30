@@ -225,7 +225,12 @@ public class TransportBL {
                 }
             }else {
                 if (d1!=null){
+
                     d1.setQuantity(d.getNum(itemBL));
+                    if(d.getNum(itemBL)==0){
+                        d1.delete();
+                        documentItemDAOS.remove(d1);
+                    }
                 }
                 else {
                     throw new RuntimeException("transport Class remove product fail product not found 1");
