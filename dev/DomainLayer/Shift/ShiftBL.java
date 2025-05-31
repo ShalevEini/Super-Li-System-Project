@@ -354,6 +354,10 @@ public class ShiftBL {
             return  true;
         }
     }
+    public boolean isTheStorekeeper(String id){
+        List<String> workersOfRole =workers.get("storekeeper");
+        return workersOfRole.contains(id);
+    }
     public boolean ContainDriver(String id){
         if(!isShiftEmpty()){
             return  false;

@@ -347,7 +347,7 @@ public class TransportFacade {
                 Worker worker =workerFacade.getWorker(DriverId);
                 int How=shiftFacade.CountStoreKeeper(worker.getBranch().getName(),date,type);
 
-                if(How==1&& worker.isStorekeeper()){
+                if(How==1&& shiftFacade.isStorekeeperWithid(DriverId,worker.getBranch().getName(),date,type)){
                     return false;
                 }
             }

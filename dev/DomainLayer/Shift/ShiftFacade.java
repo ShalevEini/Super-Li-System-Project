@@ -453,6 +453,11 @@ public class ShiftFacade {
         ShiftBL shiftBL=searchForShifts(branchBL,date,shiftType);
         return shiftBL.HowMuchFromTheRole("storekeeper");
     }
+    public boolean isStorekeeperWithid(String id,String branch, Date date, ShiftBL.shiftType shiftType){
+        BranchBL branchBL=branchFacade.getBranch(branch);
+        ShiftBL shiftBL=searchForShifts(branchBL,date,shiftType);
+        return shiftBL.isTheStorekeeper(id);
+    }
     public Map<BranchBL, List<ShiftBL>> getAllShiftsAsMap() {
         Map<BranchBL, List<ShiftBL>> result = new HashMap<>();
         for (Enumeration<BranchBL> keys = shiftList.keys(); keys.hasMoreElements(); ) {
