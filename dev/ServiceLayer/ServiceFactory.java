@@ -1,24 +1,33 @@
 package ServiceLayer;
 
-import BuisnessLayer.ItemFacade;
-import BuisnessLayer.OrderFacade;
-import BuisnessLayer.SupplierFacade;
-
-import java.sql.Connection;
+import BuisnessLayer.Inventory.CategoryFacade;
+import BuisnessLayer.Suppliers.ItemFacade;
+import BuisnessLayer.Suppliers.OrderFacade;
+import BuisnessLayer.Suppliers.SupplierFacade;
+import ServiceLayer.Inventory.CategoryService;
+import ServiceLayer.Suppliers.ItemService;
+import ServiceLayer.Suppliers.OrderService;
+import ServiceLayer.Suppliers.SupplierService;
 
 public class ServiceFactory {
     private static ServiceFactory instance;
-    SupplierService supplierService;
-    OrderService orderService;
-    ItemService itemService;
+    ServiceLayer.Suppliers.SupplierService supplierService;
+    ServiceLayer.Suppliers.OrderService orderService;
+    ServiceLayer.Suppliers.ItemService itemServiceSU;
+    ServiceLayer.Inventory.ItemService itemServiceIU;
+    CategoryService categoryService;
 
     private ServiceFactory() {
         OrderFacade orderFacade = OrderFacade.getInstance();
-        ItemFacade itemFacade = ItemFacade.getInstance();
+        ItemFacade itemFacadeSU = ItemFacade.getInstance();
+        CategoryFacade categoryFacadeIU = CategoryFacade.getInstance();
+        BuisnessLayer.Inventory.ItemFacade itemFacadeIU = BuisnessLayer.Inventory.ItemFacade.getInstance();
         SupplierFacade supplierFacade = SupplierFacade.getInstance();
-        this.orderService = new OrderService(orderFacade);
-        this.itemService = new ItemService(itemFacade);
-        this.supplierService = new SupplierService(supplierFacade);
+        this.orderService = new ServiceLayer.Suppliers.OrderService(orderFacade);
+        this.itemServiceSU = new ServiceLayer.Suppliers.ItemService(itemFacadeSU);
+        this.supplierService = new ServiceLayer.Suppliers.SupplierService(supplierFacade);
+        this.itemServiceIU = new ServiceLayer.Inventory.ItemService(itemFacadeIU);
+        this.categoryService = CategoryService.getInstance(categoryFacadeIU);
     }
 
     public static ServiceFactory getInstance() {
@@ -35,8 +44,17 @@ public class ServiceFactory {
         return orderService;
     }
 
-    public ItemService getItemService() {
-        return itemService;
+    public ItemService getItemServiceSU() {
+        return itemServiceSU;
     }
+
+    public CategoryService getCategoryService() {
+        return categoryService;
+    }
+
+    public ServiceLayer.Inventory.ItemService getItemServiceIU() {
+        return itemServiceIU;
+    }
+
 
 }
