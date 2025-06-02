@@ -245,7 +245,9 @@ public class ShiftFacade {
         createNightShiftWithMultipleWorkersInSuper1();
         createNightShiftOnMay20WithMultipleWorkersInSuper1();
         createNightShiftOnMay21WithManagerAndStorekeeperInSuper1();
-        CreateEmptyShift();
+        CreateEmptyShiftSuper1();
+        CreateEmptyShiftSuper2();
+
 
     }
     // 1. משמרת יום ב-super1 עם כל שלושת התפקידים
@@ -253,8 +255,7 @@ public class ShiftFacade {
         Date date = new Date(2026 - 1900, 4, 18, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
-        howMuch.put("storekeeper", 1);
-        howMuch.put("Transport worker", 1);
+
 
         addShift(date, ShiftBL.shiftType.Day, "super1", howMuch, 7);
 
@@ -270,9 +271,6 @@ public class ShiftFacade {
         Date date = new Date(2026 - 1900, 4, 18, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
-        howMuch.put("storekeeper", 1);
-        howMuch.put("Transport worker", 1);
-
         addShift(date, ShiftBL.shiftType.Day, "super2", howMuch, 7);
 
         tryToAssignWorkerToShift("6", "Shift manager", date, ShiftBL.shiftType.Day, "super2");
@@ -363,12 +361,19 @@ public class ShiftFacade {
         tryToAssignWorkerToShift("3", "storekeeper", date, ShiftBL.shiftType.Night, "super1");
         submit("super1", date, ShiftBL.shiftType.Night);
     }
-    public void CreateEmptyShift() {
+    public void CreateEmptyShiftSuper1() {
         Date date = new Date(2026 - 1900, 4, 30, 12, 0);
         Hashtable<String, Integer> howMuch = new Hashtable<>();
         howMuch.put("Shift manager", 1);
         addShift(date, ShiftBL.shiftType.Day, "super1", howMuch, 7);
         submit("super1", date, ShiftBL.shiftType.Day);
+    }
+    public void CreateEmptyShiftSuper2() {
+        Date date = new Date(2026 - 1900, 4, 30, 12, 0);
+        Hashtable<String, Integer> howMuch = new Hashtable<>();
+        howMuch.put("Shift manager", 1);
+        addShift(date, ShiftBL.shiftType.Day, "super2", howMuch, 7);
+        submit("super2", date, ShiftBL.shiftType.Day);
     }
 
     public  boolean isSameDay(Date d1, Date d2) {
