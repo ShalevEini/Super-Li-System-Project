@@ -1,9 +1,11 @@
 package DomainLayer.Shift;
 
-import DataAccessLayer.Shift.RoleShiftDAO;
-import DataAccessLayer.Shift.ShiftDAO;
-import DataAccessLayer.Shift.WorkerShiftDAO;
-import DataAccessLayer.Shift.potentialWorkersDAO;
+import DTO.ShiftDTO;
+import DTO.ShiftRoleDTO;
+import DTO.ShiftWorkerDTO;
+import DTO.potentialWorkersDTO;
+
+import DomainLayer.RepositoryImp;
 import DomainLayer.Worker.Worker;
 import DomainLayer.Branch.BranchBL;
 import DomainLayer.Role.RoleBL;
@@ -23,11 +25,10 @@ public class ShiftBL {
     private Dictionary<String, Integer> howMuchWorkerYouNeed;
     private double HowMuchTimeTheShift;
 //    private  boolean isSubmit=false;
-    private ShiftDAO dao;
+    private boolean isPersist=false;
     // Constructor
     public ShiftBL(Dictionary<String, List<String>>  workers, Date date, shiftType whichShift,
                  BranchBL branch, Dictionary<String, Integer> howMuchWorkerYouNeed,double HowMuchTimeTheShift) {
-        this.dao=new ShiftDAO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
         this.workers = workers;
         this.date = date;
         this.whichShift = whichShift;
@@ -36,49 +37,56 @@ public class ShiftBL {
         this.potentialWorkers = new LinkedList<>();
         this.HowMuchTimeTheShift = HowMuchTimeTheShift;
         try {
-            dao.Persist(howMuchWorkerYouNeed);
+            ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+            RepositoryImp.getInstance().AddShift(shiftDTO);
+            Enumeration<String> keys = howMuchWorkerYouNeed.keys();
+            while (keys.hasMoreElements()) {
+                String role = keys.nextElement();
+                Integer howManyNeeded = howMuchWorkerYouNeed.get(role);
+                RepositoryImp.getInstance().AddRoleToShift(shiftDTO,role,howManyNeeded);
+            }
+            isPersist=true;
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
     }
-    public ShiftBL(ShiftDAO dao,BranchBL branch) {
-        this.dao=dao;
+    public ShiftBL(ShiftDTO dto,BranchBL branch) {
         this.branch=branch;
         this.howMuchWorkerYouNeed = new Hashtable<>();
         this.potentialWorkers = new LinkedList<>();
         this.workers= new Hashtable<>();
-        this.whichShift = dao.getWhichShift();
-        this.date = dao.getShiftDate();
-        this.HowMuchTimeTheShift=dao.getHowMuchTimeTheShift();
-
+        this.whichShift = dto.whichShift();
+        this.date = dto.ShiftDate();
+        this.HowMuchTimeTheShift=dto.HowMuchTimeTheShift();
+        isPersist=true;
 
     }
-    public void putWorkerInShift(WorkerShiftDAO workerShiftDAO){
-        List<String> workers = this.workers.get(workerShiftDAO.getRole());
+    public void putWorkerInShift(ShiftWorkerDTO workerShift){
+        List<String> workers = this.workers.get(workerShift.Role());
         if(workers==null) {
             workers = new LinkedList<>();
-            this.workers.put(workerShiftDAO.getRole(),workers);
+            this.workers.put(workerShift.Role(),workers);
         }
-        workers = this.workers.get(workerShiftDAO.getRole());
-        workers.add(workerShiftDAO.getWorkerId());
+        workers = this.workers.get(workerShift.Role());
+        workers.add(workerShift.WorkerId());
     }
     // Getters and Setters
     public Dictionary<String, List<String>>  getWorkers() {
         return workers;
     }
-    public void putRoleInShift(RoleShiftDAO roleShiftDAO){
-        if(howMuchWorkerYouNeed.get(roleShiftDAO.getRole())==null){
-            howMuchWorkerYouNeed.put(roleShiftDAO.getRole(),roleShiftDAO.getHowMuch());
+    public void putRoleInShift(ShiftRoleDTO roleShift){
+        if(howMuchWorkerYouNeed.get(roleShift.Role())==null){
+            howMuchWorkerYouNeed.put(roleShift.Role(),roleShift.howMuch());
         }
         else {
-            howMuchWorkerYouNeed.put(roleShiftDAO.getRole(),roleShiftDAO.getHowMuch());
+            howMuchWorkerYouNeed.put(roleShift.Role(),roleShift.howMuch());
         }
     }
-    public void putPotentialWorkers(potentialWorkersDAO potentialWorkers) {
+    public void putPotentialWorkers(potentialWorkersDTO potentialWorkers) {
         if(this.potentialWorkers==null) {
             this.potentialWorkers=new LinkedList<>();
         }
-        this.potentialWorkers.add(potentialWorkers.getWorkerId());
+        this.potentialWorkers.add(potentialWorkers.WorkerId());
     }
     public void setWorkers(Dictionary<String, List<String>>  workers) {
         this.workers = workers;
@@ -164,8 +172,15 @@ public class ShiftBL {
         }
         if(worker.getBranch() != branch)
             throw new RuntimeException("worker is not in the same branch as the shift");
-        dao.AddPotentialWorker(worker.getId());
-        potentialWorkers.add(worker.getId());
+        if(isPersist){
+            ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+            try {
+                RepositoryImp.getInstance().AddPotentialWorkers(worker.getId(),shiftDTO);
+                potentialWorkers.add(worker.getId());
+            }catch (Exception e){
+                throw new RuntimeException(e.getMessage());
+            }
+        }
     }
     public void addWorker(Worker worker, String role){
         if(existsInShift(worker)){
@@ -180,8 +195,16 @@ public class ShiftBL {
         if(workers.get(role) == null){
                 workers.put(role, new LinkedList<>());
         }
-        dao.AddWorker(worker.getId(),role);
-        workers.get(role).add(worker.getId());
+        ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+        try {
+            if(isPersist){
+                RepositoryImp.getInstance().AddWorkerToShift(worker.getId(),shiftDTO,role);
+                workers.get(role).add(worker.getId());
+            }
+
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
     }
 
 
@@ -212,8 +235,9 @@ public class ShiftBL {
                         if(howMuchWorkerYouNeed.get(role) > workersOfRole.size() - 1)
                             throw new RuntimeException("you cannot remove the worker since without him there won't be enough mandatory workers of role: "+role);
                     }
-
-                    workersOfRole.remove(worker.getId());
+                    if(isPersist){
+                        workersOfRole.remove(worker.getId());
+                    }
                     if(workersOfRole.size() == 0)
                     {
                         workers.remove(role);
@@ -222,7 +246,17 @@ public class ShiftBL {
                 }
             }
         }
-        dao.deleteWorkerFromShift(worker.getId());
+        ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+        try {
+            if(isPersist){
+                RepositoryImp.getInstance().deleteWorkerFromShift(shiftDTO,worker.getId());
+
+            }
+
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
+
 
     }
     public void removeWorkerForSwitch(Worker worker){
@@ -317,7 +351,11 @@ public class ShiftBL {
             String key = keys.nextElement();
             List<String> value = workers.get(key);
             for(String id: value){
-                dao.deleteWorkerFromShift(id);
+                try {
+                    RepositoryImp.getInstance().deleteWorkerFromShift(new ShiftDTO(date, branch.getName(),whichShift,HowMuchTimeTheShift),id);
+                }catch (Exception e){
+                    throw new RuntimeException(e);
+                }
             }
         }
         this.workers = new Hashtable<>();
@@ -380,7 +418,9 @@ public class ShiftBL {
     }
     public void deleteTheShift(){
         try {
-            dao.deleteData();
+            ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+            RepositoryImp.getInstance().deleteShiftFromTable("ShiftDAO",shiftDTO);
+            RepositoryImp.getInstance().deleteShiftFromTable("RoleShift",shiftDTO);
         }catch (Exception e){
             throw  new RuntimeException(e.getMessage());
         }

@@ -1,12 +1,13 @@
 package DomainLayer.Worker;
 
-import DataAccessLayer.WorkerDAOMoudle.LicenseController;
-import DataAccessLayer.WorkerDAOMoudle.LicenseDAO;
-import DataAccessLayer.WorkerDAOMoudle.WorkerController;
-import DataAccessLayer.WorkerDAOMoudle.WorkerDAO;
+import DTO.LicenceWorkerDTO;
+import DTO.WorkerDTO;
+import DTO.WorkerRoleDTO;
+import DataAccessLayer.WorkerDAOMoudle.WorkerDAL;
 import DataAccessLayer.WorkerDAOMoudle.WorkerRoleDAO;
 import DomainLayer.Branch.BranchBL;
 import DomainLayer.Branch.BranchFacade;
+import DomainLayer.RepositoryImp;
 import DomainLayer.Role.RoleBL;
 import DomainLayer.Role.RoleFacade;
 import General.LicenseType;
@@ -19,15 +20,11 @@ public class WorkerFacade {
     private Map<String, Worker> workers ;
     private BranchFacade branchFacade;
     private RoleFacade roleFacade;
-    private LicenseController licenseController;
 
-    private WorkerController workerController;
     public WorkerFacade(BranchFacade branchFacade, RoleFacade roleFacade) {
         workers  = new HashMap<>();
         this.branchFacade = branchFacade;
         this.roleFacade = roleFacade;
-        workerController=new WorkerController();
-        licenseController=new LicenseController();
 //        LoadDefult();
     }
 
@@ -121,7 +118,7 @@ public class WorkerFacade {
 
         w.setFire(true);
         try {
-            licenseController.deleteLicensesByWorkerId(w.getId());
+            RepositoryImp.getInstance().deleteLicensesByWorkerId(w.getId());
             List<RoleBL> roles=new ArrayList<>();
             w.setRoles(roles);
         }catch (Exception e){
@@ -526,12 +523,12 @@ public class WorkerFacade {
         LoadDataWorker();
     }
     public void DeleteAllTheData(){
-        workerController.deleteAllFromTable(WorkerController.TABLE_NAME_ROLEWORKER);
-        workerController.deleteAllFromTable(WorkerController.TABLE_NAME);
+        RepositoryImp.getInstance().deleteAllFromTable(WorkerDAL.TABLE_NAME_ROLEWORKER);
+        RepositoryImp.getInstance().deleteAllFromTable(WorkerDAL.TABLE_NAME);
         branchFacade.DeleteAllTheDate();
         roleFacade.DeleteAllTheDate();
         try {
-            licenseController.deleteAllLicenses();
+            RepositoryImp.getInstance().deleteAllLicensesWorker();
 
         }catch (Exception e){
 
@@ -541,26 +538,27 @@ public class WorkerFacade {
     }
     public void LoadDataWorker(){
         try {
-            List<WorkerDAO> workerDAOS=workerController.getAllWorkers();
-            for (WorkerDAO w:workerDAOS){
-                List<WorkerRoleDAO> workerRoleDAOS=workerController.getAllTheWorkerRoles(w.getId());
+            List<WorkerDTO> workerS= RepositoryImp.getInstance().getAllWorkers();
+            for (WorkerDTO w:workerS){
+                List<WorkerRoleDTO> workerRoles=RepositoryImp.getInstance().getAllTheWorkerRoles(w.id());
                 List<RoleBL> list=new ArrayList<>();
-                for(WorkerRoleDAO workerRoleDAO:workerRoleDAOS){
-                    RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+                for(WorkerRoleDTO workerRole:workerRoles){
+                    RoleBL roleBL=roleFacade.getRole(workerRole.Role());
                     list.add(roleBL);
                 }
-                List<LicenseDAO> licenseDAOS=licenseController.getLicensesByWorkerId(w.getId());
-                if(w.getId().equals("1")){
-                   System.out.println("HR");
+                List<LicenceWorkerDTO> licenseDAOS=RepositoryImp.getInstance().getLicensesByWorkerId(w.id());
+                List<LicenseType> licenseTypes=new ArrayList<>();
+                for(LicenceWorkerDTO licenceWorker:licenseDAOS){
+                    licenseTypes.add(licenceWorker.licenseType());
                 }
 
-                BranchBL b=branchFacade.getBranch(w.getBranchName());
+                BranchBL b=branchFacade.getBranch(w.BranchName());
                 Worker worker=new Worker(w,b);
 //                System.out.println(worker.getId()+","+worker.isFire());
                 worker.setRoles1(list);
                 worker.SetAuthority(list);
-                worker.addLicence(licenseDAOS);
-                workers.put(w.getId(),worker);
+                worker.addLicense(licenseTypes);
+                workers.put(w.id(),worker);
             }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
@@ -576,11 +574,7 @@ public class WorkerFacade {
         }
         return workerList;
     }
-    public void removeWorkerTest(String id){
-        workers.remove(id);
-        workerController.deleteWorkerById(id);
-        workerController.deleteWorkerRole(id);
-    }
+
     public void LogOut()
     {
         for(Map.Entry<String,Worker> entry:workers.entrySet()){
@@ -594,31 +588,31 @@ public class WorkerFacade {
         roleFacade.LoadRoles();
         branchFacade.LoadDataBranch();
 
-        WorkerDAO workerDAOShipmentManager=workerController.getWorkerById("0");
-        WorkerDAO workerDAOHR=workerController.getWorkerById("1");
+        WorkerDTO workerShipmentManager=RepositoryImp.getInstance().getWorkerById("0");
+        WorkerDTO workerHR=RepositoryImp.getInstance().getWorkerById("1");
 
-        List<WorkerRoleDAO> workerRoleDAOSShipmentManager=workerController.getAllTheWorkerRoles("0");
-        List<WorkerRoleDAO> workerRoleDAOSHR=workerController.getAllTheWorkerRoles("1");
+        List<WorkerRoleDTO> workerRoleShipmentManager=RepositoryImp.getInstance().getAllTheWorkerRoles("0");
+        List<WorkerRoleDTO> workerRoleHR=RepositoryImp.getInstance().getAllTheWorkerRoles("1");
 
         List<RoleBL> listHR=new ArrayList<>();
-        for(WorkerRoleDAO workerRoleDAO:workerRoleDAOSHR){
-            RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+        for(WorkerRoleDTO workerRole:workerRoleHR){
+            RoleBL roleBL=roleFacade.getRole(workerRole.Role());
             listHR.add(roleBL);
         }
-        BranchBL branchBLHR=branchFacade.getBranch(workerDAOHR.getBranchName());
+        BranchBL branchBLHR=branchFacade.getBranch(workerHR.BranchName());
 
         List<RoleBL> listShipmentManager=new ArrayList<>();
-        for(WorkerRoleDAO workerRoleDAO:workerRoleDAOSShipmentManager){
-            RoleBL roleBL=roleFacade.getRole(workerRoleDAO.getRole());
+        for(WorkerRoleDTO workerRole:workerRoleShipmentManager){
+            RoleBL roleBL=roleFacade.getRole(workerRole.Role());
             listShipmentManager.add(roleBL);
         }
-        BranchBL branchBLShipmentManager=branchFacade.getBranch(workerDAOHR.getBranchName());
+        BranchBL branchBLShipmentManager=branchFacade.getBranch(workerShipmentManager.BranchName());
 
-        Worker HR=new Worker(workerDAOHR,branchBLHR);
+        Worker HR=new Worker(workerHR,branchBLHR);
         HR.setRoles(listHR);
         HR.setAuthority(Authority.HR);
 
-        Worker ShipmentManager=new Worker(workerDAOShipmentManager,branchBLShipmentManager);
+        Worker ShipmentManager=new Worker(workerShipmentManager,branchBLShipmentManager);
         ShipmentManager.setRoles(listShipmentManager);
         ShipmentManager.setAuthority(Authority.ShipmentManager);
 

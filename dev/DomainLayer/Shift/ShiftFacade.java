@@ -1,6 +1,11 @@
 package DomainLayer.Shift;
 
+import DTO.ShiftDTO;
+import DTO.ShiftRoleDTO;
+import DTO.ShiftWorkerDTO;
+import DTO.potentialWorkersDTO;
 import DataAccessLayer.Shift.*;
+import DomainLayer.RepositoryImp;
 import DomainLayer.Worker.Worker;
 import DomainLayer.Worker.WorkerFacade;
 import DomainLayer.Branch.BranchBL;
@@ -14,13 +19,11 @@ public class ShiftFacade {
     private WorkerFacade workerFacade;
     private RoleFacade roleFacade;
     private BranchFacade branchFacade;
-    private ShiftController shiftController;
     public ShiftFacade(WorkerFacade workerFacade, RoleFacade roleFacade, BranchFacade branchFacade) {
         shiftList = new Hashtable<>();
         this.workerFacade = workerFacade;
         this.roleFacade = roleFacade;
         this.branchFacade = branchFacade;
-        this.shiftController = new ShiftController();
     }
     private void checkIfDatePassed(Date date){
         Date currDate = new Date();
@@ -473,33 +476,32 @@ public class ShiftFacade {
     }
 
     public void loadData(){
-        List<ShiftDAO> shiftDAOs=shiftController.getAllShifts();
-        List<WorkerShiftDAO> workerShiftDAOs=shiftController.getAllWorkerShifts();
-        List<RoleShiftDAO> roleShiftDAOs=shiftController.getAllRoleShifts();
-        List<potentialWorkersDAO> potentialWorkersDAOS=shiftController.getAllPotentialWorkers();
-        for(ShiftDAO shiftDAO:shiftDAOs){
-            BranchBL branchBL=branchFacade.getBranch(shiftDAO.getShiftBranch());
-            ShiftBL shiftBL=new ShiftBL(shiftDAO,branchBL);
-            shiftDAO.persistAfterLoad();
-            for(WorkerShiftDAO workerShiftDAO:workerShiftDAOs){
-                if(shiftDAO.getWhichShift().equals(workerShiftDAO.getWhichShift()) &&
-                        shiftDAO.getShiftBranch().equals(workerShiftDAO.getShiftBranch())
-                        && shiftDAO.getShiftDate().equals(workerShiftDAO.getShiftDate())){
-                    shiftBL.putWorkerInShift(workerShiftDAO);
+        List<ShiftDTO> shifts1=RepositoryImp.getInstance().getAllShifts();
+        List<ShiftWorkerDTO> workerShifts=RepositoryImp.getInstance().getAllWorkerShifts();
+        List<ShiftRoleDTO> roleShifts=RepositoryImp.getInstance().getAllRoleShifts();
+        List<potentialWorkersDTO> potentialWorkersS=RepositoryImp.getInstance().getAllPotentialWorkers();
+        for(ShiftDTO shift:shifts1){
+            BranchBL branchBL=branchFacade.getBranch(shift.ShiftBranch());
+            ShiftBL shiftBL=new ShiftBL(shift,branchBL);
+            for(ShiftWorkerDTO workerShift:workerShifts){
+                if(shift.whichShift().equals(workerShift.whichShift()) &&
+                        shift.ShiftBranch().equals(workerShift.ShiftBranch())
+                        && shift.ShiftDate().equals(workerShift.ShiftDate())){
+                    shiftBL.putWorkerInShift(workerShift);
                 }
             }
-            for(RoleShiftDAO roleShiftDAO:roleShiftDAOs){
-                if(shiftDAO.getWhichShift().equals(roleShiftDAO.getWhichShift()) &&
-                        shiftDAO.getShiftBranch().equals(roleShiftDAO.getShiftBranch())
-                        && shiftDAO.getShiftDate().equals(roleShiftDAO.getShiftDate())){
-                    shiftBL.putRoleInShift(roleShiftDAO);
+            for(ShiftRoleDTO roleShift:roleShifts){
+                if(shift.whichShift().equals(roleShift.whichShift()) &&
+                        shift.ShiftBranch().equals(roleShift.ShiftBranch())
+                        && shift.ShiftDate().equals(roleShift.ShiftDate())){
+                    shiftBL.putRoleInShift(roleShift);
                 }
             }
-            for(potentialWorkersDAO potentialWorkersDAO:potentialWorkersDAOS){
-                if(shiftDAO.getWhichShift().equals(potentialWorkersDAO.getWhichShift()) &&
-                        shiftDAO.getShiftBranch().equals(potentialWorkersDAO.getShiftBranch())
-                        && shiftDAO.getShiftDate().equals(potentialWorkersDAO.getShiftDate())){
-                    shiftBL.putPotentialWorkers(potentialWorkersDAO);
+            for(potentialWorkersDTO potentialWorkers:potentialWorkersS){
+                if(shift.whichShift().equals(potentialWorkers.whichShift()) &&
+                        shift.ShiftBranch().equals(potentialWorkers.ShiftBranch())
+                        && shift.ShiftDate().equals(potentialWorkers.ShiftDate())){
+                    shiftBL.putPotentialWorkers(potentialWorkers);
                 }
             }
             if(shiftList.get(branchBL)==null) {
@@ -511,10 +513,10 @@ public class ShiftFacade {
         }
     }
     public void DeleteAllTheData(){
-        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_WORKER_SHIFT);
-        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_POTENTIAL_WORKERS);
-        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME_ROLE_SHIFT);
-        shiftController.deleteAllFromTable(ShiftController.TABLE_NAME);
+        RepositoryImp.getInstance().deleteAllFromTable(ShiftDAL.TABLE_NAME_WORKER_SHIFT);
+        RepositoryImp.getInstance().deleteAllFromTable(ShiftDAL.TABLE_NAME_POTENTIAL_WORKERS);
+        RepositoryImp.getInstance().deleteAllFromTable(ShiftDAL.TABLE_NAME_ROLE_SHIFT);
+        RepositoryImp.getInstance().deleteAllFromTable(ShiftDAL.TABLE_NAME);
         shiftList=new Hashtable<>();
     }
 

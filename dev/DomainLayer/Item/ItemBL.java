@@ -1,36 +1,28 @@
 package DomainLayer.Item;
 
-import DataAccessLayer.Item.ItemDAO;
+import DTO.ItemDTO;
+import DomainLayer.RepositoryImp;
 import PresentationLayer.TransportMoulde.ItemModel;
 
 public class ItemBL {
     private String name;
     private double weight;
-    private ItemDAO itemDAO;
-
+    private boolean isPersist=false;
     public ItemBL(String name, double weight) {
         this.name = name;
         this.weight = weight;
-        this.itemDAO = new ItemDAO(name, weight);
         try {
-            itemDAO.persist();
+            RepositoryImp.getInstance().addItem(new ItemDTO(name,weight));
+            isPersist=true;
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
     }
-    public ItemBL(ItemDAO itemDAO) {
-        this.itemDAO = itemDAO;
-        this.name = itemDAO.getName();
-        this.weight = itemDAO.getWeight();
-        itemDAO.persistAfterLoad();
+    public ItemBL(ItemDTO item) {
+        this.name = item.name();
+        this.weight = item.weight();
+        isPersist=true;
     }
-
-    public ItemBL(ItemModel item) {
-        this.name = item.getName();
-        this.weight = item.getWeight();
-        this.itemDAO = new ItemDAO(item.getName(), item.getWeight());
-    }
-
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 

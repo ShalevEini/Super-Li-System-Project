@@ -1,7 +1,7 @@
 package DomainLayer.Item;
 
-import DataAccessLayer.Item.ItemController;
-import DataAccessLayer.Item.ItemDAO;
+import DTO.ItemDTO;
+import DomainLayer.RepositoryImp;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,7 +10,6 @@ import java.util.Map;
 
 public class ItemFacade {
     private Map<String, ItemBL> itemBLMap=new HashMap<String, ItemBL>();
-    private ItemController controller=new ItemController();
     public ItemFacade() {
 //        LoadData();
     }
@@ -37,7 +36,7 @@ public class ItemFacade {
             throw new RuntimeException("Item does not exist so you can not delete it");
         }
         try {
-            controller.deleteItemByName(itemName);
+            RepositoryImp.getInstance().deleteItemByName(itemName);
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
@@ -46,9 +45,9 @@ public class ItemFacade {
         return itemBL;
     }
     public void LoadData(){
-        List<ItemDAO> list=controller.getAllItems();
-        for(ItemDAO itemDAO:list){
-            ItemBL itemBL=new ItemBL(itemDAO);
+        List<ItemDTO> list=RepositoryImp.getInstance().getAllItems();
+        for(ItemDTO item:list){
+            ItemBL itemBL=new ItemBL(item);
             itemBLMap.put(itemBL.getName(),itemBL);
         }
     }
@@ -57,7 +56,7 @@ public class ItemFacade {
     }
     public void DeleteAllData(){
         itemBLMap=new HashMap<>();
-        controller.deleteAllData();
+        RepositoryImp.getInstance().deleteAllDataItem();
     }
     public void CreateData(){
         addItem("1",1);

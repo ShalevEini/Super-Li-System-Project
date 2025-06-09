@@ -1,8 +1,9 @@
 package DomainLayer.Worker;
 
-import DataAccessLayer.WorkerDAOMoudle.LicenseDAO;
-import DataAccessLayer.WorkerDAOMoudle.WorkerDAO;
+import DTO.LicenceWorkerDTO;
+import DTO.WorkerDTO;
 import DomainLayer.Branch.BranchBL;
+import DomainLayer.RepositoryImp;
 import DomainLayer.Role.RoleBL;
 import General.LicenseType;
 
@@ -26,15 +27,13 @@ public class Worker {
     private String password;
     private boolean isLoggedIn = false;
     private List<LicenseType> licenseTypes=new ArrayList<>();
-    private WorkerDAO dao;
-    private List<LicenseDAO> licenseDAOS=new ArrayList<>();
+    private boolean isPersist =false;
     // Constructor
     public Worker(String id, String name, BranchBL branch, String bankName, String bankBranch,
                   String bankNumber, double salary, String termsOfEmployment,
                   Date dealStartDate, List<RoleBL> roles,String password) {
 
         SetAuthority(roles);
-        dao=new WorkerDAO(id,name,bankName,bankBranch,bankNumber,salary,termsOfEmployment,dealStartDate,password,branch.getName(),isFire);
         this.id = id;
         this.name = name;
         this.branch = branch;
@@ -48,27 +47,30 @@ public class Worker {
         this.isFire = false;
         this.password = password;
         try {
-            dao.persist(roles);
+            WorkerDTO dto=new WorkerDTO(id,name,bankName,bankBranch,bankNumber,salary,termsOfEmployment,dealStartDate,isFire,password,branch.getName());
+            RepositoryImp.getInstance().addWorker(dto);
+            isPersist=true;
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
     }
-    public Worker(WorkerDAO workerDAO,BranchBL b){
-        this.id=workerDAO.getId();
-        this.name=workerDAO.getName();
+    public Worker(WorkerDTO dto,BranchBL b){
+        this.id=dto.id();
+        this.name=dto.name();
         this.branch=b;
-        this.bankName = workerDAO.getBankName();
-        this.bankBranch = workerDAO.getBankBranch();
-        this.bankNumber = workerDAO.getBankNumber();
-        this.salary = workerDAO.getSalary();
-        this.termsOfEmployment = workerDAO.getTermsOfEmployment();
-        this.dealStartDate = workerDAO.getDealStartDate();
+        this.bankName = dto.bankName();
+        this.bankBranch = dto.bankBranch();
+        this.bankNumber = dto.bankNumber();
+        this.salary = dto.salary();
+        this.termsOfEmployment = dto.termsOfEmployment();
+        this.dealStartDate = dto.dealStartDate();
         this.roles=new ArrayList<>();
-        this.isFire = workerDAO.isFire();
-        this.password = workerDAO.getPassword();
-        dao=workerDAO;
-        dao.persistAfterLoad();
+        this.licenseTypes=new ArrayList<>();
+        this.isFire = dto.isFire();
+        this.password = dto.password();
+        isPersist=true;
     }
+
 
     // Getters and Setters
     public String getId() {
@@ -84,8 +86,11 @@ public class Worker {
     }
 
     public void setName(String name) {
-        this.name = name;
-        dao.setName(name);
+        if(isPersist){
+            this.name = name;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_NAME, id, name);
+        }
     }
 
     public BranchBL getBranch() {
@@ -93,8 +98,11 @@ public class Worker {
     }
 
     public void setBranch(BranchBL branch) {
-        this.branch = branch;
-        dao.setBranchName(branch.getName());
+        if(isPersist){
+            this.branch = branch;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BRANCH_NAME, id, branch.getName());
+        }
     }
 
     public String getBankName() {
@@ -102,8 +110,11 @@ public class Worker {
     }
 
     public void setBankName(String bankName) {
-        this.bankName = bankName;
-        dao.setBankName(bankName);
+        if(isPersist){
+            this.bankName = bankName;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_NAME, id, bankName);
+        }
     }
 
     public String getBankBranch() {
@@ -111,8 +122,11 @@ public class Worker {
     }
 
     public void setBankBranch(String bankBranch) {
-        this.bankBranch = bankBranch;
-        dao.setBankBranch(bankBranch);
+        if(isPersist){
+            this.bankBranch = bankBranch;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_BRANCH,id,bankBranch);
+        }
     }
 
     public String getBankNumber() {
@@ -120,8 +134,11 @@ public class Worker {
     }
 
     public void setBankNumber(String bankNumber) {
-        this.bankNumber = bankNumber;
-        dao.setBankNumber(bankNumber);
+        if(isPersist){
+            this.bankNumber = bankNumber;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_NUMBER,id,bankNumber);
+        }
     }
 
     public double getSalary() {
@@ -129,8 +146,11 @@ public class Worker {
     }
 
     public void setSalary(double salary) {
-        this.salary = salary;
-        dao.setSalary(salary);
+        if(isPersist){
+            this.salary = salary;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_SALARY,id,String.valueOf(salary));
+        }
     }
 
     public String getTermsOfEmployment() {
@@ -138,8 +158,11 @@ public class Worker {
     }
 
     public void setTermsOfEmployment(String termsOfEmployment) {
-        this.termsOfEmployment = termsOfEmployment;
-        dao.setTermsOfEmployment(termsOfEmployment);
+        if(isPersist){
+            this.termsOfEmployment = termsOfEmployment;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_TERMS_OF_EMPLOYMENT,id,termsOfEmployment);
+        }
     }
 
     public Date getDealStartDate() {
@@ -147,8 +170,11 @@ public class Worker {
     }
 
     public void setDealStartDate(Date dealStartDate) {
-        this.dealStartDate = dealStartDate;
-        dao.setDealStartDate(dealStartDate);
+        if(isPersist){
+            this.dealStartDate = dealStartDate;
+
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_DEAL_START_DATE, id, String.valueOf(dealStartDate.getTime()));
+        }
     }
 
     public List<RoleBL> getRoles() {
@@ -156,13 +182,21 @@ public class Worker {
     }
 
     public void setRoles(List<RoleBL> roles) {
-        this.roles = roles;
-        List<String> s=new ArrayList<>();
-        for(RoleBL r:roles){
-            s.add(r.getName());
-        }
-        dao.setRoles(s);
 
+        if(isPersist){
+            this.roles = roles;
+            List<String> s=new ArrayList<>();
+            for(RoleBL r:roles){
+                s.add(r.getName());
+            }            RepositoryImp.getInstance().deleteWorkerRole(id);
+            for (String r:s){
+                try {
+                    RepositoryImp.getInstance().addWorkerRole(id,r);
+                }catch (Exception e){
+                    throw new RuntimeException(e.getMessage());
+                }
+            }
+        }
     }
     public void setRoles1(List<RoleBL> roles) {
         this.roles = roles;
@@ -170,8 +204,16 @@ public class Worker {
 
 
     public void addRole(RoleBL role) {
-        roles.add(role);
-        dao.addRole(role.getName());
+        if (isPersist){
+            roles.add(role);
+            try {
+                RepositoryImp.getInstance().addWorkerRole(id,role.getName());
+            }catch (Exception e){
+                throw new RuntimeException(e.getMessage());
+
+            }
+        }
+
 
     }
 
@@ -180,8 +222,11 @@ public class Worker {
     }
 
     public void setFire(boolean fire) {
-        isFire = fire;
-        dao.setFire(fire);
+        if(isPersist){
+            isFire = fire;
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_IS_FIRE, id, String.valueOf(fire));
+        }
+
     }
     public Authority getAuthority() {
         return authority;
@@ -193,8 +238,11 @@ public class Worker {
         return password;
     }
     public void setPassword(String password) {
-        this.password = password;
-        dao.setPassword(password);
+        if(isPersist){
+            this.password = password;
+            RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_DEAL_START_DATE,id,password);
+        }
+
     }
     public  boolean isLoggedIn() {
         return isLoggedIn;
@@ -257,17 +305,15 @@ public class Worker {
         }
     }
     public void setLicenseTypes(List<LicenseType> licenseTypes) {
-        for(LicenseType licenseType:licenseTypes){
-            this.licenseDAOS.add(new LicenseDAO(licenseType,id));
-        }
-        for(LicenseDAO licenseDAO :this.licenseDAOS){
+
+        this.licenseTypes=licenseTypes;
+        for(LicenseType license :this.licenseTypes){
             try {
-                licenseDAO.persist();
+                RepositoryImp.getInstance().addLicense(new LicenceWorkerDTO(license,id));
             }catch (Exception E){
                 throw new RuntimeException(E.getMessage());
             }
         }
-        this.licenseTypes=licenseTypes;
 
     }
     public List<LicenseType> getLicenseTypes() {
@@ -292,12 +338,9 @@ public class Worker {
     public  boolean isBranch(String branch){
         return branch.equals(this.branch.getName());
     }
-    public void addLicence(List<LicenseDAO> list){
-        for(LicenseDAO licenseDAO:list){
-            licenseDAO.AfterPersist();
-            this.licenseDAOS.add(licenseDAO);
-            this.licenseTypes.add(licenseDAO.getLicenseType());
-        }
+    public void addLicense(List<LicenseType> types){
+        this.licenseTypes=types;
     }
+
 
 }

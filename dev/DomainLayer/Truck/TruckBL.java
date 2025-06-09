@@ -1,6 +1,7 @@
 package DomainLayer.Truck;
 
-import DataAccessLayer.Truck.TruckDAO;
+import DTO.TruckDTO;
+import DomainLayer.RepositoryImp;
 import General.LicenseType;
 import PresentationLayer.TransportMoulde.TruckModel;
 
@@ -13,39 +14,34 @@ public class TruckBL {
     private double maxWeight;
     private double truckWeight;
     private List<LicenseType> licensesRequired;
-    private TruckDAO dao;
-
+    private boolean isPersist=false;
 
     public TruckBL(String licenseNumber, String model, double maxWeight, List<LicenseType> licensesRequired,double truckWeight) {
-        dao=new TruckDAO(licenseNumber,model,maxWeight,truckWeight);
         this.licenseNumber = licenseNumber;
         this.model = model;
         this.maxWeight = maxWeight;
         this.licensesRequired = licensesRequired;
         this.truckWeight = truckWeight;
         try {
-            dao.persist(licensesRequired);
+            RepositoryImp.getInstance().addTruckBasic(new TruckDTO(licenseNumber, model, maxWeight, truckWeight));
+            for(LicenseType license: licensesRequired) {
+                RepositoryImp.getInstance().addLicense(license,licenseNumber);
+            }
+            isPersist=true;
         }catch (Exception e){
             throw new RuntimeException( e.getMessage());
         }
     }
 
-    public TruckBL(TruckDAO truckDAO) {
-        this.licenseNumber = truckDAO.getLicenseNumber();
-        this.model = truckDAO.getModel();
-        this.maxWeight = truckDAO.getMaxWeight();
-        this.truckWeight=truckDAO.getTruckWeight();
+    public TruckBL(TruckDTO truckDTO) {
+        this.licenseNumber = truckDTO.licenseNumber();
+        this.model = truckDTO.model();
+        this.maxWeight = truckDTO.maxWeight();
+        this.truckWeight=truckDTO.truckWeight();
         this.licensesRequired = new ArrayList<>();
-        truckDAO.persistAfterLoad();
-        dao=truckDAO;
     }
 
-    public TruckBL(TruckModel truck) {
-        this.licenseNumber = truck.getLicensePlate();
-        this.model = truck.getModel();
-        this.maxWeight = truck.getMaxWeight();
-        this.licensesRequired = List.copyOf(truck.getLicensesRequired());
-    }
+
 
     public String getLicenseNumber() {
         return licenseNumber;

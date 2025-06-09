@@ -49,7 +49,7 @@ public class RoleDAL implements  JdbcRole{
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                String name = rs.getString(RoleDAO.CN_ROLE_NAME);
+                String name = rs.getString(RoleTableName.CN_ROLE_NAME);
                 roles.add(new RoleDTO(name));
             }
 

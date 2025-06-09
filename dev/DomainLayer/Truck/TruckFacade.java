@@ -1,9 +1,10 @@
 package DomainLayer.Truck;
 
-import DataAccessLayer.Truck.LicenseTruckController;
-import DataAccessLayer.Truck.LicenseTruckDAO;
-import DataAccessLayer.Truck.TruckController;
-import DataAccessLayer.Truck.TruckDAO;
+import DTO.LicenceWorkerDTO;
+import DTO.TruckDTO;
+import DTO.TruckLicenceDTO;
+
+import DomainLayer.RepositoryImp;
 import General.LicenseType;
 
 import java.util.ArrayList;
@@ -13,8 +14,6 @@ import java.util.Map;
 
 public class TruckFacade {
     private  Map<String, TruckBL> trucks = new HashMap<>();//license_plate-truck
-    private TruckController controller=new TruckController();
-    private LicenseTruckController licenseTruckController=new LicenseTruckController();
     public TruckFacade() {
 //        LoadData();
     }
@@ -36,14 +35,15 @@ public class TruckFacade {
         }
         TruckBL truckBL = trucks.get(licensePlate);
         try{
-            controller.deleteTruck(licensePlate);
-            licenseTruckController.deleteLicensesByTruck(licensePlate);
+            RepositoryImp.getInstance().deleteTruck(licensePlate);
+            RepositoryImp.getInstance().deleteLicensesByTruck(licensePlate);
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
         trucks.remove(licensePlate);
         return truckBL;
     }
+
     public TruckBL getTruck(String licensePlate) {
         if(!trucks.containsKey(licensePlate)){
             throw new IllegalArgumentException("Truck does not exist.");
@@ -67,14 +67,14 @@ public class TruckFacade {
         return new ArrayList<>(trucks.values());
     }
     public void LoadData(){
-        List<TruckDAO> truckDAOList=controller.getAllTrucks();
-        for(TruckDAO truckDAO:truckDAOList){
-            TruckBL truckBL=new TruckBL(truckDAO);
+        List<TruckDTO> truckList= RepositoryImp.getInstance().getAllTrucks();
+        for(TruckDTO truck:truckList){
+            TruckBL truckBL=new TruckBL(truck);
             try{
-                List<LicenseTruckDAO> list=licenseTruckController.getLicensesByTruck(truckDAO.getLicenseNumber());
+                List<TruckLicenceDTO> list=RepositoryImp.getInstance().getLicensesByTruck(truck.licenseNumber());
                 List<LicenseType> licenseTypes=new ArrayList<>();
-                for(LicenseTruckDAO licenseTruckDAO:list){
-                    licenseTypes.add(licenseTruckDAO.getLicenseType());
+                for(TruckLicenceDTO licenseTruck:list){
+                    licenseTypes.add(licenseTruck.licenseType());
                 }
                 truckBL.setLicensesRequired(licenseTypes);
 
@@ -90,9 +90,9 @@ public class TruckFacade {
     }
     public void DeleteAllTheData(){
         trucks=new HashMap<>();
-        controller.deleteAllData();
+        RepositoryImp.getInstance().deleteAllDataTruck();
         try {
-            licenseTruckController.deleteAllLicenses();
+            RepositoryImp.getInstance().deleteAllLicensesTruck();
 
         }catch (Exception e){
 

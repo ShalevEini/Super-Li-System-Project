@@ -1,39 +1,35 @@
 package DomainLayer.Site;
 
-import DataAccessLayer.Site.SiteDAO;
+import DTO.SiteDTO;
+import DomainLayer.RepositoryImp;
 import PresentationLayer.TransportMoulde.SiteModel;
 
 public class SiteBL {
     private String address;
     private String phoneNumber;
     private String contactPerson;
-    private SiteDAO siteDAO;
-
+    private boolean isPersist=false;
 
     public SiteBL(String address, String phoneNumber, String contactPerson) {
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.contactPerson = contactPerson;
-        this.siteDAO = new SiteDAO(address, phoneNumber, contactPerson);
         try {
-            siteDAO.persist();
+            RepositoryImp.getInstance().addSite(new SiteDTO(address, phoneNumber, contactPerson));
+            isPersist=true;
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
     }
-    public SiteBL(SiteDAO siteDAO) {
-        this.siteDAO = siteDAO;
-        this.address = siteDAO.getAddress();
-        this.phoneNumber = siteDAO.getPhoneNumber();
-        this.contactPerson = siteDAO.getContactPerson();
-        siteDAO.persistAfterLoad();
+    public SiteBL(SiteDTO siteDTO){
+        this.address=siteDTO.address();
+        this.phoneNumber=siteDTO.phoneNumber();
+        this.contactPerson=siteDTO.contactPerson();
+        isPersist=true;
     }
 
-    public SiteBL(SiteModel site) {
-        this.address = site.getAddress();
-        this.phoneNumber = site.getPhoneNumber();
-        this.contactPerson = site.getContactPerson();
-    }
+
+
 
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }

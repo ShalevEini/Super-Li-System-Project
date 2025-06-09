@@ -1,17 +1,15 @@
 package DomainLayer.Branch;
 
-import DataAccessLayer.Branch.BranchController;
-import DataAccessLayer.Branch.BranchDAO;
+import DTO.BranchDTO;
+import DomainLayer.RepositoryImp;
 
 import java.util.*;
 
 public class BranchFacade {
     private Dictionary<String, BranchBL> branches;
-    private BranchController branchController;
 
     public BranchFacade() {
         branches = new Hashtable<String, BranchBL>();
-        branchController=new BranchController();
     }
 
     public BranchBL getBranch(String branchName) {
@@ -47,9 +45,9 @@ public class BranchFacade {
     }
     public void  LoadDataBranch(){
         try {
-            List<BranchDAO> branchDAOS=branchController.getAllBranches();
-            for (BranchDAO branchDAO :branchDAOS){
-                branches.put(branchDAO.getName(),new BranchBL(branchDAO));
+            List<BranchDTO> branchDTOS= RepositoryImp.getInstance().getAllBranches();
+            for (BranchDTO branchDTO :branchDTOS){
+                branches.put(branchDTO.name(),new BranchBL(branchDTO));
             }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
@@ -57,7 +55,7 @@ public class BranchFacade {
     }
     public void DeleteAllTheDate(){
         branches=new Hashtable<>();
-        branchController.deleteAllFromTable();
+        RepositoryImp.getInstance().deleteAllFromTableBranch();
     }
     public String getBranchByAddress(String address){
         Enumeration<String> keys = branches.keys();

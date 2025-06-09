@@ -52,8 +52,8 @@ public class ItemDAL implements JdbcItem{
              ResultSet rs = pstmt.executeQuery()) {
             while (rs.next()) {
                 ItemDTO itemDAO = new ItemDTO(
-                        rs.getString(ItemDAO.CN_NAME),
-                        rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
+                        rs.getString(ItemTableName.CN_NAME),
+                        rs.getDouble(ItemTableName.CN_BASE_WEIGHT)
                 );
                 itemsList.add(itemDAO);
             }

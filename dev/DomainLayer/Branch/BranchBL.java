@@ -1,32 +1,35 @@
 package DomainLayer.Branch;
 
-import DataAccessLayer.Branch.BranchDAO;
+import DTO.BranchDTO;
+import DomainLayer.RepositoryImp;
 
 public class BranchBL {
     private String name;
     private String Address;
     ///new
-    private BranchDAO dao;
+    private boolean isPersist=false;
     ///new
     public BranchBL(String name, String Address)  {
-        dao=new BranchDAO(name,Address);
         this.name = name;
         this.Address = Address;
         ///new
         try {
-            dao.persist();
+            RepositoryImp.getInstance().addBranch(new BranchDTO(name,Address));
+            isPersist  =true;
         }
         catch(Exception e) {
             throw  new RuntimeException(e.getMessage());
         }
-        ///new
     }
-    public BranchBL(BranchDAO branchDAO){
-        this.dao=branchDAO;
-        this.name=branchDAO.getName();
-        this.Address=branchDAO.getAddress();
-        branchDAO.persistAfterLoad();
+    public BranchBL(BranchDTO branchDTO){
+        this.isPersist=true;
+        this.name=branchDTO.name();
+        this.Address=branchDTO.address();
     }
+
+
+
+
     public String getName() {
         return name;
     }

@@ -306,13 +306,13 @@ public class BackendController {
         }
         return branches;
     }
-    public RoleModel DeleteRole(String role){
-        Result<RoleSL> result=serviceFactory.getWorkerService().DeleteRole(role);
-        if (result.getErrorMessage()!=null){
-            throw new RuntimeException(result.getErrorMessage());
-        }
-        return new RoleModel(result.getData());
-    }
+//    public RoleModel DeleteRole(String role){
+//        Result<RoleSL> result=serviceFactory.getWorkerService().DeleteRole(role);
+//        if (result.getErrorMessage()!=null){
+//            throw new RuntimeException(result.getErrorMessage());
+//        }
+//        return new RoleModel(result.getData());
+//    }
     public BranchModel DeleteBranch(String branch){
         Result<BranchSL> result=serviceFactory.getWorkerService().DeleteBranch(branch);
         if (result.getErrorMessage()!=null){

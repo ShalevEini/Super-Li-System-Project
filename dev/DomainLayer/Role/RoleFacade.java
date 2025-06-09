@@ -1,16 +1,14 @@
 package DomainLayer.Role;
 
-import DataAccessLayer.Role.RoleController;
-import DataAccessLayer.Role.RoleDAO;
+import DTO.RoleDTO;
+import DomainLayer.RepositoryImp;
 
 import java.util.*;
 
 public class RoleFacade {
     private Dictionary<String, RoleBL> roles;
-    private RoleController roleController;
     public RoleFacade() {
         roles = new Hashtable<String,RoleBL>();
-        roleController=new RoleController();
     }
 
     public RoleBL addRole(String role) {
@@ -35,14 +33,14 @@ public class RoleFacade {
         }
         return roleList;
     }
-    public RoleBL DeleteRole(String role){
-        if(roles.get(role)==null){
-            throw new RuntimeException("the Role do not exit");
-        }
-        RoleBL roleBL=roles.get(role);
-        roles.remove(role);
-        return  roleBL;
-    }
+//    public RoleBL DeleteRole(String role){
+//        if(roles.get(role)==null){
+//            throw new RuntimeException("the Role do not exit");
+//        }
+//        RoleBL roleBL=roles.get(role);
+//        roles.remove(role);
+//        return  roleBL;
+//    }
     public boolean isExistingRole(String role){
         return roles.get(role)!=null;
     }
@@ -54,9 +52,9 @@ public class RoleFacade {
         }
         return result;
     }
-    public void removeRole(String role){
-        roles.remove(role);
-    }
+//    public void removeRole(String role){
+//        roles.remove(role);
+//    }
     public  void CreateRoles(){
         roles.put("Shift manager",new RoleBL("Shift manager"));
         roles.put("HR",new RoleBL("HR"));
@@ -68,17 +66,17 @@ public class RoleFacade {
     }
     public void LoadRoles() {
         try {
-            List<RoleDAO> roleDAOS=roleController.getAllRoles();
-            for(RoleDAO r:roleDAOS){
+            List<RoleDTO> roles= RepositoryImp.getInstance().getAllRoles();
+            for(RoleDTO r:roles){
 
-                roles.put(r.getName(),new RoleBL(r));
+                this.roles.put(r.role(),new RoleBL(r));
             }
         }catch (Exception e){
             throw  new RuntimeException(e.getMessage());
         }
     }
     public void DeleteAllTheDate(){
-        roleController.deleteAllFromTable();
+        RepositoryImp.getInstance().deleteAllFromTableRole();
         roles=new Hashtable<>();
 
     }

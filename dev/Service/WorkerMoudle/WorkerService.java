@@ -255,15 +255,15 @@ public class WorkerService {
             return new Result<>(e.getMessage());
         }
     }
-    public Result<RoleSL> DeleteRole(String role){
-        try {
-            RoleBL roleBL=roleFacade.DeleteRole(role);
-            RoleSL roleSL=new RoleSL(roleBL);
-            return  new Result<>(roleSL);
-        }catch (Exception e){
-            return  new Result<>(e.getMessage());
-        }
-    }
+//    public Result<RoleSL> DeleteRole(String role){
+//        try {
+////            RoleBL roleBL=roleFacade.DeleteRole(role);
+//            RoleSL roleSL=new RoleSL(roleBL);
+//            return  new Result<>(roleSL);
+//        }catch (Exception e){
+//            return  new Result<>(e.getMessage());
+//        }
+//    }
     public Result<BranchSL> DeleteBranch(String branch){
         try {
             BranchBL branchBL=branchFacade.DeleteBranch(branch);

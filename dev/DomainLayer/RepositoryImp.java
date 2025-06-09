@@ -41,8 +41,9 @@ public class RepositoryImp  implements Repository{
     private final WorkerLicenseJdbc workerLicenseDAL;
     private final TruckJdbc truckDAL;
     private final TruckLicenseJdbc truckLicenseDAL;
+    private static RepositoryImp instance = null;
 
-    public RepositoryImp(){
+    private  RepositoryImp(){
         branchDAL = new BranchDAL();
         itemDAL = new ItemDAL();
         roleDAL = new RoleDAL();
@@ -54,6 +55,12 @@ public class RepositoryImp  implements Repository{
         truckDAL = new TruckDAL();
         truckLicenseDAL = new TruckLicenseDAL();
         workerLicenseDAL=new WorkerLicenseDAL();
+    }
+    public static synchronized RepositoryImp getInstance() {
+        if (instance == null) {
+            instance = new RepositoryImp();
+        }
+        return instance;
     }
     @Override
     public void addBranch(BranchDTO branch) throws Exception {
