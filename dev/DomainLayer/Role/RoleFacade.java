@@ -41,7 +41,6 @@ public class RoleFacade {
         }
         RoleBL roleBL=roles.get(role);
         roles.remove(role);
-        roleController.deleteRoleByName(role);
         return  roleBL;
     }
     public boolean isExistingRole(String role){
@@ -57,7 +56,6 @@ public class RoleFacade {
     }
     public void removeRole(String role){
         roles.remove(role);
-        roleController.deleteRoleByName(role);
     }
     public  void CreateRoles(){
         roles.put("Shift manager",new RoleBL("Shift manager"));

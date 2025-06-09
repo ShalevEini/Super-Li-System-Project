@@ -12,17 +12,7 @@ public class ItemController {
         this.connectionString = "jdbc:sqlite:DataBase.db";
     }
 
-    public void createTableIfNotExists() throws SQLException {
-        String sql = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + " (\n"
-                + ItemDAO.CN_ITEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT,\n"
-                + ItemDAO.CN_NAME + " TEXT NOT NULL UNIQUE,\n"
-                + ItemDAO.CN_BASE_WEIGHT + " REAL NOT NULL\n"
-                + ");";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-        }
-    }
+
 
     public void addItem(ItemDAO dao) throws Exception {
         String sql = "INSERT INTO " + TABLE_NAME + " (" +
@@ -49,51 +39,7 @@ public class ItemController {
     }
 
 
-//    public ItemDAO getItemById(int itemId) {
-//        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
-//        ItemDAO itemDAO = null;
-//        try (Connection conn = DriverManager.getConnection(this.connectionString);
-//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-//            pstmt.setInt(1, itemId);
-//            ResultSet rs = pstmt.executeQuery();
-//            if (rs.next()) {
-//                itemDAO = new ItemDAO(
-//                        rs.getInt(ItemDAO.CN_ITEM_ID),
-//                        rs.getString(ItemDAO.CN_NAME),
-//                        rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
-//                );
-//                itemDAO.persistAfterLoad();
-//            }
-//        } catch (SQLException e) {
-//            System.err.println("Database error fetching item ID '" + itemId + "': " + e.getMessage());
-//        }
-//        return itemDAO;
-//    }
 
-    public ItemDAO getItemByName(String name) {
-        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_NAME + " = ?";
-        ItemDAO itemDAO = null;
-
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, name);
-            ResultSet rs = pstmt.executeQuery();
-
-            if (rs.next()) {
-                itemDAO = new ItemDAO(
-                        rs.getString(ItemDAO.CN_NAME),
-                        rs.getDouble(ItemDAO.CN_BASE_WEIGHT)
-                );
-                itemDAO.persistAfterLoad();
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Database error fetching item name '" + name + "': " + e.getMessage());
-        }
-
-        return itemDAO;
-    }
 
 
     public List<ItemDAO> getAllItems() {
@@ -115,28 +61,7 @@ public class ItemController {
         }
         return itemsList;
     }
-//
-//    public void updateItem(ItemDAO itemDAO) throws Exception {
-//        String sql = "UPDATE " + TABLE_NAME + " SET " +
-//                ItemDAO.CN_NAME + " = ?, " +
-//                ItemDAO.CN_BASE_WEIGHT + " = ? " +
-//                "WHERE " + ItemDAO.CN_ITEM_ID + " = ?";
-//        try (Connection conn = DriverManager.getConnection(this.connectionString);
-//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-//            pstmt.setString(1, itemDAO.getName());
-//            pstmt.setDouble(2, itemDAO.getBaseWeight());
-//            pstmt.setInt(3, itemDAO.getItemId());
-//            int rowsAffected = pstmt.executeUpdate();
-//            if (rowsAffected == 0) {
-//                throw new Exception("Item with ID '" + itemDAO.getItemId() + "' not found for update.");
-//            }
-//        } catch (SQLException e) {
-//            if (e.getErrorCode() == 19) {
-//                throw new Exception("Cannot update item: Name '" + itemDAO.getName() + "' may already exist for another item.", e);
-//            }
-//            throw new Exception("Database error updating item: " + e.getMessage(), e);
-//        }
-//    }
+
 
     public void deleteItemByName(String name) throws Exception {
         String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ItemDAO.CN_NAME + " = ?";

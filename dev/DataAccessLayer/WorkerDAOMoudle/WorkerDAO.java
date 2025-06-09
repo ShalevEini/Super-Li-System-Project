@@ -19,7 +19,6 @@ public class WorkerDAO {
     private boolean isFire;
     private String password;
     private String BranchName;
-    private List<RoleDAO> roles = new ArrayList<>();
     private boolean isPersist=false;
     private WorkerController controller;
     public static final String CN_ID = "id";
@@ -49,7 +48,6 @@ public class WorkerDAO {
         this.isFire = isFire;
         this.password = password;
         this.BranchName = BranchName;
-        this.roles = new ArrayList<>();
         this.controller=new WorkerController();
     }
     public void persist(List<RoleBL> list) throws Exception {
@@ -95,9 +93,6 @@ public class WorkerDAO {
     }
     public String getBranchName() {
         return BranchName;
-    }
-    public List<RoleDAO> getRoles() {
-        return roles;
     }
     public void setFire(boolean fire) {
         this.isFire = fire;

@@ -35,14 +35,12 @@ public class SiteDAO {
     public void setPhoneNumber(String phoneNumber) throws Exception {
         this.phoneNumber = phoneNumber;
         if (isPersisted) {
-            controller.updateSite(this);
         }
     }
 
     public void setContactPerson(String contactPerson) throws Exception {
         this.contactPerson = contactPerson;
         if (isPersisted) {
-            controller.updateSite(this);
         }
     }
 

@@ -71,20 +71,7 @@ public class RoleController {
             System.err.println("Database error while deleting all rows from table '" + TABLE_NAME + "': " + e.getMessage());
         }
     }
-    public void deleteRoleByName(String roleName) {
-        String sql = "DELETE FROM RoleDAO WHERE " + RoleDAO.CN_ROLE_NAME + " = ?";
 
-        try (Connection con = DriverManager.getConnection(_connection);
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-
-            stmt.setString(1, roleName);
-            int rowsAffected = stmt.executeUpdate();
-            System.out.println("Deleted " + rowsAffected + " role(s) named '" + roleName + "'");
-
-        } catch (SQLException e) {
-            System.err.println("Error deleting role '" + roleName + "': " + e.getMessage());
-        }
-    }
 
 
 

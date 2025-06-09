@@ -27,7 +27,6 @@ public class BranchFacade {
         }
         BranchBL branchBL=branches.get(branch);
         branches.remove(branch);
-        branchController.deleteByBranchName(branch);
         return branchBL;
     }
     public BranchBL addBranch(String name,String Address){
@@ -73,7 +72,6 @@ public class BranchFacade {
     }
     public void removeBranch(String branch){
         branches.remove(branch);
-        branchController.deleteByBranchName(branch);
     }
     public List<BranchBL> getBranch() {
         List<BranchBL> list = new ArrayList<>();

@@ -146,31 +146,7 @@ public class ShiftController {
             throw new Exception("Database error: " + e.getMessage(), e);
         }
     }
-    public void deleteRolePotentioalShift(ShiftDAO dao,String whichtable) throws Exception {
-        String sql = "DELETE FROM " + whichtable +
-                " WHERE " + potentialWorkersDAO.CN_SHIFT_DATE + " = ?" +
-                " AND " + potentialWorkersDAO.CN_SHIFT_BRANCH + " = ?" +
-                " AND " + potentialWorkersDAO.CN_SHIFT_TYPE + " = ?";
 
-        try (Connection con = DriverManager.getConnection(_connection);
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-
-            stmt.setLong(1, dao.getShiftDate().getTime());
-            stmt.setString(2, dao.getShiftBranch());
-            stmt.setInt(3, dao.getWhichShift().ordinal());
-
-            int rowsAffected = stmt.executeUpdate();
-
-            if (rowsAffected == 0) {
-                System.out.println("No shifts found to delete.");
-            } else {
-                System.out.println("Deleted " + rowsAffected + " shift(s).");
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Database error while deleting shift: " + e.getMessage());
-        }
-    }
     public void deleteWorkerFromShift(ShiftDAO dao,String workerId) throws Exception {
         String sql = "DELETE FROM " + TABLE_NAME_WORKER_SHIFT +
                 " WHERE " + WorkerShiftDAO.CN_SHIFT_DATE + " = ?" +

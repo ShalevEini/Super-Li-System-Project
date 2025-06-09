@@ -9,7 +9,6 @@ public class TruckDAO {
     private String model;
     private double maxWeight;
     private double truckWeight;
-    private List<LicenseType> licensesRequired;
     private boolean isPersisted = false;
     private TruckController controller;
     private LicenseTruckController licenseTruckController;
@@ -35,7 +34,6 @@ public class TruckDAO {
     public String getLicenseNumber() { return licenseNumber; }
     public String getModel() { return model; }
     public double getMaxWeight() { return maxWeight; }
-    public List<LicenseType> getLicensesRequired() { return  licensesRequired; }
 //    public String getLicensesRequiredAsString() { return licensesRequiredString; }
 
 //    public void setModel(String model) throws Exception {

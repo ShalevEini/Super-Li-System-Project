@@ -47,26 +47,6 @@ public class SiteController {
         }
     }
 
-//    public SiteDAO getSiteByAddress(String address) {
-//        String sql = "SELECT * FROM " + TABLE_NAME + " WHERE " + SiteDAO.CN_ADDRESS + " = ?";
-//        SiteDAO siteDAO = null;
-//        try (Connection conn = DriverManager.getConnection(this.connectionString);
-//             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-//            pstmt.setString(1, address);
-//            ResultSet rs = pstmt.executeQuery();
-//            if (rs.next()) {
-//                siteDAO = new SiteDAO(
-//                        rs.getString(SiteDAO.CN_ADDRESS),
-//                        rs.getString(SiteDAO.CN_PHONE_NUMBER),
-//                        rs.getString(SiteDAO.CN_CONTACT_PERSON)
-//                );
-//                siteDAO.persistAfterLoad();
-//            }
-//        } catch (SQLException e) {
-//            System.err.println("Database error fetching site '" + address + "': " + e.getMessage());
-//        }
-//        return siteDAO;
-//    }
 
     public List<SiteDAO> getAllSites() {
         List<SiteDAO> sitesList = new ArrayList<>();
@@ -89,24 +69,7 @@ public class SiteController {
         return sitesList;
     }
 
-    public void updateSite(SiteDAO siteDAO) throws Exception {
-        String sql = "UPDATE " + TABLE_NAME + " SET " +
-                SiteDAO.CN_PHONE_NUMBER + " = ?, " +
-                SiteDAO.CN_CONTACT_PERSON + " = ? " +
-                "WHERE " + SiteDAO.CN_ADDRESS + " = ?";
-        try (Connection conn = DriverManager.getConnection(this.connectionString);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, siteDAO.getPhoneNumber());
-            pstmt.setString(2, siteDAO.getContactPerson());
-            pstmt.setString(3, siteDAO.getAddress());
-            int rowsAffected = pstmt.executeUpdate();
-            if (rowsAffected == 0) {
-                throw new Exception("Site with address '" + siteDAO.getAddress() + "' not found for update.");
-            }
-        } catch (SQLException e) {
-            throw new Exception("Database error updating site: " + e.getMessage(), e);
-        }
-    }
+
 
     public void deleteSite(String address) throws Exception {
         String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + SiteDAO.CN_ADDRESS + " = ?";

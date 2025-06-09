@@ -13,7 +13,6 @@ public class TransportDAO {
     private String driverName;
     private String sourceAddress;
     private double overallShipmentWeight;
-    private List<DocumentItemDAO> transportDocuments;
 
 
     private boolean isPersisted = false;
@@ -35,7 +34,6 @@ public class TransportDAO {
         this.driverName = driverName;
         this.sourceAddress = sourceAddress;
         this.overallShipmentWeight = overallShipmentWeight;
-        this.transportDocuments = new ArrayList<>();
     }
     public LocalDateTime getDateTime() {
         return dateTime;
@@ -110,13 +108,8 @@ public class TransportDAO {
         }
     }
 
-    public List<DocumentItemDAO> getTransportDocuments() {
-        return transportDocuments;
-    }
 
-    public void setTransportDocuments(List<DocumentItemDAO> transportDocuments) {
-        this.transportDocuments = transportDocuments;
-    }
+
     public void Persist(){
         try {
             controller.addTransport(this);
