@@ -1,8 +1,10 @@
 package DomainLayer.Transport;
 
-import DataAccessLayer.Transport.DocumentItemDAO;
-import DataAccessLayer.Transport.TransportDAO;
+import DTO.DocumentItemDTO;
+import DTO.TransportDTO;
 import DomainLayer.Item.ItemBL;
+import DomainLayer.Repository;
+import DomainLayer.RepositoryImp;
 import DomainLayer.Site.SiteBL;
 import DomainLayer.Branch.BranchBL;
 import DomainLayer.Shift.ShiftBL;
@@ -21,12 +23,8 @@ public class TransportBL {
     private List<TransportDocumentBL> destinations;
     private double shipmentWeight;
     private ShiftBL.shiftType shiftType;
-    private TransportDAO dao;
-    private List<DocumentItemDAO> documentItemDAOS=new ArrayList<>();
-
-
+    private boolean isPersist =false;
     public TransportBL(LocalDateTime date, String truck, String driver, SiteBL source, List<TransportDocumentBL> destinations, double currentWeight,ShiftBL.shiftType type) {
-        dao=new TransportDAO(type,date,truck,driver,source.getAddress(),currentWeight);
         this.dateTime = date;
         this.truckLicensePlate = truck;
         this.driverID = driver;
@@ -34,30 +32,31 @@ public class TransportBL {
         this.destinations = destinations;
         this.shipmentWeight = currentWeight;
         this.shiftType = type;
-        for(TransportDocumentBL destination:destinations){
-            for(Map.Entry<ItemBL,Integer> entry : destination.getItems().entrySet()){
-                DocumentItemDAO documentItemDAO=(new DocumentItemDAO(driver,truck,dateTime,type,entry.getKey().getName()
-                        ,entry.getValue(),destination.getDestination().getName()));
-                documentItemDAO.persist();
-                documentItemDAOS.add(documentItemDAO);
+        TransportDTO dto=new TransportDTO(dateTime,shiftType,truckLicensePlate,driver,source.getAddress(),shipmentWeight);
+        try {
+            RepositoryImp.getInstance().addTransport(dto);
+            for(TransportDocumentBL destination:destinations){
+                for(Map.Entry<ItemBL,Integer> entry : destination.getItems().entrySet()){
+                    DocumentItemDTO dto1=new DocumentItemDTO(driver,truck,dateTime,shiftType,entry.getKey().getName(),entry.getValue(),destination.getDestination().getName());
+                    RepositoryImp.getInstance().addDocumentItem(dto1);
 
+                }
             }
+            isPersist=true;
+        }catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
         }
-        dao.Persist();
+
     }
-    public TransportBL(TransportDAO transportDAO,SiteBL siteBL,List<TransportDocumentBL> documentBLS,double weight,List<DocumentItemDAO> documentItemDAOS){
-        this.dateTime=transportDAO.getDateTime();
-        this.truckLicensePlate=transportDAO.getTruckLicenseNumber();
-        this.driverID=transportDAO.getDriverName();
+    public TransportBL(TransportDTO transport,SiteBL siteBL,List<TransportDocumentBL> documentBLS,double weight){
+        this.dateTime=transport.dateTime();
+        this.truckLicensePlate=transport.truckLicenseNumber();
+        this.driverID=transport.driverName();
         this.source=siteBL;
         this.destinations=documentBLS;
         this.shipmentWeight=weight;
-        this.shiftType=transportDAO.getWhichShift();
-        this.documentItemDAOS=documentItemDAOS;
-        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-            documentItemDAO.AfterPersist();
-        }
-        this.dao=transportDAO;
+        this.shiftType=transport.whichShift();
+        isPersist=true;
     }
     /*
     public TransportBL(TransportDAO transportDAO) {
@@ -97,11 +96,25 @@ public class TransportBL {
         return truckLicensePlate;
     }
     public  void setTruckLicensePlate(String licensePlate){
-        dao.setTruckLicenseNumber(licensePlate);
-        for (DocumentItemDAO d:documentItemDAOS){
-            d.setTruck(licensePlate);
+        if(isPersist) {
+
+
+            this.truckLicensePlate = licensePlate;
+            TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
+            try {
+                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_TRUCK_LICENSE_NUMBER, truckLicensePlate);
+                for (TransportDocumentBL d : destinations) {
+                    for (Map.Entry<ItemBL, Integer> entry : d.getItems().entrySet()) {
+                        DocumentItemDTO dto = new DocumentItemDTO(driverID, truckLicensePlate, dateTime, shiftType, entry.getKey().getName(), entry.getValue(), d.getDestination().getName());
+                        RepositoryImp.getInstance().updateDocumentItemField(dto, TransportDocuemtsNames.CN_TRUCK, licensePlate);
+
+                    }
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e.getMessage());
+            }
         }
-        this.truckLicensePlate=licensePlate;
+
     }
     public void CanDrive(double weight){
         if(weight<shipmentWeight){
@@ -109,11 +122,22 @@ public class TransportBL {
         }
     }
     public  void setDriverID(String DriverID){
-        dao.setDriverName(DriverID);
-        for (DocumentItemDAO d:documentItemDAOS){
-            d.setDriverName(DriverID);
+        if(isPersist) {
+            this.driverID = DriverID;
+            TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
+            try {
+                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_DRIVER_NAME, driverID);
+                for (TransportDocumentBL d : destinations) {
+                    for (Map.Entry<ItemBL, Integer> entry : d.getItems().entrySet()) {
+                        DocumentItemDTO dto = new DocumentItemDTO(driverID, truckLicensePlate, dateTime, shiftType, entry.getKey().getName(), entry.getValue(), d.getDestination().getName());
+                        RepositoryImp.getInstance().updateDocumentItemField(dto, TransportDocuemtsNames.CN_DRIVER, DriverID);
+
+                    }
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e.getMessage());
+            }
         }
-        this.driverID=DriverID;
     }
 
 
@@ -146,13 +170,7 @@ public class TransportBL {
     public void addProduct(ItemBL itemBL,Integer num,BranchBL siteBL) {
         boolean isFound = false;
         TransportDocumentBL d = null;
-        DocumentItemDAO d1=null;
-        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-//            System.out.println(documentItemDAO.getBranch()+","+documentItemDAO.getItem());
-            if(documentItemDAO.getBranch().equals(siteBL.getName())&& documentItemDAO.getItem().equals(itemBL.getName())){
-                d1=documentItemDAO;
-            }
-        }
+
         for (TransportDocumentBL destination : destinations) {
             if(destination.getDestination()==siteBL){
                 isFound = true;
@@ -163,33 +181,39 @@ public class TransportBL {
             Map<ItemBL, Integer> map = new HashMap<>();
             map.put(itemBL,num);
             TransportDocumentBL transportDocumentBL=new TransportDocumentBL(map,siteBL);
-            DocumentItemDAO documentItemDAO=new DocumentItemDAO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,siteBL.getName());
-            documentItemDAO.persist();
-            documentItemDAOS.add(documentItemDAO);
+            DocumentItemDTO dto1=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName()
+                    ,num,siteBL.getName());
+            try {
+                RepositoryImp.getInstance().addDocumentItem(dto1);
+            }catch (Exception e){
+                throw new RuntimeException(e.getMessage());
+            }
             destinations.add(transportDocumentBL);
         }else {
             int howMuch=d.getNum(itemBL);
             d.AddProduct(itemBL,num);
-            if(d1!=null){
-//                System.out.println(d1.getBranch()+","+d1.getItem());
-                d1.setQuantity(d.getNum(itemBL));
-            }
-            else {
+                DocumentItemDTO dto=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,d.getDestination().getName());
+                try {
+                    RepositoryImp.getInstance().updateDocumentItemQuantity(dto);
+                }catch (Exception e){
+                    throw new RuntimeException(e.getMessage());
+                }
 
-                DocumentItemDAO documentItemDAO=new DocumentItemDAO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,siteBL.getName());
-                documentItemDAO.persist();
-                documentItemDAOS.add(documentItemDAO);
 
-            }
         }
         this.shipmentWeight=shipmentWeight+itemBL.getWeight()*num;
-        dao.setOverallShipmentWeight(shipmentWeight);
+        TransportDTO transportDTO=new TransportDTO(dateTime,shiftType,truckLicensePlate,driverID,source.getAddress(),shipmentWeight);
+        try {
+            RepositoryImp.getInstance().updateShipmentWeight(transportDTO,shipmentWeight);
+
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
 
     }
     public  void removeItem(ItemBL itemBL,Integer num,BranchBL siteBL,String workerBranch) {
         boolean isFound = false;
         TransportDocumentBL d = null;
-        DocumentItemDAO d1=null;
         for (TransportDocumentBL destination : destinations) {
             if(destination.getDestination()==siteBL){
                 isFound = true;
@@ -197,11 +221,7 @@ public class TransportBL {
 
             }
         }
-        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-            if(documentItemDAO.getBranch().equals(siteBL.getName())&& documentItemDAO.getItem().equals(itemBL.getName())){
-                d1=documentItemDAO;
-            }
-        }
+
         if(!isFound){
             throw  new RuntimeException("the site is not found");
 
@@ -215,23 +235,29 @@ public class TransportBL {
 
                 }else {
                     destinations.remove(d);
-                    if(d1!=null){
-                        d1.delete();
-                        documentItemDAOS.remove(d1);
-                    }
-                    else{
-                        throw new RuntimeException("transport Class remove product fail product not found 1");
+                    DocumentItemDTO dto=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,d.getDestination().getName());
+                    try {
+                        RepositoryImp.getInstance().deleteDocumentItem(dto);
+
+                    }catch (Exception e){
+                        throw new RuntimeException(e.getMessage());
                     }
                 }
             }else {
-                if (d1!=null){
-
-                    d1.setQuantity(d.getNum(itemBL));
-                    if(d.getNum(itemBL)==0){
-                        d1.delete();
-                        documentItemDAOS.remove(d1);
+                DocumentItemDTO dto=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),d.getNum(itemBL),d.getDestination().getName());
+                try {
+                    RepositoryImp.getInstance().updateDocumentItemQuantity(dto);
+                }catch (Exception e){
+                    throw new RuntimeException(e.getMessage());
+                }
+                if(d.getNum(itemBL)==0){
+                    try {
+                        RepositoryImp.getInstance().deleteDocumentItem(dto);
+                    }catch (Exception e){
+                        throw new RuntimeException(e.getMessage());
                     }
                 }
+
                 else {
                     throw new RuntimeException("transport Class remove product fail product not found 1");
 
@@ -240,7 +266,13 @@ public class TransportBL {
 
         }
         shipmentWeight=shipmentWeight-itemBL.getWeight()*num;
-        dao.setOverallShipmentWeight(shipmentWeight);
+        TransportDTO transportDTO=new TransportDTO(dateTime,shiftType,truckLicensePlate,driverID,source.getAddress(),shipmentWeight);
+        try {
+            RepositoryImp.getInstance().updateShipmentWeight(transportDTO,shipmentWeight);
+
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
 
 
     }
@@ -254,10 +286,20 @@ public class TransportBL {
         return  false;
     }
     public void delete(){
-        dao.delete();
-        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-            documentItemDAO.delete();
+        TransportDTO transportDTO=new TransportDTO(dateTime,shiftType,truckLicensePlate,driverID,source.getAddress(),shipmentWeight);
+        try {
+            RepositoryImp.getInstance().removeTransport(transportDTO);
+            for(TransportDocumentBL documentItem:destinations){
+                for(Map.Entry<ItemBL,Integer> entry:documentItem.getItems().entrySet()){
+                    DocumentItemDTO dto=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,entry.getKey().getName(),entry.getValue(),documentItem.getDestination().getName());
+                    RepositoryImp.getInstance().deleteDocumentItem(dto);
+                }
+            }
         }
+        catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+
 
     }
     public boolean isInTheDestination(String branch){

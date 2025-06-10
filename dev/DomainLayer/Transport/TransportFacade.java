@@ -1,13 +1,13 @@
 package DomainLayer.Transport;
 
-import DataAccessLayer.Transport.DocumentItemController;
-import DataAccessLayer.Transport.DocumentItemDAO;
-import DataAccessLayer.Transport.TransportController;
-import DataAccessLayer.Transport.TransportDAO;
+import DTO.DocumentItemDTO;
+import DTO.TransportDTO;
 import DomainLayer.Branch.BranchBL;
 import DomainLayer.Branch.BranchFacade;
 import DomainLayer.Item.ItemBL;
 import DomainLayer.Item.ItemFacade;
+import DomainLayer.Repository;
+import DomainLayer.RepositoryImp;
 import DomainLayer.Shift.ShiftBL;
 import DomainLayer.Shift.ShiftFacade;
 import DomainLayer.Site.SiteBL;
@@ -30,8 +30,6 @@ public class TransportFacade {
     private WorkerFacade workerFacade;
     private BranchFacade branchFacade;
     private ShiftFacade shiftFacade;
-    private TransportController transportController=new TransportController();
-    private DocumentItemController documentItemController =new DocumentItemController();
     public TransportFacade(ShiftFacade shiftFacade,TruckFacade truckFacade,ItemFacade itemFacade,SiteFacade siteFacade,WorkerFacade workerFacade,BranchFacade branchFacade) {
         this.truckFacade=truckFacade;
         this.itemFacade=itemFacade;
@@ -364,30 +362,28 @@ public class TransportFacade {
     }
     public void LoadData(){
         try {
-            List<TransportDAO> transportDAOList=transportController.getAllTransports();
-            for(TransportDAO transportDAO:transportDAOList){
-                List<DocumentItemDAO> documentItemDAOS=documentItemController.getDocumentsByTransport(transportDAO.getDateTime(),
-                        transportDAO.getWhichShift(),transportDAO.getDriverName(),transportDAO.getTruckLicenseNumber());
-//                System.out.println(documentItemDAOS.size());
+            List<TransportDTO> transportList= RepositoryImp.getInstance().getAllTransports();
+            for(TransportDTO transport:transportList){
+                List<DocumentItemDTO> documentItemDAOS=RepositoryImp.getInstance().getDocumentsByTransport(transport.dateTime(),
+                        transport.whichShift(),transport.driverName(),transport.truckLicenseNumber());
+
                 Map<String,Map<String,Integer>> getDoc=getDoc(documentItemDAOS);
                 List<TransportDocumentBL> documentBLS=getTransportDocumentBL(getDoc);
                 double weight= getWeight(getDoc);
 //                System.out.println(weight);
-                SiteBL siteBL=siteFacade.getSite(transportDAO.getSourceAddress());
-                transportDAO.setPersisted(true);
-                TransportBL transportBL=new TransportBL(transportDAO,siteBL,documentBLS,weight,documentItemDAOS);
+                SiteBL siteBL=siteFacade.getSite(transport.sourceAddress());
+                TransportBL transportBL=new TransportBL(transport,siteBL,documentBLS,weight);
                 transportMap.add(transportBL);
             }
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
         }
     }
-    public  Map<String,Map<String,Integer>> getDoc(List<DocumentItemDAO> documentItemDAOS){
+    public  Map<String,Map<String,Integer>> getDoc(List<DocumentItemDTO> documentItem){
         Map<String,Map<String,Integer>> list=new HashMap<>();
-        for(DocumentItemDAO documentItemDAO:documentItemDAOS){
-            list.computeIfAbsent(documentItemDAO.getBranch(), k -> new HashMap<>());
-//            System.out.println(documentItemDAO.getBranch()+"."+documentItemDAO.getItem());
-            list.get(documentItemDAO.getBranch()).put(documentItemDAO.getItem(),documentItemDAO.getQuantity());
+        for(DocumentItemDTO documentItem1:documentItem){
+            list.computeIfAbsent(documentItem1.branch(), k -> new HashMap<>());
+            list.get(documentItem1.branch()).put(documentItem1.item(),documentItem1.quantity());
         }
         return list;
     }
@@ -494,8 +490,8 @@ public class TransportFacade {
             itemFacade.DeleteAllData();
             workerFacade.DeleteAllTheData();
             shiftFacade.DeleteAllTheData();
-            transportController.deleteAllTransports();
-            documentItemController.deleteAllDocumentItems();
+            RepositoryImp.getInstance().deleteAllTransports();
+            RepositoryImp.getInstance().deleteAllDocumentItems();
         }catch (Exception e){
         }
     }
