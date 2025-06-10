@@ -119,6 +119,20 @@ public class TransportService {
             return  new Result<>(e.getMessage());
         }
     }
+    public Result<List<TruckSL>> getAvailableTruckWeight(LocalDateTime date,ShiftBL.shiftType type,double weight) {
+        try {
+
+            List<TruckBL> transportMapBL=transportFacade.getAvailableTruckWeight(date,type,weight);
+            List<TruckSL> transportSLS=new ArrayList<>();
+            for (TruckBL  transportBL: transportMapBL){
+                TruckSL transportSL=new TruckSL(transportBL);
+                transportSLS.add(transportSL);
+            }
+            return  new Result<>(transportSLS);
+        } catch (Exception e){
+            return  new Result<>(e.getMessage());
+        }
+    }
     public Result<List<WorkerSL>> getAvailableWorker(String branchBL,LocalDateTime date,ShiftBL.shiftType type,String Truck){
         try {
 
@@ -176,6 +190,14 @@ public class TransportService {
         try {
             Boolean CanRemove=transportFacade.canUseTheTruck(truck,date,type,product);
             return  new Result<Boolean>(CanRemove);
+        }catch (Exception e){
+            return  new Result<>(e.getMessage());
+        }
+    }
+    public Result<Boolean> canDrive(String id,String truck){
+        try {
+            Boolean canDrive=transportFacade.canDrive(id,truck);
+            return  new Result<Boolean>(canDrive);
         }catch (Exception e){
             return  new Result<>(e.getMessage());
         }

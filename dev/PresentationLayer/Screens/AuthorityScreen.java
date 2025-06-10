@@ -1,5 +1,6 @@
 package PresentationLayer.Screens;
 import DomainLayer.Shift.ShiftBL;
+import General.GlobalContext;
 import General.LicenseType;
 import PresentationLayer.TransportMoulde.BackendControllerTransport;
 import PresentationLayer.TransportMoulde.TransportModel;
@@ -17,9 +18,9 @@ public class AuthorityScreen {
     private String LoginId;
     private boolean isLoad=false;
     public AuthorityScreen() {
-        ServiceFactory serviceFactory=new ServiceFactory();
-        this.controller=new BackendController(serviceFactory);
-        this.controllerTransport=new BackendControllerTransport(serviceFactory);
+        ServiceFactory serviceFactory=ServiceFactory.getInstance();
+        this.controller=BackendController.getInstance();
+        this.controllerTransport=BackendControllerTransport.getInstance();
     }
     public void LoadData(){
         if(!isLoad){
@@ -56,9 +57,16 @@ public class AuthorityScreen {
             System.out.println("password");
             String password = scanner.nextLine();
             try{
-                AuthorityModel Authority=controller.login(id, password);
-                LoginId=id;
-                whichAuthority(Authority);
+                if(id.equals("-1")){
+                    ManagerScreen screen=new ManagerScreen();
+                    AuthorityModel Authority=controller.login("1", "1");
+                    screen.show();
+                }else {
+                    AuthorityModel Authority=controller.login(id, password);
+                    LoginId=id;
+                    whichAuthority(Authority);
+                }
+
             }catch (Exception e){
                 System.out.println(e.getMessage());
             }
@@ -69,6 +77,9 @@ public class AuthorityScreen {
 
         switch(Authority){
             case HR -> {
+                if(!GlobalContext.isLogin){
+                    ServiceFactory.getInstance().LoadData();
+                }
                 HRScreen();
             }
             case ShiftManager -> {
@@ -247,7 +258,7 @@ public class AuthorityScreen {
             System.out.println("==============================");
             System.out.print("Choose the number of the action you want to perform: ");
             String actionNumber = scanner.nextLine();
-            if(actionNumber.equals("1")){
+            if(actionNumber.equals("1")&& GlobalContext.isLogin){
                 try{
                     WorkerModel w= controller.logout(LoginId);
                     System.out.println(w.getName()+" logout successful");

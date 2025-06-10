@@ -72,6 +72,14 @@ public class ShiftService {
             return new Result<>(e.getMessage());
         }
     }
+    public Result<WorkerSL> removeWorkerFromShiftTrytoAssignWorker(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
+        try {
+            WorkerSL workerSL = new WorkerSL(sf.removeWorkerFromShiftTrytoAssignWorker(date, whichShift, branch, id));
+            return new Result<>(workerSL);
+        } catch (Exception e){
+            return new Result<>(e.getMessage());
+        }
+    }
     public Result<WorkerSL> tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
         try{
             Result<WorkerSL> result = new Result<>(new WorkerSL(sf.tryToAssignWorkerToShift(id, role, date, type, branch)));

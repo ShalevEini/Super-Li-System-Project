@@ -2,6 +2,7 @@ package PresentationLayer.TransportMoulde;
 
 import DomainLayer.Shift.ShiftBL;
 import General.LicenseType;
+import PresentationLayer.WorkerMoudle.BackendController;
 import PresentationLayer.WorkerMoudle.BranchModel;
 import PresentationLayer.WorkerMoudle.WorkerModel;
 import Service.WorkerMoudle.BranchSL;
@@ -21,8 +22,16 @@ import java.util.Map;
 
 public class BackendControllerTransport {
     private ServiceFactory serviceFactory;
-    public  BackendControllerTransport(ServiceFactory serviceFactory){
+    private static BackendControllerTransport instance;
+
+    private   BackendControllerTransport(ServiceFactory serviceFactory){
         this.serviceFactory=serviceFactory;
+    }
+    public static synchronized BackendControllerTransport getInstance() {
+        if (instance == null) {
+            instance = new BackendControllerTransport(ServiceFactory.getInstance());
+        }
+        return instance;
     }
     public TruckModel addTruck(String licensePlate, String model, double maxWeight, List<LicenseType> licensesRequired,double truckWeight ){
         Result<TruckSL> truckBLResult=serviceFactory.getTruckService().addTruck(licensePlate,model,maxWeight,licensesRequired,truckWeight);
@@ -116,6 +125,17 @@ public class BackendControllerTransport {
         }
         return trucks;
     }
+    public List<TruckModel> getAvailableTruckWeight(LocalDateTime date,ShiftBL.shiftType type,double weight){
+        Result<List<TruckSL>> result=serviceFactory.getTransportService().getAvailableTruckWeight(date,type,weight);
+        if(result.getErrorMessage()!=null){
+            throw  new RuntimeException(result.getErrorMessage());
+        }
+        List<TruckModel> trucks =new ArrayList<>();
+        for (TruckSL worker : result.getData()) {
+            trucks.add(new TruckModel(worker));
+        }
+        return trucks;
+    }
     public boolean getAvilableWorker(LocalDateTime date,ShiftBL.shiftType type,String workerId,String truck){
         Result<Boolean> isGood=serviceFactory.getTransportService().getAvilableWorker(date, type, workerId, truck);
         if(isGood.getErrorMessage()!=null){
@@ -130,6 +150,14 @@ public class BackendControllerTransport {
         }
         return isGood.getData();
     }
+    public boolean canDrive(String id,String truck){
+        Result<Boolean> isGood=serviceFactory.getTransportService().canDrive(id, truck);
+        if(isGood.getErrorMessage()!=null){
+            throw  new RuntimeException(isGood.getErrorMessage());
+        }
+        return isGood.getData();
+    }
+
     public TransportModel addTransport(ShiftBL.shiftType type, LocalDateTime date
             , String truckLicensePlate, String driverID, Map<String, Map<String,Integer>>destinations, String site){
         Result<TransportSL> result=serviceFactory.getTransportService().addTransport(type, date,

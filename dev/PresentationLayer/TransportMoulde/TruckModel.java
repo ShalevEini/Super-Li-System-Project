@@ -45,7 +45,9 @@ public class TruckModel {
     public List<LicenseType> getLicensesRequired() {
         return List.copyOf(licensesRequired);
     }
-
+    public double getTruckWeight() {
+        return truckWeight;
+    }
     public double getMaxWeight() {
         return maxWeight;
     }

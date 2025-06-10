@@ -198,7 +198,15 @@ public class ShiftFacade {
     public boolean isLoggedIn(String id){
         return workerFacade.isLoggedIn(id);
     }
-
+    public Worker removeWorkerFromShiftTrytoAssignWorker(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
+        BranchBL currBranch = branchFacade.getBranch(branch);
+        ShiftBL shift = searchForShifts(currBranch, date, whichShift);
+        if(workerFacade.isWorkerFired(id)){
+            throw new RuntimeException("worker is already fired: "+id);
+        }
+        shift.removeWorkerForSwitch(workerFacade.getWorker(id));
+        return workerFacade.getWorker(id);
+    }
     public Worker tryToAssignWorkerToShift(String id, String role, Date date, ShiftBL.shiftType type, String branch){
         checkIfDatePassed(date);
         BranchBL currBranch = branchFacade.getBranch(branch);

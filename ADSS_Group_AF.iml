@@ -8,8 +8,6 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-
-    <!-- ✔ KEEP: JUnit4 library -->
     <orderEntry type="module-library">
       <library name="JUnit4">
         <CLASSES>
@@ -20,8 +18,6 @@
         <SOURCES />
       </library>
     </orderEntry>
-
-    <!-- ✔ KEEP: Single JUnit5 library block (only one needed) -->
     <orderEntry type="module-library">
       <library name="JUnit5.8.1">
         <CLASSES>
@@ -38,8 +34,6 @@
         <SOURCES />
       </library>
     </orderEntry>
-
-    <!-- ✔ KEEP: SQLite JDBC driver -->
     <orderEntry type="module-library">
       <library>
         <CLASSES>
@@ -49,6 +43,7 @@
         <SOURCES />
       </library>
     </orderEntry>
-
+    <orderEntry type="library" name="jcalendar-1.4" level="project" />
+    <orderEntry type="library" name="itextpdf-5.5.13.2" level="project" />
   </component>
 </module>

@@ -9,7 +9,8 @@ import java.util.*;
 
 public class BackendController {
      private ServiceFactory serviceFactory;
-    public BackendController(ServiceFactory serviceFactory) {
+    private static BackendController instance;
+    private BackendController(ServiceFactory serviceFactory) {
         this.serviceFactory = serviceFactory;
     }
     public void LoadData(){
@@ -30,6 +31,12 @@ public class BackendController {
             default:
                 return  AuthorityModel.Worker;
         }
+    }
+    public static synchronized BackendController getInstance() {
+        if (instance == null) {
+            instance = new BackendController(ServiceFactory.getInstance());
+        }
+        return instance;
     }
     public WorkerModel addWorker(String id, String name, String branch, String bank_Name, String bank_Branch,
                                  String bank_Number, double salary, String terms_of_employment, List<String> roles, String password, List<LicenseType> list){
@@ -125,6 +132,12 @@ public class BackendController {
     }
     public WorkerModel removeWorkerFromShift(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
         Result<WorkerSL> result = serviceFactory.getShiftService().removeWorkerFromShift(date, whichShift, branch, id);
+        if (result.getErrorMessage() != null)
+            throw new RuntimeException(result.getErrorMessage());
+        return new WorkerModel(result.getData());
+    }
+    public WorkerModel removeWorkerFromShiftTrytoAssignWorker(Date date, ShiftBL.shiftType whichShift, String branch,String id) {
+        Result<WorkerSL> result = serviceFactory.getShiftService().removeWorkerFromShiftTrytoAssignWorker(date, whichShift, branch, id);
         if (result.getErrorMessage() != null)
             throw new RuntimeException(result.getErrorMessage());
         return new WorkerModel(result.getData());
@@ -306,13 +319,7 @@ public class BackendController {
         }
         return branches;
     }
-//    public RoleModel DeleteRole(String role){
-//        Result<RoleSL> result=serviceFactory.getWorkerService().DeleteRole(role);
-//        if (result.getErrorMessage()!=null){
-//            throw new RuntimeException(result.getErrorMessage());
-//        }
-//        return new RoleModel(result.getData());
-//    }
+
     public BranchModel DeleteBranch(String branch){
         Result<BranchSL> result=serviceFactory.getWorkerService().DeleteBranch(branch);
         if (result.getErrorMessage()!=null){

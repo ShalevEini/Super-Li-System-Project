@@ -266,7 +266,19 @@ public class TransportFacade {
         }
         return truckBLS;
     }
-
+    public List<TruckBL> getAvailableTruckWeight(LocalDateTime date,ShiftBL.shiftType type,double weight){
+        List<TruckBL> truckBLS=new ArrayList<>();
+        List<TruckBL> truckBLS1=truckFacade.getTruck();
+        for(TruckBL truckBL:truckBLS1){
+            boolean isGood=getAvilableTruck(date,type,truckBL.getLicenseNumber());
+            if(isGood){
+                if(truckBL.getMaxWeight()>=weight+truckBL.getTruckWeight()){
+                    truckBLS.add(truckBL);
+                }
+            }
+        }
+        return truckBLS;
+    }
     public List<Worker> getAvailableWorker(String branch,LocalDateTime date,ShiftBL.shiftType type,String Truck){
         List<Worker> workers=new ArrayList<>();
         List<Worker> workerList=workerFacade.getAllWorkersInTheBranch(branch);
@@ -482,6 +494,11 @@ public class TransportFacade {
     }
     public boolean isSameDate(LocalDateTime dateTime1, LocalDateTime dateTime2) {
         return dateTime1.toLocalDate().isEqual(dateTime2.toLocalDate());
+    }
+    public boolean canDrive(String id,String truck){
+        Worker w=workerFacade.getWorker(id);
+        boolean canDrive=truckFacade.canDrive(truck,w.getLicenseTypes());
+        return canDrive;
     }
     public void DeleteAllTheData(){
         try {

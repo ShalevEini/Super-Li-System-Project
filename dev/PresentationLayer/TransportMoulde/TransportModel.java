@@ -2,12 +2,14 @@ package PresentationLayer.TransportMoulde;
 
 import DomainLayer.Shift.ShiftBL;
 import DomainLayer.Site.SiteBL;
+import PresentationLayer.WorkerMoudle.BranchModel;
 import Service.TransportMoudle.TransportDocumentSL;
 import Service.TransportMoudle.TransportSL;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class TransportModel {
     private LocalDateTime dateTime;
@@ -59,9 +61,19 @@ public class TransportModel {
     public SiteModel getSource() {
         return source;
     }
-
+    public ShiftBL.shiftType getShiftType(){
+        return shiftType;
+    }
     public List<TransportDocumentModel> getDestinations() {
         return List.copyOf(destinations);
+    }
+    public TransportDocumentModel getDestination(String branch){
+        for(TransportDocumentModel documentModel:destinations){
+            if(documentModel.getDestination().getBranchName().equals(branch)){
+                return documentModel;
+            }
+        }
+        return null;
     }
 
     public double getShipmentWeight() {
@@ -88,6 +100,13 @@ public class TransportModel {
             }
         }
         throw new IllegalArgumentException("Destination not in the transport list");
+    }
+    public List<BranchModel> getBranches(){
+        List<BranchModel> branchModels=new ArrayList<>();
+        for(TransportDocumentModel transportDocumentModel:destinations){
+            branchModels.add(transportDocumentModel.getDestination());
+        }
+        return branchModels;
     }
 
     public void removeDestination(SiteModel site) {

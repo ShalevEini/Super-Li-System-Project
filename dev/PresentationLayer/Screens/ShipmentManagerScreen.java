@@ -3,11 +3,13 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import DomainLayer.Shift.ShiftBL;
+import General.GlobalContext;
 import General.LicenseType;
 import PresentationLayer.WorkerMoudle.BackendController;
 import PresentationLayer.WorkerMoudle.BranchModel;
 import PresentationLayer.TransportMoulde.*;
 import PresentationLayer.WorkerMoudle.WorkerModel;
+import Service.ServiceFactory;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -22,6 +24,8 @@ public class ShipmentManagerScreen implements Screen {
         this.backendControllerTransport = backendControllerTransport;
         this.backendController=backendController;
         this.login=login;
+//        ServiceFactory.getInstance().LoadData();
+
     }
 
     public void show() {
@@ -82,8 +86,11 @@ public class ShipmentManagerScreen implements Screen {
                 return  false;
             }
             case "5"->{
-                logout();
-                return  true;
+                 if(GlobalContext.isLogin){
+                     logout();
+                     return true;
+                 }
+                return  false;
             }
              case "6" -> {
                  AddSite();
