@@ -1,6 +1,7 @@
 package PresentationLayer.Screens;
 
 import DomainLayer.Shift.ShiftBL;
+import General.GlobalContext;
 import General.LicenseType;
 import PresentationLayer.WorkerMoudle.BackendController;
 import PresentationLayer.WorkerMoudle.ShiftModel;
@@ -32,7 +33,9 @@ public class DriverScreen implements Screen {
             System.out.println("2. View completed Shipments");
             System.out.println("3. Add inlay");
             System.out.println("4. view my shift");
-            System.out.println("5. Exit");
+            if(GlobalContext.isLogin){
+                System.out.println("5. logout");
+            }
             String menuLine = "Choose an option: ";
             String answer=scanner.nextLine();
             boolean isEnd=processSelection(answer);

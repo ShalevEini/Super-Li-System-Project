@@ -106,7 +106,9 @@ public class AuthorityScreen {
         Scanner scanner = new Scanner(System.in);
         while(!stop){
             System.out.println("which action do you want to do");
-            System.out.println("1.logout");
+            if(GlobalContext.isLogin){
+                System.out.println("1. logout");
+            }
             System.out.println("2.add inlay");
             System.out.println("3.view my shift");
             System.out.println("choose the number of the action you want to do");
@@ -163,7 +165,9 @@ public class AuthorityScreen {
         Scanner scanner = new Scanner(System.in);
         while(!stop){
             System.out.println("which action do you want to do");
-            System.out.println("1.logout");
+            if(GlobalContext.isLogin){
+                System.out.println("1. logout");
+            }
             System.out.println("2.See Workers Details");
             System.out.println("3.add inlay");
             System.out.println("4.view my shift");
@@ -238,7 +242,9 @@ public class AuthorityScreen {
         while(!stop){
             System.out.println("\nAvailable Actions:");
             System.out.println("==============================");
-            System.out.println(" 1. Logout");
+            if(GlobalContext.isLogin){
+                System.out.println("1. logout");
+            }
             System.out.println(" 2. See Worker Details");
             System.out.println(" 3. Add Worker");
             System.out.println(" 4. Remove Worker");

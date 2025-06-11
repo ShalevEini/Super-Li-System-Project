@@ -87,9 +87,10 @@ public class Worker {
 
     public void setName(String name) {
         if(isPersist){
-            this.name = name;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_NAME, id, name);
+            this.name = name;
+
         }
     }
 
@@ -99,9 +100,10 @@ public class Worker {
 
     public void setBranch(BranchBL branch) {
         if(isPersist){
-            this.branch = branch;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BRANCH_NAME, id, branch.getName());
+            this.branch = branch;
+
         }
     }
 
@@ -111,9 +113,10 @@ public class Worker {
 
     public void setBankName(String bankName) {
         if(isPersist){
-            this.bankName = bankName;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_NAME, id, bankName);
+            this.bankName = bankName;
+
         }
     }
 
@@ -123,9 +126,10 @@ public class Worker {
 
     public void setBankBranch(String bankBranch) {
         if(isPersist){
-            this.bankBranch = bankBranch;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_BRANCH,id,bankBranch);
+            this.bankBranch = bankBranch;
+
         }
     }
 
@@ -135,9 +139,10 @@ public class Worker {
 
     public void setBankNumber(String bankNumber) {
         if(isPersist){
-            this.bankNumber = bankNumber;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_BANK_NUMBER,id,bankNumber);
+            this.bankNumber = bankNumber;
+
         }
     }
 
@@ -147,9 +152,10 @@ public class Worker {
 
     public void setSalary(double salary) {
         if(isPersist){
-            this.salary = salary;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_SALARY,id,String.valueOf(salary));
+            this.salary = salary;
+
         }
     }
 
@@ -159,9 +165,10 @@ public class Worker {
 
     public void setTermsOfEmployment(String termsOfEmployment) {
         if(isPersist){
-            this.termsOfEmployment = termsOfEmployment;
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_TERMS_OF_EMPLOYMENT,id,termsOfEmployment);
+            this.termsOfEmployment = termsOfEmployment;
+
         }
     }
 
@@ -171,10 +178,13 @@ public class Worker {
 
     public void setDealStartDate(Date dealStartDate) {
         if(isPersist){
-            this.dealStartDate = dealStartDate;
+
 
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_DEAL_START_DATE, id, String.valueOf(dealStartDate.getTime()));
+            this.dealStartDate = dealStartDate;
+
         }
+
     }
 
     public List<RoleBL> getRoles() {
@@ -223,8 +233,9 @@ public class Worker {
 
     public void setFire(boolean fire) {
         if(isPersist){
-            isFire = fire;
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_IS_FIRE, id, String.valueOf(fire));
+            isFire = fire;
+
         }
 
     }
@@ -239,8 +250,8 @@ public class Worker {
     }
     public void setPassword(String password) {
         if(isPersist){
-            this.password = password;
             RepositoryImp.getInstance().updateWorkerDetail(WorkerNames.CN_DEAL_START_DATE,id,password);
+            this.password = password;
         }
 
     }
@@ -306,7 +317,6 @@ public class Worker {
     }
     public void setLicenseTypes(List<LicenseType> licenseTypes) {
 
-        this.licenseTypes=licenseTypes;
         for(LicenseType license :this.licenseTypes){
             try {
                 RepositoryImp.getInstance().addLicense(new LicenceWorkerDTO(license,id));
@@ -314,6 +324,8 @@ public class Worker {
                 throw new RuntimeException(E.getMessage());
             }
         }
+        this.licenseTypes=licenseTypes;
+
 
     }
     public List<LicenseType> getLicenseTypes() {

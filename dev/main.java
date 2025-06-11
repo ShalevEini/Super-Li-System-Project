@@ -12,7 +12,6 @@ import Ui.Views.ShipmentManagerScreens.MenuScreenShipmentManager;
 import Ui.Views.StoreManager.StoreManagerScreenMenu;
 public class main {
     public static void main(String[] args) {
-//
 
         if(args[0].equals("CLI")){
             if(args[1].equals("login")){
@@ -43,8 +42,7 @@ public class main {
         }
         if(args[0].equals("GUI")){
             if(args[1].equals("login")){
-                GlobalContext.isLogin=true;
-                LoginScreen loginScreen=new LoginScreen();
+
             }else {
                 LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
 

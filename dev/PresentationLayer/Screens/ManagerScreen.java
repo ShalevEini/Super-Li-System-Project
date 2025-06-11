@@ -56,7 +56,9 @@ public class ManagerScreen {
         System.out.println("10. Show All Branches");
         System.out.println("11. Show All Roles");
         System.out.println("12. create file with all the data");
-        System.out.println("13.logout");
+        if(GlobalContext.isLogin){
+            System.out.println("13. logout");
+        }
         System.out.print("Your choice: ");
     }
     private boolean processSelection(String selection) {

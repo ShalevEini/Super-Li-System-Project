@@ -99,7 +99,6 @@ public class TransportBL {
         if(isPersist) {
 
 
-            this.truckLicensePlate = licensePlate;
             TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
             try {
                 RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_TRUCK_LICENSE_NUMBER, truckLicensePlate);
@@ -110,6 +109,8 @@ public class TransportBL {
 
                     }
                 }
+                this.truckLicensePlate = licensePlate;
+
             } catch (Exception e) {
                 throw new RuntimeException(e.getMessage());
             }
@@ -123,7 +124,6 @@ public class TransportBL {
     }
     public  void setDriverID(String DriverID){
         if(isPersist) {
-            this.driverID = DriverID;
             TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
             try {
                 RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_DRIVER_NAME, driverID);
@@ -134,6 +134,8 @@ public class TransportBL {
 
                     }
                 }
+                this.driverID = DriverID;
+
             } catch (Exception e) {
                 throw new RuntimeException(e.getMessage());
             }

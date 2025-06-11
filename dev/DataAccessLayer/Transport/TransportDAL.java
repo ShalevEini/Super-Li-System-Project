@@ -98,7 +98,7 @@ public class TransportDAL implements  JdbcTransport{
 
         try (Connection conn = DriverManager.getConnection(_connection);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
+            System.out.println(newValue+","+dto.dateTime().toString()+","+dto.whichShift().name()+","+dto.truckLicenseNumber()+","+dto.driverName());
             pstmt.setString(1, newValue);
             pstmt.setString(2, dto.dateTime().toString());
             pstmt.setString(3, dto.whichShift().name());

@@ -47,7 +47,9 @@ public class ShipmentManagerScreen implements Screen {
         System.out.println("2. Remove Shipment");
         System.out.println("3. Add Truck");
         System.out.println("4. Remove Truck");
-        System.out.println("5. logout");
+        if(GlobalContext.isLogin){
+            System.out.println("5. logout");
+        }
         System.out.println("6. Add Site");
         System.out.println("7. Remove Site");
         System.out.println("8. Add Item");
