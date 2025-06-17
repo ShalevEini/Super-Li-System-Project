@@ -7,8 +7,11 @@
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/Test" isTestSource="true" />
     </content>
+
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
+
+    <!-- JUnit 4 -->
     <orderEntry type="module-library" scope="TEST">
       <library name="JUnit4">
         <CLASSES>
@@ -19,6 +22,8 @@
         <SOURCES />
       </library>
     </orderEntry>
+
+    <!-- JUnit 5 -->
     <orderEntry type="module-library" scope="TEST">
       <library name="JUnit5.8.1">
         <CLASSES>
@@ -35,6 +40,8 @@
         <SOURCES />
       </library>
     </orderEntry>
+
+    <!-- SQLite JDBC -->
     <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
@@ -44,6 +51,8 @@
         <SOURCES />
       </library>
     </orderEntry>
+
+    <!-- SLF4J -->
     <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
@@ -62,5 +71,9 @@
         <SOURCES />
       </library>
     </orderEntry>
+
+    <!-- Other project libraries -->
+    <orderEntry type="library" name="jcalendar-1.4" level="project" />
+    <orderEntry type="library" name="itextpdf-5.5.13.2" level="project" />
   </component>
 </module>

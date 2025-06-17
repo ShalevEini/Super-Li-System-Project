@@ -1,34 +1,67 @@
-import BuisnessLayer.Suppliers.ItemFacade;
-import BuisnessLayer.Suppliers.OrderFacade;
-import BuisnessLayer.Suppliers.SupplierFacade;
-import presentationLayer.Inventory.InventoryMenu;
-import presentationLayer.Suppliers.Role;
-import presentationLayer.Suppliers.SupplierMenu;
 
-import java.sql.SQLException;
-import java.util.Scanner;
-
+import General.GlobalContext;
+import PresentationLayer.Screens.AuthorityScreen;
+import PresentationLayer.Screens.ManagerScreen;
+import PresentationLayer.Screens.ShipmentManagerScreen;
+import PresentationLayer.TransportMoulde.BackendControllerTransport;
+import PresentationLayer.WorkerMoudle.BackendController;
+import Ui.ViewModel.LoginScreenViewModel;
+import Ui.Views.HRScreens.MenuScreenHR;
+import Ui.Views.LoginScreen;
+import Ui.Views.ShipmentManagerScreens.MenuScreenShipmentManager;
+import Ui.Views.StoreManager.StoreManagerScreenMenu;
 public class main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        boolean exitProgram = false;
 
-        while (!exitProgram) {
-            System.out.println("\n===== System Selector =====");
-            System.out.println("Welcome! Choose system:");
-            System.out.println("1. Suppliers Management System");
-            System.out.println("2. Inventory Management System");
-            System.out.println("3. Exit Program");
+        if(args[0].equals("CLI")){
+            if(args[1].equals("login")){
 
-            String input = scanner.nextLine().trim();
+                AuthorityScreen authorityScreen=new AuthorityScreen();
+                GlobalContext.isLogin = true;  // או false לפי ההרשאה
 
-            switch (input) {
-                case "1" -> new SupplierMenu().start();
-                case "2" -> new InventoryMenu().start();
-                case "3" -> exitProgram = true;
-                default  -> System.out.println("Invalid option, try again.");
+                authorityScreen.LoginScreen();
             }
+            LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
+
+            if(args[1].equals("HRManager")){
+                loginScreenViewModel.Login("1","1");
+                AuthorityScreen screen=new AuthorityScreen();
+                screen.HRScreen();
+            }
+            if(args[1].equals("LogisticsManager")){
+                loginScreenViewModel.Login("0","0");
+                ShipmentManagerScreen screen=new ShipmentManagerScreen(BackendControllerTransport.getInstance(),BackendController.getInstance(),"0");
+                screen.show();
+            }
+            if(args[1].equals("StoreManager")){
+                loginScreenViewModel.Login("1","1");
+                ManagerScreen screen=new ManagerScreen();
+                screen.show();
+            }
+
         }
-        System.out.println("Goodbye!");
+        if(args[0].equals("GUI")){
+            if(args[1].equals("login")){
+
+            }else {
+                LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
+
+                if(args[1].equals("HRManager")){
+                    loginScreenViewModel.Login("1","1");
+                    new MenuScreenHR("1");
+                }
+                if(args[1].equals("LogisticsManager")){
+                    loginScreenViewModel.Login("0","0");
+                    new Ui.Views.ShipmentManagerScreens.MenuScreenShipmentManager("0");
+                }
+                if(args[1].equals("StoreManager")){
+                    loginScreenViewModel.Login("1","1");
+                    new StoreManagerScreenMenu("1");
+                }
+            }
+
+        }
+//        LoginScreen loginScreen= new LoginScreen();
+
     }
 }
