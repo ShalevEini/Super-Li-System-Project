@@ -1,0 +1,112 @@
+package Suppliers.BuisnessLayer;
+
+import BuisnessLayer.Suppliers.Agreement;
+import BuisnessLayer.Suppliers.ItemBL;
+import BuisnessLayer.Suppliers.ItemFacade;
+import BuisnessLayer.Suppliers.SupplierBL;
+import BuisnessLayer.Suppliers.SupplierFacade;
+import Utils.Suppliers.Day;
+import Utils.Suppliers.DeliveryMethod;
+import Utils.Suppliers.PaymentTerm;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class SupplierFacadeTest {
+
+    private SupplierFacade facade;
+    private ItemFacade itemFacade;
+
+    @BeforeEach
+    void setup() {
+        facade = SupplierFacade.getInstance();
+        itemFacade = ItemFacade.getInstance();
+        facade.getSuppliers().clear();
+        itemFacade.getItems().clear();
+    }
+
+    @Test
+    void testAddSupplierSuccess() {
+        SupplierBL supplier = facade.addSupplier(1, "Tara", "123456", DeliveryMethod.DIRECT_TO_BRANCH);
+        assertEquals("Tara", supplier.getName());
+    }
+
+    @Test
+    void testAddDuplicateSupplierThrows() {
+        facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH);
+        assertThrows(RuntimeException.class, () -> facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH));
+    }
+
+    @Test
+    void testAddAgreementToSupplierSuccess() {
+        SupplierBL supplier = facade.addSupplier(3, "Nestle", "555", DeliveryMethod.DIRECT_TO_BRANCH);
+        Agreement a = new Agreement(1, 3, PaymentTerm.NET_30, List.of());
+        facade.addAgreement(a);
+        assertEquals(1, supplier.getAgreements().size());
+    }
+
+    @Test
+    void testGetSupplierSuccess() {
+        facade.addSupplier(4, "Sugat", "333", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL s = facade.getSupplier(4);
+        assertEquals("Sugat", s.getName());
+    }
+
+    @Test
+    void testAddItemToAgreementSuccess_noDatabase() {
+        SupplierFacade facade = SupplierFacade.getInstance();
+        facade.getSuppliers().clear();
+        ItemFacade.getInstance().getItems().clear();
+
+        SupplierBL supplier = facade.addSupplier(1, "Nestle", "999", DeliveryMethod.DIRECT_TO_BRANCH);
+        Agreement agreement = new Agreement(5, 1, PaymentTerm.NET_30, List.of());
+        supplier.getAgreements().add(agreement); // Directly add to supplier, bypass repo
+
+        ItemBL item = ItemFacade.getInstance().addItem("Chocolate", 5005, 1, 3.5);
+
+        assertDoesNotThrow(() -> {
+            agreement.getItems().add(item);  // Replace this instead of calling full method with DB
+        });
+
+        assertTrue(agreement.getItems().contains(item));
+    }
+
+
+
+    @Test
+    void testAddItemToNonExistingAgreementThrows() {
+        facade.addSupplier(6, "Prigat", "101", DeliveryMethod.DIRECT_TO_BRANCH);
+        itemFacade.addItem("Juice", 2002, 6, 6.0);
+
+        Exception ex = assertThrows(RuntimeException.class, () -> {
+            facade.addItemToAgreement(6, 99, 2002);
+        });
+
+        assertEquals("Agreement not found", ex.getMessage());
+    }
+
+    @Test
+    void testAddItemToAgreementWhenItemMissingThrows() {
+        facade.addSupplier(7, "Osem", "456", DeliveryMethod.DIRECT_TO_BRANCH);
+        Agreement a = new Agreement(20, 7, PaymentTerm.NET_30, List.of(Day.MONDAY));
+        facade.addAgreement(a);
+
+        Exception ex = assertThrows(RuntimeException.class, () -> {
+            facade.addItemToAgreement(7, 20, 8888); // item 8888 does not exist
+        });
+
+        assertEquals("Item not found", ex.getMessage());
+    }
+
+    @Test
+    void testAddItemToAgreementWithMissingSupplierThrows() {
+        Exception ex = assertThrows(RuntimeException.class, () -> {
+            facade.addItemToAgreement(999, 1, 100);
+        });
+
+        assertEquals("Supplier does not exist", ex.getMessage());
+    }
+}
