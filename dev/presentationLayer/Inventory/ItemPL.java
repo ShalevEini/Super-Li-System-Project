@@ -1,4 +1,4 @@
-package presentationLayer.Inventory;
+package PresentationLayer.Inventory;
 
 import BuisnessLayer.Inventory.ItemBL;
 import ServiceLayer.Inventory.ItemSL;

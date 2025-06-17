@@ -1,4 +1,4 @@
-package presentationLayer.Inventory;
+package PresentationLayer.Inventory;
 
 import java.util.Date;
 import java.util.List;
@@ -6,7 +6,11 @@ import java.util.Map;
 import java.util.Scanner;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import PresentationLayer.Inventory.*;
 
+import PresentationLayer.Inventory.*;
+
+import PresentationLayer.Inventory.*;
 public class InventoryMenu {
     private final CategoryController categoryController;
     private final ItemController itemController;

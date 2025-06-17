@@ -1,4 +1,4 @@
-package presentationLayer.Suppliers;
+package PresentationLayer.Suppliers;
 
 import Utils.Suppliers.Day;
 import Utils.Suppliers.PaymentTerm;

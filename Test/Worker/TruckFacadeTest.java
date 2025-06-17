@@ -1,5 +1,7 @@
-package DomainLayer.Truck;
+package Worker;
 
+import DomainLayer.Truck.TruckBL;
+import DomainLayer.Truck.TruckFacade;
 import General.LicenseType;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;

@@ -1,5 +1,7 @@
-package DomainLayer.Shift;
+package Worker;
 
+import DomainLayer.Shift.ShiftBL;
+import DomainLayer.Shift.ShiftFacade;
 import DomainLayer.Worker.Worker;
 import DomainLayer.Worker.WorkerFacade;
 import DomainLayer.Branch.BranchBL;

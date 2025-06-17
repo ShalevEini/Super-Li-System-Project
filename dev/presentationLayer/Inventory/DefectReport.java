@@ -1,4 +1,4 @@
-package presentationLayer.Inventory;
+package PresentationLayer.Inventory;
 
 import java.util.Date;
 import java.util.List;

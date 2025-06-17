@@ -1,4 +1,4 @@
-package DomainLayer.Worker;
+package Worker;
 
 
 
@@ -7,6 +7,9 @@ import java.util.List;
 
 import DomainLayer.Branch.BranchFacade;
 import DomainLayer.Role.RoleFacade;
+import DomainLayer.Worker.Authority;
+import DomainLayer.Worker.Worker;
+import DomainLayer.Worker.WorkerFacade;
 import General.LicenseType;
 import org.junit.jupiter.api.*;
 

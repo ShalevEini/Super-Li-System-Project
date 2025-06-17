@@ -1,8 +1,10 @@
 
 import General.GlobalContext;
+import PresentationLayer.Inventory.InventoryMenu;
 import PresentationLayer.Screens.AuthorityScreen;
 import PresentationLayer.Screens.ManagerScreen;
 import PresentationLayer.Screens.ShipmentManagerScreen;
+import PresentationLayer.Suppliers.SupplierMenu;
 import PresentationLayer.TransportMoulde.BackendControllerTransport;
 import PresentationLayer.WorkerMoudle.BackendController;
 import Ui.ViewModel.LoginScreenViewModel;
@@ -38,10 +40,18 @@ public class main {
                 ManagerScreen screen=new ManagerScreen();
                 screen.show();
             }
+            if(args[1].equals("Supplier")){
+                new SupplierMenu().start();
+            }
+            if(args[1].equals("StoreKeeper")){
+                new InventoryMenu().start();
+            }
 
         }
         if(args[0].equals("GUI")){
             if(args[1].equals("login")){
+                GlobalContext.isLogin = true;  // או false לפי ההרשאה
+                new LoginScreen();
 
             }else {
                 LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();

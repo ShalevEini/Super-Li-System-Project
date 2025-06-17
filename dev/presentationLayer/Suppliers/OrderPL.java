@@ -1,4 +1,4 @@
-package presentationLayer.Suppliers;
+package PresentationLayer.Suppliers;
 
 import BuisnessLayer.Suppliers.SupplierContact;
 import ServiceLayer.Suppliers.ItemSL;

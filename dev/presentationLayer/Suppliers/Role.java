@@ -1,4 +1,4 @@
-package presentationLayer.Suppliers;
+package PresentationLayer.Suppliers;
 
 public enum Role {
     OrderManager,
