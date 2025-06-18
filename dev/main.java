@@ -12,8 +12,11 @@ import Ui.Views.HRScreens.MenuScreenHR;
 import Ui.Views.LoginScreen;
 import Ui.Views.ShipmentManagerScreens.MenuScreenShipmentManager;
 import Ui.Views.StoreManager.StoreManagerScreenMenu;
+import Ui.Views.Supplier.SupplierMenuView;
+
 public class main {
     public static void main(String[] args) {
+        new SupplierMenuView();
 
         if(args[0].equals("CLI")){
             if(args[1].equals("login")){
@@ -67,6 +70,9 @@ public class main {
                 if(args[1].equals("StoreManager")){
                     loginScreenViewModel.Login("1","1");
                     new StoreManagerScreenMenu("1");
+                }
+                if(args[1].equals("Supplier")){
+                    new SupplierMenuView();
                 }
             }
 

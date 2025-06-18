@@ -30,19 +30,19 @@ class SupplierFacadeTest {
 
     @Test
     void testAddSupplierSuccess() {
-        SupplierBL supplier = facade.addSupplier(1, "Tara", "123456", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = facade.addSupplier(1, "Tara", "123456", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
         assertEquals("Tara", supplier.getName());
     }
 
     @Test
     void testAddDuplicateSupplierThrows() {
-        facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH);
-        assertThrows(RuntimeException.class, () -> facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH));
+        facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH,"2","2");
+        assertThrows(RuntimeException.class, () -> facade.addSupplier(2, "Telma", "888", DeliveryMethod.DIRECT_TO_BRANCH,"2","2"));
     }
 
     @Test
     void testAddAgreementToSupplierSuccess() {
-        SupplierBL supplier = facade.addSupplier(3, "Nestle", "555", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = facade.addSupplier(3, "Nestle", "555", DeliveryMethod.DIRECT_TO_BRANCH,"3","3");
         Agreement a = new Agreement(1, 3, PaymentTerm.NET_30, List.of());
         facade.addAgreement(a);
         assertEquals(1, supplier.getAgreements().size());
@@ -50,7 +50,7 @@ class SupplierFacadeTest {
 
     @Test
     void testGetSupplierSuccess() {
-        facade.addSupplier(4, "Sugat", "333", DeliveryMethod.DIRECT_TO_BRANCH);
+        facade.addSupplier(4, "Sugat", "333", DeliveryMethod.DIRECT_TO_BRANCH,"4","4");
         SupplierBL s = facade.getSupplier(4);
         assertEquals("Sugat", s.getName());
     }
@@ -61,7 +61,7 @@ class SupplierFacadeTest {
         facade.getSuppliers().clear();
         ItemFacade.getInstance().getItems().clear();
 
-        SupplierBL supplier = facade.addSupplier(1, "Nestle", "999", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = facade.addSupplier(1, "Nestle", "999", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
         Agreement agreement = new Agreement(5, 1, PaymentTerm.NET_30, List.of());
         supplier.getAgreements().add(agreement); // Directly add to supplier, bypass repo
 
@@ -78,7 +78,7 @@ class SupplierFacadeTest {
 
     @Test
     void testAddItemToNonExistingAgreementThrows() {
-        facade.addSupplier(6, "Prigat", "101", DeliveryMethod.DIRECT_TO_BRANCH);
+        facade.addSupplier(6, "Prigat", "101", DeliveryMethod.DIRECT_TO_BRANCH,"6","6");
         itemFacade.addItem("Juice", 2002, 6, 6.0);
 
         Exception ex = assertThrows(RuntimeException.class, () -> {
@@ -90,7 +90,7 @@ class SupplierFacadeTest {
 
     @Test
     void testAddItemToAgreementWhenItemMissingThrows() {
-        facade.addSupplier(7, "Osem", "456", DeliveryMethod.DIRECT_TO_BRANCH);
+        facade.addSupplier(7, "Osem", "456", DeliveryMethod.DIRECT_TO_BRANCH,"7","7");
         Agreement a = new Agreement(20, 7, PaymentTerm.NET_30, List.of(Day.MONDAY));
         facade.addAgreement(a);
 

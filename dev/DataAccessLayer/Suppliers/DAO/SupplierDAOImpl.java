@@ -17,28 +17,30 @@ public class SupplierDAOImpl implements SupplierDAO {
     @Override
     public SupplierDTO save(SupplierDTO s) throws SQLException {
         String upd = """
-        UPDATE suppliers
-           SET name = ?, bank_account = ?, delivery_method = ?
-         WHERE id  = ?
-        """;
-        try (PreparedStatement ps = conn.prepareStatement(upd)) {
-            ps.setString(1, s.name());
-            ps.setString(2, s.bankAccount());
-            ps.setString(3, s.deliveryMethod().name());
-            ps.setInt   (4, s.id());
-            int affected = ps.executeUpdate();
-            if (affected > 0) return s;
-        }
+//        UPDATE suppliers
+//           SET name = ?, bank_account = ?, delivery_method = ?
+//         WHERE id  = ?
+//        """;
+//        try (PreparedStatement ps = conn.prepareStatement(upd)) {
+//            ps.setString(1, s.name());
+//            ps.setString(2, s.bankAccount());
+//            ps.setString(3, s.deliveryMethod().name());
+//            ps.setInt   (4, s.id());
+//            int affected = ps.executeUpdate();
+//            if (affected > 0) return s;
+//        }
 
         String ins = """
-        INSERT INTO suppliers(id, name, bank_account, delivery_method)
-        VALUES(?,?,?,?)
+        INSERT INTO suppliers(id, name, bank_account, delivery_method,phone,email)
+        VALUES(?,?,?,?,?,?)
         """;
         try (PreparedStatement ps = conn.prepareStatement(ins)) {
             ps.setInt   (1, s.id());
             ps.setString(2, s.name());
             ps.setString(3, s.bankAccount());
             ps.setString(4, s.deliveryMethod().name());
+            ps.setString(5,s.phone());
+            ps.setString(6,s.email());
             ps.executeUpdate();
             return s;
         }
@@ -118,7 +120,8 @@ public class SupplierDAOImpl implements SupplierDAO {
                 rs.getInt   ("id"),
                 rs.getString("name"),
                 rs.getString("bank_account"),
-                DeliveryMethod.valueOf(rs.getString("delivery_method"))
+                DeliveryMethod.valueOf(rs.getString("delivery_method")
+                ), rs.getString("phone"), rs.getString("email")
         );
     }
 }

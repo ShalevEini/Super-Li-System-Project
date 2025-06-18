@@ -10,21 +10,24 @@ public class SupplierBL {
     private final int id;
     private String name;
     private String bankAccount;
-    private List<SupplierContact> contacts;
+//    private List<SupplierContact> contacts;
     private List<Agreement> agreements;
     private DeliveryMethod deliveryMethod;
-
-    public SupplierBL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
+    private String email;
+    private String phone;
+    public SupplierBL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod, String email, String phone) {
         this.id = id;
         this.name = name;
         this.bankAccount = bankAccount;
-        this.contacts = new ArrayList<>();
+//        this.contacts = new ArrayList<>();
         this.agreements = new ArrayList<>();
         this.deliveryMethod = deliveryMethod;
+        this.email=email;
+        this.phone=phone;
     }
 
     public void addContact(SupplierContact contact) {
-        contacts.add(contact);
+
     }
 
     public void addAgreement(Agreement agreement) {
@@ -37,9 +40,15 @@ public class SupplierBL {
 
     public String getBankAccount() { return bankAccount; }
 
-    public List<SupplierContact> getContacts() { return contacts; }
+//    public List<SupplierContact> getContacts() { return contacts; }
 
     public DeliveryMethod getDeliveryMethod() { return deliveryMethod; }
+    public String getEmail(){
+        return  email;
+    }
+    public String getPhone(){
+        return  phone;
+    }
 
     public void setDeliveryMethod(DeliveryMethod deliveryMethod) { this.deliveryMethod = deliveryMethod; }
 
@@ -51,11 +60,22 @@ public class SupplierBL {
         }
         return null;
     }
+    public boolean getAgreement(int id){
+        System.out.println(id);
+        System.out.println(agreements.size());
+        for (Agreement agreement : agreements) {
+            System.out.println(agreement.getAgreementId());
+            if (agreement.getAgreementId() == id) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public List<Agreement> getAgreements() { return agreements; }
 
     public SupplierDTO toDTO() {
-        return new SupplierDTO(id, name, bankAccount, deliveryMethod);
+        return new SupplierDTO(id, name, bankAccount, deliveryMethod,phone,email);
     }
 
     public SupplierBL(SupplierDTO d) {
@@ -63,7 +83,8 @@ public class SupplierBL {
         this.name           = d.name();
         this.bankAccount    = d.bankAccount();
         this.deliveryMethod = d.deliveryMethod();
-        this.contacts        = new ArrayList<>();
         this.agreements      = new ArrayList<>();
+        this.phone=d.phone();
+        this.email=d.email();
     }
 }

@@ -15,4 +15,6 @@ public interface OrderDAO {
     void addItem(OrderItemDTO item) throws SQLException;
     List<OrderItemDTO> findItems(int orderId) throws SQLException;
     void deleteItems(int orderId) throws SQLException;
+    OrderDTO Update(OrderDTO o) throws SQLException;
+
 }

@@ -21,11 +21,7 @@ public class OrderDAOImpl implements OrderDAO {
     public OrderDAOImpl(Connection conn) {
         this.conn = conn;
     }
-
-    @Override
-    public OrderDTO save(OrderDTO o) throws SQLException {
-
-        /* ---------- UPDATE (try first) -------------------------------- */
+    public OrderDTO Update(OrderDTO o) throws SQLException {
         final String upd = """
         UPDATE orders
            SET supplier_name          = ? ,
@@ -59,6 +55,45 @@ public class OrderDAOImpl implements OrderDAO {
             if (ps.executeUpdate() > 0)            // row existed → update succeeded
                 return o;
         }
+        return o;
+    }
+    @Override
+    public OrderDTO save(OrderDTO o) throws SQLException {
+
+        /* ---------- UPDATE (try first) -------------------------------- */
+//        final String upd = """
+//        UPDATE orders
+//           SET supplier_name          = ? ,
+//               contact_name           = ? ,
+//               contact_email          = ? ,
+//               contact_phone          = ? ,
+//               expected_delivery_date = ? ,
+//               delivery_method        = ? ,
+//               status                 = ? ,
+//               total_cost             = ?
+//         WHERE order_id = ?
+//        """;
+//        try (PreparedStatement ps = conn.prepareStatement(upd)) {
+//            ps.setString(1,  o.supplierName());
+//            ps.setString(2,  o.contact().name());
+//            ps.setString(3,  o.contact().email());
+//            ps.setString(4,  o.contact().phone());
+//
+//            if (o.expectedDeliveryDate() == null)
+//                ps.setNull(5, Types.BIGINT);
+//            else
+//                ps.setDate(5, java.sql.Date.valueOf(o.expectedDeliveryDate()));
+//
+//            //ps.setLong(5, o.expectedDeliveryDate().getTime());   // millis-since-epoch
+//
+//            ps.setString(6, o.deliveryMethod().name());
+//            ps.setString(7, o.status().name());
+//            ps.setDouble(8, o.totalCost());
+//            ps.setInt   (9, o.id());
+//
+//            if (ps.executeUpdate() > 0)            // row existed → update succeeded
+//                return o;
+//        }
 
         /* ---------- INSERT (row does not exist) ----------------------- */
         final String ins = """
@@ -112,9 +147,15 @@ public class OrderDAOImpl implements OrderDAO {
         String sql = "SELECT * FROM orders WHERE supplier_id = ?";
         List<OrderDTO> list = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            System.out.println(supplierId);
+
             ps.setInt(1, supplierId);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) list.add(map(rs));
+                while (rs.next()) {
+                    System.out.println(supplierId);
+
+                    list.add(map(rs));
+                }
             }
         }
         return list;
@@ -133,8 +174,8 @@ public class OrderDAOImpl implements OrderDAO {
     @Override
     public void addItem(OrderItemDTO it) throws SQLException {
         String sql = """
-        INSERT INTO order_items(order_id,supplier_id,supplier_catalog_number,quantity,price)
-        VALUES(?,?,?,?,?)
+        INSERT INTO order_items(order_id,supplier_id,supplier_catalog_number,quantity,price,date)
+        VALUES(?,?,?,?,?,?)
         """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt   (1, it.orderId());
@@ -142,6 +183,10 @@ public class OrderDAOImpl implements OrderDAO {
             ps.setInt   (3, it.catalogNumber());
             ps.setInt   (4, it.quantity());
             ps.setDouble(5, it.price());
+            ps.setLong(6, it.orderDate().atStartOfDay(java.time.ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli());
+
             ps.executeUpdate();
         }
     }
@@ -154,12 +199,18 @@ public class OrderDAOImpl implements OrderDAO {
             ps.setInt(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    long orderMillis = rs.getLong("date");
+                    LocalDate orderDate = Instant.ofEpochMilli(orderMillis)
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate();
                     list.add(new OrderItemDTO(
                             rs.getInt("order_id"),
                             rs.getInt("supplier_id"),
                             rs.getInt("supplier_catalog_number"),
                             rs.getInt("quantity"),
-                            rs.getDouble("price")));
+                            rs.getDouble("price"),orderDate)
+
+                    );
                 }
             }
         }
@@ -177,6 +228,7 @@ public class OrderDAOImpl implements OrderDAO {
 
     private OrderDTO map(ResultSet rs) throws SQLException {
         // Convert order_date from millis to LocalDate
+        System.out.println("here");
         long orderMillis = rs.getLong("order_date");
         LocalDate orderDate = Instant.ofEpochMilli(orderMillis)
                 .atZone(ZoneId.systemDefault())

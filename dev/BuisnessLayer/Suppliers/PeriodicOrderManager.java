@@ -39,9 +39,9 @@ public class PeriodicOrderManager {
 
 
     private boolean createOrder(LocalDate today, SupplierBL supplier, Agreement ag) {
-        SupplierContact contact = supplier.getContacts().isEmpty()
-                ? new SupplierContact("Auto-Contact", "auto@" + supplier.getName().toLowerCase() + ".com", "000-0000")
-                : supplier.getContacts().get(0);
+//        SupplierContact contact = supplier.getContacts().isEmpty()
+//                ? new SupplierContact("Auto-Contact", "auto@" + supplier.getName().toLowerCase() + ".com", "000-0000")
+//                : supplier.getContacts().get(0);
 
         try {
             int orderId = nextId.nextInt();
@@ -49,10 +49,6 @@ public class PeriodicOrderManager {
             OrderBL order = orderFacade.createOrder(
                     orderId,
                     supplier.getId(),
-                    supplier.getName(),
-                    contact.getFullName(),
-                    contact.getPhoneNumber(),
-                    contact.getEmail(),
                     today,
                     supplier.getDeliveryMethod());
 
@@ -74,7 +70,7 @@ public class PeriodicOrderManager {
                 }
 
             }
-            orderFacade.updateTotalCost(orderId);
+            orderFacade.updateTotalCost(orderId,supplier.getId());
             System.out.printf("Periodic order #%d created for supplier %s (agreement %d)%n",
                     orderId, supplier.getName(), ag.getAgreementId());
             return true;

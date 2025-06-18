@@ -10,9 +10,9 @@ public class SupplierService {
         this.supplierFacade = supplierFacade;
     }
 
-    public Response<SupplierSL> addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod){
+    public Response<SupplierSL> addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod,String phone,String email){
         try {
-            BuisnessLayer.Suppliers.SupplierBL supplierBL = supplierFacade.addSupplier(id, name, bankAccount, deliveryMethod);
+            BuisnessLayer.Suppliers.SupplierBL supplierBL = supplierFacade.addSupplier(id, name, bankAccount, deliveryMethod,phone,email);
             return new Response<>(new SupplierSL(supplierBL));
         }
         catch (Exception e) {
@@ -40,18 +40,7 @@ public class SupplierService {
         }
     }
 
-    public Response<Void> addContactToSupplier(int supplierId, BuisnessLayer.Suppliers.SupplierContact contact) {
-        try {
-            SupplierBL supplier = supplierFacade.getSupplier(supplierId);
-            if (supplier != null) {
-                supplier.addContact(contact);
-            }
-            return new Response<>((Void) null);
-        }
-        catch (Exception e) {
-            return new Response<>("Failed to add contact: " + e.getMessage());
-        }
-    }
+
 
     public Response<Void> addAgreement(BuisnessLayer.Suppliers.Agreement agreement){
         try {
@@ -59,7 +48,8 @@ public class SupplierService {
             return new Response<>((Void) null);
         }
         catch (Exception e) {
-            return new Response<>("Failed to add agreement: " + e.getMessage());
+            throw new RuntimeException("Failed to add agreement: " + e.getMessage()) ;
+
         }
     }
 
@@ -68,7 +58,9 @@ public class SupplierService {
             supplierFacade.addItemToAgreement(supplierId, agreementId, catalogNumber);
             return new Response<>((Void) null);
         } catch (Exception e) {
-            return new Response<>("Failed to add item to agreement: " + e.getMessage());
+            System.out.println(e.getMessage());
+            throw new RuntimeException("Failed to add item to agreement: " + e.getMessage()) ;
+
         }
     }
 

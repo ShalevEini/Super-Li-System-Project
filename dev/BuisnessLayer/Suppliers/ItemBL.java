@@ -90,4 +90,25 @@ public class ItemBL {
         this.price           = d.price();
         this.discountPerUnits = new HashMap<>();
     }
+    @Override
+    public String toString() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Item: ").append(itemName).append("\n");
+        builder.append("  Supplier ID: ").append(supplierId).append("\n");
+        builder.append("  Supplier Catalog Number: ").append(supplierCatalogNumber).append("\n");
+        builder.append("  Price: ").append(String.format("%.2f", price)).append("\n");
+
+        if (discountPerUnits.isEmpty()) {
+            builder.append("  Discounts: None\n");
+        } else {
+            builder.append("  Discounts:\n");
+            for (Map.Entry<Integer, Double> entry : discountPerUnits.entrySet()) {
+                builder.append("    - ").append(entry.getKey())
+                        .append(" units: ").append((int)(entry.getValue() * 100)).append("% off\n");
+            }
+        }
+
+        return builder.toString();
+    }
+
 }

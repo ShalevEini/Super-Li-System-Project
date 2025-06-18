@@ -9,11 +9,12 @@ import Utils.Suppliers.DeliveryMethod;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Supplier;
 
 public class OrderFacade {
     private final Repository repo;
     private static OrderFacade instance;
-    private final Map<Integer, OrderBL> orders = new HashMap<>(); //orderId, orderBL
+    private final Map<Integer,Map<Integer, OrderBL>> orders = new HashMap<>(); //orderId, orderBL
 
     private OrderFacade() {
         try {
@@ -31,20 +32,23 @@ public class OrderFacade {
         return instance;
     }
 
-    public OrderBL createOrder(int orderId, int supplierId, String supplierName,
-                               String contactName, String contactPhone, String contactEmail,
+    public OrderBL createOrder(int orderId, int supplierId,
                                LocalDate orderDate, DeliveryMethod deliveryMethod) {
         if (orders.containsKey(orderId))
             throw new RuntimeException("Order already exists");
-        OrderBL order = new OrderBL(orderId, supplierId, supplierName,
-                contactName, contactPhone, contactEmail, orderDate, deliveryMethod);
-        orders.put(orderId, order);
+        SupplierBL supplier = SupplierFacade.getInstance().getSupplier(supplierId);
+
+        OrderBL order = new OrderBL(orderId, supplierId, supplier.getName(),
+                supplier.getName(), supplier.getPhone(), supplier.getEmail(), orderDate, deliveryMethod);
+        Map<Integer,OrderBL> orderBLMap=new HashMap<>();
+        orderBLMap.put(orderId,order);
+        orders.put(supplierId, orderBLMap);
         repo.saveOrder(order.toDTO());          // ← DB
         return order;
     }
 
     public void addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
-        OrderBL order = getOrder(orderId);
+        OrderBL order = getOrder(orderId,supplierId);
         ItemBL item = ItemFacade.getInstance().getItem(supplierId, catalogNumber);
         Map<Integer, List<ItemBL>> allItems = ItemFacade.getInstance().getItems();
         ItemBL cheapestItem = item;
@@ -67,7 +71,7 @@ public class OrderFacade {
                     supplierId,
                     catalogNumber,
                     quantity,
-                    item.getPrice()));
+                    item.getPrice(),order.getOrderDate()));
         }
 
         else {
@@ -78,51 +82,52 @@ public class OrderFacade {
                     supplierId,
                     catalogNumber,
                     quantity,
-                    cheapestItem.getPrice()));
+                    cheapestItem.getPrice(),order.getOrderDate()));
         }
-        updateTotalCost(orderId);   // persist total_cost
+        updateTotalCost(orderId,supplierId);   // persist total_cost
     }
 
 
-    public OrderBL markOrderAsDelivered(int orderId, LocalDate deliveryDate) {
-        OrderBL order = getOrder(orderId);
+    public OrderBL markOrderAsDelivered(int orderId, LocalDate deliveryDate,int supplier) {
+        OrderBL order = getOrder(orderId,supplier);
         order.markAsDelivered(deliveryDate);
-        repo.saveOrder(order.toDTO());          // save status + expected date
+        repo.Update(order.toDTO());          // save status + expected date
         return order;
     }
 
 
-    public OrderBL getOrder(int orderId) {
-        if (!orders.containsKey(orderId))
+    public OrderBL getOrder(int orderId,int supplier) {
+        if (!orders.containsKey(supplier))
             throw new RuntimeException("Order does not exists");
-        return orders.get(orderId);
+        return orders.get(supplier).get(orderId);
     }
 
-    public Map<Integer, OrderBL> getOrders() {
-        return orders;
-    }
+
 
     public Collection<OrderBL> getAllOrders() {
         if (orders.isEmpty())
             throw new RuntimeException("No available orders");
-        return orders.values();
+
+        return orders.values().stream()
+                .flatMap(map -> map.values().stream()) // שולף את ה-OrderBL מכל מפה פנימית
+                .toList(); // או collect(Collectors.toList()) בגרסאות ישנות
     }
 
-    public OrderBL updateTotalCost(int orderId) {
-        OrderBL order = getOrder(orderId);
+    public OrderBL updateTotalCost(int orderId,int supplier) {
+        OrderBL order = getOrder(orderId,supplier);
         double cost = order.getItems().entrySet().stream()
                 .mapToDouble(e -> e.getKey().calculateCost(e.getValue()))
                 .sum();
         order.setTotalCost(cost);
-        repo.saveOrder(order.toDTO());          // persist total_cost
+        repo.Update(order.toDTO());          // persist total_cost
         return order;
     }
 
     public void refreshOrders(int supplierId, int catalogNumber){
-        for (OrderBL order : orders.values()) {
+        for (OrderBL order : orders.get(supplierId).values()) {
             for (ItemBL item : order.getItems().keySet()) {
                 if (item.getSupplierId() == supplierId && item.getSupplierCatalogNumber() == catalogNumber) {
-                    updateTotalCost(order.getOrderId());
+                    updateTotalCost(order.getOrderId(),supplierId);
                     break;
                 }
             }
@@ -131,15 +136,20 @@ public class OrderFacade {
 
 
     public void loadData() {
+        System.out.println("dreg");
         for (SupplierDTO s : repo.getAllSuppliers()) {
             for (OrderDTO oDto : repo.getOrdersBySupplier(s.id())) {
                 OrderBL bl = new OrderBL(oDto);
+                System.out.println("after");
+
                 for (OrderItemDTO it : repo.getOrderItems(oDto.id())) {
                     ItemBL item = ItemFacade.getInstance()
                             .getItem(oDto.supplierId(), it.catalogNumber());
                     bl.getItems().put(item, it.quantity());
                 }
-                orders.put(bl.getOrderId(), bl);
+                Map<Integer,OrderBL> orderBLMap=new HashMap<>();
+                orderBLMap.put(bl.getOrderId(), bl);
+                orders.put(s.id(), orderBLMap);
             }
         }
     }

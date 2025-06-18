@@ -94,7 +94,8 @@ public class SupplierMenu {
             System.out.println("3. View Supplier");
             System.out.println("4. Add Agreement");
             System.out.println("5. Add Item To Agreement");
-            System.out.println("6. Back to Main Menu");
+            System.out.println("7. Add Item To Agreement");
+            System.out.println("8. Back to Main Menu");
 
             String action = scanner.nextLine();
 
@@ -104,7 +105,9 @@ public class SupplierMenu {
                     String name = readString("Enter name:", scanner);
                     String bank = readString("Enter bank account:", scanner);
                     DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH;
-                    var response = controller.addSupplier(id, name, bank, method);
+                    String phone = readString("Enter phone:", scanner);
+                    String email = readString("Enter email account:", scanner);
+                    var response = controller.addSupplier(id, name, bank, method,phone,email);
                     printResponse(response, "Supplier added.");
                 }
                 case "2" -> {
@@ -118,7 +121,7 @@ public class SupplierMenu {
                     if (response.getErrorMessage() != null) {
                         System.out.println(response.getErrorMessage());
                     } else {
-                        System.out.println(response.getData());
+                        System.out.println(response.getData().SupplierDetails());
                     }
                 }
                 case "4" -> {
@@ -174,8 +177,16 @@ public class SupplierMenu {
                     var response = controller.addItemToAgreement(supplierId, agreementId, catalog);
                     printResponse(response, "Item added to agreement.");
                 }
-
                 case "6" -> {
+                    int id = readInt("Enter supplier ID:", scanner);
+                    var response = controller.getSupplier(id);
+                    if (response.getErrorMessage() != null) {
+                        System.out.println(response.getErrorMessage());
+                    } else {
+                        System.out.println(response.getData().toString());
+                    }
+                }
+                case "7" -> {
                     System.out.println("Returning to main menu...");
                     backToMainMenu = true;
                 }
@@ -202,12 +213,8 @@ public class SupplierMenu {
                 case "1" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
                     int supplierId = readInt("Enter Supplier ID:", scanner);
-                    String name = readString("Enter Supplier Name:", scanner);
-                    String contactName = readString("Enter Contact Name:", scanner);
-                    String email = readString("Enter Contact Email:", scanner);
-                    String phone = readString("Enter Contact Phone:", scanner);
                     DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH;
-                    var response = controller.createOrder(orderId, supplierId, name, contactName, phone, email, LocalDate.now(), method);
+                    var response = controller.createOrder(orderId, supplierId,  LocalDate.now(), method);
                     printResponse(response, "Order created.");
                 }
                 case "2" -> {
@@ -220,7 +227,9 @@ public class SupplierMenu {
                 }
                 case "3" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
-                    var response = controller.getOrder(orderId);
+                    int supplier = readInt("Enter supplier ID:", scanner);
+
+                    var response = controller.getOrder(orderId,supplier);
 
                     if (response.getErrorMessage() != null) {
                         System.out.println(response.getErrorMessage());
@@ -231,7 +240,9 @@ public class SupplierMenu {
 
                 case "4" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
-                    var response = controller.markOrderAsDelivered(orderId, LocalDate.now());
+                    int supplierId = readInt("Enter Order ID:", scanner);
+
+                    var response = controller.markOrderAsDelivered(orderId, LocalDate.now(),supplierId);
                     printResponse(response, "Order marked as delivered.");
                 }
 
@@ -310,6 +321,8 @@ public class SupplierMenu {
     private <T> void printResponse(Response<T> response, String successMessage) {
         if (response.getErrorMessage() != null) {
             System.out.println(response.getErrorMessage());
+        } else if (response.getErrorMessage()==null) {
+            System.out.println(successMessage);
         } else if (response.getData() != null && !successMessage.endsWith(":")) {
             System.out.println(successMessage);
         } else if (response.getData() != null) {
@@ -350,13 +363,13 @@ public class SupplierMenu {
 
     public void loadExampleData() {
         // Supplier 1
-        var s1 = controller.addSupplier(1, "Osem", "10", DeliveryMethod.DIRECT_TO_BRANCH);
+        var s1 = controller.addSupplier(1, "Osem", "10", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
 
         if (s1.getErrorMessage() != null)
             return;
 
         // Supplier 2
-        var s2 = controller.addSupplier(2, "Tnuva", "20", DeliveryMethod.VIA_COMPANY_LOGISTICS);
+        var s2 = controller.addSupplier(2, "Tnuva", "20", DeliveryMethod.VIA_COMPANY_LOGISTICS,"1","1");
         if (s2.getErrorMessage() != null)
             return;
 
@@ -385,8 +398,8 @@ public class SupplierMenu {
 
         // Order
         var order = controller.createOrder(
-                1, 1, "Osem",
-                "Shalev", "050-0000000", "shalev@osem.co.il",
+                1, 1,
+
                 LocalDate.now(), DeliveryMethod.DIRECT_TO_BRANCH
         );
         if (order.getErrorMessage() != null)

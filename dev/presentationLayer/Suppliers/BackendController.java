@@ -1,7 +1,7 @@
 package PresentationLayer.Suppliers;
 
 import BuisnessLayer.Suppliers.Agreement;
-import ServiceLayer.Inventory.Response;
+import ServiceLayer.Suppliers.Response;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
 import ServiceLayer.ServiceFactory;
@@ -19,8 +19,8 @@ public class BackendController {
 
 
     // Supplier
-    public ServiceLayer.Suppliers.Response<SupplierPL> addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
-        var response = serviceFactory.getSupplierService().addSupplier(id, name, bankAccount, deliveryMethod);
+    public ServiceLayer.Suppliers.Response<SupplierPL> addSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod,String phone,String email) {
+        var response = serviceFactory.getSupplierService().addSupplier(id, name, bankAccount, deliveryMethod,phone,email);
         return response.getErrorMessage() == null ?
                 new ServiceLayer.Suppliers.Response<>(new SupplierPL(response.getData())) :
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
@@ -40,12 +40,12 @@ public class BackendController {
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
     }
 
-    public ServiceLayer.Suppliers.Response<Void> addAgreement(Agreement agreement) {
+    public ServiceLayer.Suppliers.Response<Boolean> addAgreement(Agreement agreement) {
         try {
             serviceFactory.getSupplierService().addAgreement(agreement);
-            return new ServiceLayer.Suppliers.Response<>((Void) null);
+            return new ServiceLayer.Suppliers.Response<>( true);
         } catch (Exception e) {
-            return new ServiceLayer.Suppliers.Response<>(e.getMessage());
+            return new ServiceLayer.Suppliers.Response<Boolean>(e.getMessage());
         }
     }
 
@@ -66,35 +66,35 @@ public class BackendController {
 
 
     // Order
-    public ServiceLayer.Suppliers.Response<OrderPL> createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, LocalDate orderDate, DeliveryMethod deliveryMethod) {
-        var response = serviceFactory.getOrderService().createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod);
+    public ServiceLayer.Suppliers.Response<OrderPL> createOrder(int orderId, int supplierId, LocalDate orderDate, DeliveryMethod deliveryMethod) {
+        var response = serviceFactory.getOrderService().createOrder(orderId, supplierId, orderDate, deliveryMethod);
         return response.getErrorMessage() == null ?
                 new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
     }
 
-    public ServiceLayer.Suppliers.Response<OrderPL> markOrderAsDelivered(int orderId, LocalDate deliveryDate) {
-        var response = serviceFactory.getOrderService().markOrderAsDelivered(orderId, deliveryDate);
+    public ServiceLayer.Suppliers.Response<OrderPL> markOrderAsDelivered(int orderId, LocalDate deliveryDate,int s) {
+        var response = serviceFactory.getOrderService().markOrderAsDelivered(orderId, deliveryDate,s);
         return response.getErrorMessage() == null ?
                 new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
     }
 
-    public ServiceLayer.Suppliers.Response<OrderPL> getOrder(int orderId) {
-        var response = serviceFactory.getOrderService().getOrder(orderId);
+    public ServiceLayer.Suppliers.Response<OrderPL> getOrder(int orderId,int s) {
+        var response = serviceFactory.getOrderService().getOrder(orderId,s);
         return response.getErrorMessage() == null ?
                 new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
     }
 
-    public ServiceLayer.Suppliers.Response<OrderPL> updateTotalCost(int orderId) {
-        var response = serviceFactory.getOrderService().updateTotalCost(orderId);
-        return response.getErrorMessage() == null ?
-                new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
-                new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
-    }
+//    public ServiceLayer.Suppliers.Response<OrderPL> updateTotalCost(int orderId) {
+//        var response = serviceFactory.getOrderService().updateTotalCost(orderId);
+//        return response.getErrorMessage() == null ?
+//                new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
+//                new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
+//    }
 
-    public ServiceLayer.Suppliers.Response<Void> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
+    public ServiceLayer.Suppliers.Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
         return serviceFactory.getOrderService().addItemToOrder(orderId, supplierId, catalogNumber, quantity);
     }
 

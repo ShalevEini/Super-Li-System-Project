@@ -34,7 +34,7 @@ class PeriodicOrderManagerTest {
         LocalDate today = LocalDate.now();
         Day tomorrowDay = Day.valueOf(today.plusDays(1).getDayOfWeek().name());
 
-        SupplierBL supplier = new SupplierBL(1, "Tnuva", "123", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = new SupplierBL(1, "Tnuva", "123", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
         supplier.addContact(new SupplierContact("Test Contact", "email@test.com", "000"));
 
         Agreement agreement = new Agreement(1, supplier.getId(), null, List.of(tomorrowDay));
@@ -53,7 +53,7 @@ class PeriodicOrderManagerTest {
     @Test
     void testNoOrderCreatedIfNoMatchingDay() {
         Day nonMatching = Day.FRIDAY; // intentionally wrong day
-        SupplierBL supplier = new SupplierBL(2, "Osem", "456", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = new SupplierBL(2, "Osem", "456", DeliveryMethod.DIRECT_TO_BRANCH,"2","2");
         Agreement ag = new Agreement(2, supplier.getId(), null, List.of(nonMatching));
         ItemBL item = new ItemBL("Pasta", 2, 1002, 5.0);
         ag.getItems().add(item);
@@ -71,7 +71,7 @@ class PeriodicOrderManagerTest {
     @Test
     void testNoOrderCreatedIfAgreementHasNoItems() {
         Day tomorrowDay = Day.valueOf(LocalDate.now().plusDays(1).getDayOfWeek().name());
-        SupplierBL supplier = new SupplierBL(3, "Strauss", "789", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = new SupplierBL(3, "Strauss", "789", DeliveryMethod.DIRECT_TO_BRANCH,"3","3");
         Agreement ag = new Agreement(3, supplier.getId(), null, List.of(tomorrowDay));  // matching day
         supplier.addAgreement(ag);
         supplierFacade.getSuppliers().put(supplier.getId(), supplier);
@@ -83,7 +83,7 @@ class PeriodicOrderManagerTest {
 
     @Test
     void testNoOrderCreatedIfNoAgreements() {
-        SupplierBL supplier = new SupplierBL(4, "NoDeal", "999", DeliveryMethod.DIRECT_TO_BRANCH);
+        SupplierBL supplier = new SupplierBL(4, "NoDeal", "999", DeliveryMethod.DIRECT_TO_BRANCH,"4","4");
         supplierFacade.getSuppliers().put(supplier.getId(), supplier);
 
         int created = new PeriodicOrderManager().createOrdersForTomorrow();

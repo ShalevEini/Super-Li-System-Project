@@ -18,28 +18,29 @@ public class OrderService {
         this.manager = new PeriodicOrderManager();
     }
 
-    public Response<OrderSL> createOrder(int orderId, int supplierId, String supplierName, String contactName, String contactPhone, String contactEmail, LocalDate orderDate, DeliveryMethod deliveryMethod) {
+    public Response<OrderSL> createOrder(int orderId, int supplierId, LocalDate orderDate, DeliveryMethod deliveryMethod) {
         try {
-            return new Response<>(new OrderSL(orderFacade.createOrder(orderId, supplierId, supplierName, contactName, contactPhone, contactEmail, orderDate, deliveryMethod)));
+            return new Response<>(new OrderSL(orderFacade.createOrder(orderId, supplierId,orderDate,deliveryMethod)));
         }
         catch (Exception e) {
             return new Response<>(e.getMessage());
         }
     }
 
-    public Response<Void> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
+    public Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
         try {
             orderFacade.addItemToOrder(orderId, supplierId, catalogNumber, quantity);
-            return new Response<>((Void) null);
+            return new Response<>(true);
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             return new Response<>(e.getMessage());
         }
     }
 
 
-    public Response<OrderSL> markOrderAsDelivered(int orderId, LocalDate deliveryDate) {
+    public Response<OrderSL> markOrderAsDelivered(int orderId, LocalDate deliveryDate,int s) {
         try {
-            OrderBL orderBL = orderFacade.markOrderAsDelivered(orderId, deliveryDate);
+            OrderBL orderBL = orderFacade.markOrderAsDelivered(orderId, deliveryDate,s);
             return new Response<>(new OrderSL(orderBL));
         }
         catch (Exception e) {
@@ -47,9 +48,9 @@ public class OrderService {
         }
     }
 
-    public Response<OrderSL> getOrder(int orderId) {
+    public Response<OrderSL> getOrder(int orderId,int suplier) {
         try {
-            OrderBL orderBL = orderFacade.getOrder(orderId);
+            OrderBL orderBL = orderFacade.getOrder(orderId,suplier);
             return new Response<>(new OrderSL(orderBL));
         }
         catch (Exception e) {
@@ -70,9 +71,9 @@ public class OrderService {
         }
     }
 
-    public Response<OrderSL> updateTotalCost(int orderId){
+    public Response<OrderSL> updateTotalCost(int orderId,int supplier){
         try {
-            OrderBL orderBL = orderFacade.updateTotalCost(orderId);
+            OrderBL orderBL = orderFacade.updateTotalCost(orderId,supplier);
             return new Response<>(new OrderSL(orderBL));
         }
         catch (Exception e) {

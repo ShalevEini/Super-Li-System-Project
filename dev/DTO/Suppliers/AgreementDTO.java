@@ -8,5 +8,4 @@ public record AgreementDTO(
         Integer         id,
         Integer         supplierId,
         PaymentTerm     paymentTerm,
-        List<Day>       deliveryDays
-) { }
+        List<Day>       deliveryDays) { }

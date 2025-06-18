@@ -15,7 +15,8 @@ public class SupplierSL {
     private List<SupplierContact> contacts;
     private DeliveryMethod deliveryMethod;
     private List<Agreement> agreements;
-
+    private String phone;
+    private String email;
     public SupplierSL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
         this.id = id;
         this.name = name;
@@ -29,9 +30,10 @@ public class SupplierSL {
         this.id = s.getId();
         this.name = s.getName();
         this.bankAccount = s.getBankAccount();
-        this.contacts = s.getContacts();
         this.deliveryMethod = s.getDeliveryMethod();
         this.agreements = s.getAgreements();
+        this.email=s.getEmail();
+        this.phone=s.getPhone();
     }
 
     public int getId() { return id; }
@@ -49,4 +51,10 @@ public class SupplierSL {
     public DeliveryMethod getDeliveryMethod() { return deliveryMethod; }
 
     public List<Agreement> getAgreements() { return agreements; }
+    public String getPhone(){
+        return  phone;
+    }
+    public String getEmail(){
+        return  email;
+    }
 }

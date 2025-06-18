@@ -17,8 +17,8 @@ public class SupplierViewModel {
     public SupplierViewModel() {
 
     }
-    public SupplierPL AddSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod){
-            Response<SupplierPL> supplierPL=controller.addSupplier(id, name, bankAccount, deliveryMethod);
+    public SupplierPL AddSupplier(int id, String name, String bankAccount, DeliveryMethod deliveryMethod,String phone,String email){
+            Response<SupplierPL> supplierPL=controller.addSupplier(id, name, bankAccount, deliveryMethod,phone,email);
             if(supplierPL.getErrorMessage()==null){
                 return supplierPL.getData();
             }
@@ -44,13 +44,12 @@ public class SupplierViewModel {
             return null;
         }
     }
-    public boolean AddAgreement(int agreementId, int supplierId, PaymentTerm paymentTerm, List<Day> deliveryDays){
+    public boolean AddAgreement(int agreementId, int supplierId, PaymentTerm paymentTerm, List<Day> deliveryDays){;
         Agreement agreement = new Agreement(agreementId, supplierId, paymentTerm, deliveryDays);
-        Response<Void> response = controller.addAgreement(agreement);
-        if(response.getErrorMessage()==null){
-            return true;
-        }
-        return false;
+        Response<Boolean> response = controller.addAgreement(agreement);
+        System.out.println(response.getErrorMessage());
+        System.out.println(response.getData());
+        return response.getErrorMessage()==null;
     }
     public boolean AddItemToAgreement(int supplierId, int agreementId, int catalogNumber){
         Response<Void> response=controller.addItemToAgreement(supplierId, agreementId, catalogNumber);

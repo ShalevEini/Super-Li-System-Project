@@ -92,7 +92,6 @@ public class WorkerScreen {
             case 3:
                 new ViewMyShift(workerId,"Worker");
                 System.out.println("Worker " + workerId + " viewing shift");
-                // TODO: ViewMyShiftScreen(workerId);
                 break;
             default:
                 JOptionPane.showMessageDialog(null, "Invalid action", "Error", JOptionPane.ERROR_MESSAGE);

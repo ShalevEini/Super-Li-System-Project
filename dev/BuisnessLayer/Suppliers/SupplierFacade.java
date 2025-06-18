@@ -1,5 +1,6 @@
 package BuisnessLayer.Suppliers;
 
+import DTO.Suppliers.SupplierContactDTO;
 import DTO.Suppliers.SupplierDTO;
 import DTO.Suppliers.AgreementDTO;
 import DataAccessLayer.Suppliers.Repository;
@@ -33,15 +34,15 @@ public class SupplierFacade {
             suppliers.put(s.getId(), s);
 
             /* contacts */
-            repo.getSupplierContacts(s.getId())
-                    .forEach(c -> s.getContacts().add(new SupplierContact(c)));
+//            repo.getSupplierContacts(s.getId())
+//                    .forEach(c -> s.getContacts().add(new SupplierContact(c)));
 
             /* agreements */
             for (AgreementDTO aDto : repo.getAgreementsBySupplier(s.getId())) {
                 Agreement ag = new Agreement(aDto);
 
                 /* days */
-                ag.getDeliveryDays().addAll(repo.getAgreementDeliveryDays(ag.getAgreementId()));
+                ag.getDeliveryDays().addAll(repo.getAgreementDeliveryDays(ag.getAgreementId(),s.getId()));
 
                 /* items */
                 repo.getAgreementItems(ag.getAgreementId())
@@ -52,12 +53,13 @@ public class SupplierFacade {
         }
     }
 
-    public SupplierBL addSupplier(int id, String name, String bank, DeliveryMethod m) {
+    public SupplierBL addSupplier(int id, String name, String bank, DeliveryMethod m,String phone,String email) {
         if (suppliers.containsKey(id))
             throw new RuntimeException("Supplier already exists");
 
-        suppliers.putIfAbsent(id, new SupplierBL(id, name, bank, m));
-        repo.saveSupplier(new SupplierDTO(id, name, bank, m));
+        suppliers.putIfAbsent(id, new SupplierBL(id, name, bank, m,email,phone));
+
+        repo.saveSupplier(new SupplierDTO(id, name, bank, m,phone,email));
         return suppliers.get(id);
     }
 
@@ -76,8 +78,11 @@ public class SupplierFacade {
 
     public void addAgreement(Agreement ag) {
         SupplierBL s = getSupplier(ag.getSupplierId());
-        if (s.getAgrreement(ag.getAgreementId()) != null)
+        System.out.println(ag.getSupplierId());
+        if (!s.getAgreement(ag.getAgreementId())){
             throw new RuntimeException("Agreement already exists");
+
+        }
 
         s.addAgreement(ag);
         repo.saveAgreement(ag.toDTO());
@@ -100,6 +105,7 @@ public class SupplierFacade {
         ag.getItems().add(it);
         repo.addAgreementItem(agreementId, supplierId, catalog);
     }
+
 
     public Map<Integer, SupplierBL> getSuppliers() { return suppliers; }
 

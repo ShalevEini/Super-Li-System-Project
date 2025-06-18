@@ -20,40 +20,40 @@ public class AgreementDAOImpl implements AgreementDAO {
     public AgreementDTO save(AgreementDTO a) throws SQLException {
 
         /* ======== UPDATE ======== */
-        final String upd = """
-        UPDATE agreements
-           SET payment_term = ?
-         WHERE agreement_id = ?
-        """;
-        try (PreparedStatement ps = conn.prepareStatement(upd)) {
-            ps.setString(1, a.paymentTerm().name());
-            ps.setInt   (2, a.id() == null ? -1 : a.id());
-            if (ps.executeUpdate() > 0) {
-                deleteDeliveryDays(a.id());
-                for (Day d : a.deliveryDays()) addDeliveryDay(a.id(), d);
-                return a;
-            }
-        }
+//        final String upd = """
+//        UPDATE agreements
+//           SET payment_term = ?
+//         WHERE agreement_id = ?
+//        """;
+//        try (PreparedStatement ps = conn.prepareStatement(upd)) {
+//            ps.setString(1, a.paymentTerm().name());
+//            ps.setInt   (2, a.id() == null ? -1 : a.id());
+//            if (ps.executeUpdate() > 0) {
+//                deleteDeliveryDays(a.id());
+//                for (Day d : a.deliveryDays()) addDeliveryDay(a.id(), d);
+//                return a;
+//            }
+//        }
 
         /* ======== INSERT ======== */
         final String ins = """
-        INSERT INTO agreements(supplier_id, payment_term)
-        VALUES(?,?)
+        INSERT INTO agreements(supplier_id, payment_term,agreement_id)
+        VALUES(?,?,?)
         """;
         try (PreparedStatement ps = conn.prepareStatement(ins,
                 Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt   (1, a.supplierId());
             ps.setString(2, a.paymentTerm().name());
+            ps.setInt(3, a.id());
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
-                keys.next();
-                int newId = keys.getInt(1);
+
 
                 for (Day d : a.deliveryDays())
-                    addDeliveryDay(newId, d);
+                    addDeliveryDay(a.id(), d,a.supplierId());
 
-                return new AgreementDTO(newId, a.supplierId(),
+                return new AgreementDTO(a.id(), a.supplierId(),
                         a.paymentTerm(), a.deliveryDays());
             }
         }
@@ -70,7 +70,7 @@ public class AgreementDAOImpl implements AgreementDAO {
                         rs.getInt("agreement_id"),
                         rs.getInt("supplier_id"),
                         PaymentTerm.valueOf(rs.getString("payment_term")),
-                        findDeliveryDays(id));
+                        findDeliveryDays(id,rs.getInt("supplier_id")));
             }
         }
     }
@@ -88,7 +88,7 @@ public class AgreementDAOImpl implements AgreementDAO {
                             id,
                             supplierId,
                             PaymentTerm.valueOf(rs.getString("payment_term")),
-                            findDeliveryDays(id)));
+                            findDeliveryDays(id,supplierId)));
                 }
             }
         }
@@ -107,27 +107,29 @@ public class AgreementDAOImpl implements AgreementDAO {
     }
 
     @Override
-    public void addDeliveryDay(int agreementId, Day day) throws SQLException {
+    public void addDeliveryDay(int agreementId, Day day,int supplier) throws SQLException {
         final String sql = """
-        INSERT INTO agreement_delivery_days(agreement_id, delivery_day)
-        VALUES(?,?)
+        INSERT INTO agreement_delivery_days(agreement_id, delivery_day,supplier_id)
+        VALUES(?,?,?)
         """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt   (1, agreementId);
             ps.setString(2, day.name());
+            ps.setInt(3, supplier);
             ps.executeUpdate();
         }
     }
 
     @Override
-    public List<Day> findDeliveryDays(int agreementId) throws SQLException {
+    public List<Day> findDeliveryDays(int agreementId,int supplier) throws SQLException {
         final String sql = """
         SELECT delivery_day FROM agreement_delivery_days
-        WHERE agreement_id = ?
-        """;
+        WHERE agreement_id = ? AND supplier_id = ?
+    """;
         List<Day> days = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, agreementId);
+            ps.setInt(2, supplier);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next())
                     days.add(Day.valueOf(rs.getString("delivery_day")));

@@ -1,6 +1,7 @@
 package BuisnessLayer.Suppliers;
 
 import DTO.Suppliers.AgreementDTO;
+import PresentationLayer.Suppliers.ItemPL;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.PaymentTerm;
 
@@ -56,6 +57,7 @@ public class Agreement {
         return supplierId;
     }
 
+    @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Agreement ID: ").append(agreementId).append("\n")
@@ -71,9 +73,25 @@ public class Agreement {
             }
             sb.append("\n");
         }
+        System.out.println(items.size());
+        sb.append("Items:\n");
+        if (items == null || items.isEmpty()) {
+            sb.append("  None\n");
+        } else {
+            for (ItemBL item : items) {
+                sb.append("  ").append(item.toString()).append("\n");
+            }
+        }
 
         return sb.toString();
     }
+
+
+    // Helper function for capitalizing day names nicely
+    private String capitalize(String s) {
+        return s.charAt(0) + s.substring(1).toLowerCase();
+    }
+
 
     public AgreementDTO toDTO() {
         return new AgreementDTO(agreementId, supplierId, paymentTerm, deliveryDays);

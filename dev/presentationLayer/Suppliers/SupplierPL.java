@@ -12,15 +12,14 @@ public class SupplierPL {
     private final int id;
     private String name;
     private String bankAccount;
-    private List<SupplierContact> contacts;
     private DeliveryMethod deliveryMethod;
     private List<Agreement> agreements;
-
+    private String phone;
+    private  String email;
     public SupplierPL(int id, String name, String bankAccount, DeliveryMethod deliveryMethod) {
         this.id = id;
         this.name = name;
         this.bankAccount = bankAccount;
-        this.contacts = new ArrayList<>();
         this.deliveryMethod = deliveryMethod;
         this.agreements = new ArrayList<>();
     }
@@ -29,9 +28,11 @@ public class SupplierPL {
         this.id = supplier.getId();
         this.name = supplier.getName();
         this.bankAccount = supplier.getBankAccount();
-        this.contacts = supplier.getContacts();
         this.deliveryMethod = supplier.getDeliveryMethod();
         this.agreements = supplier.getAgreements();
+        this.email=supplier.getEmail();
+        this.phone=supplier.getPhone();
+
     }
 
     public int getId() { return id; }
@@ -44,7 +45,6 @@ public class SupplierPL {
 
     public void setBankAccount(String bankAccount) { this.bankAccount = bankAccount; }
 
-    public List<SupplierContact> getContacts() { return contacts; }
 
     public DeliveryMethod getDeliveryMethod() { return deliveryMethod; }
 
@@ -52,11 +52,35 @@ public class SupplierPL {
 
     @Override
     public String toString() {
-        return "Supplier: " + name +
-                "\n  ID: " + id +
-                "\n  Bank Account: " + bankAccount +
-                "\n  Delivery Method: " + deliveryMethod +
-                "\n  Contacts: " + (contacts.isEmpty() ? "None" : contacts.size() + " contact(s)") +
-                "\n  Agreements: " + (agreements.isEmpty() ? "None" : agreements.size());
+        String result = "=== Supplier Details ===\n" +
+                "Name: " + name + "\n" +
+                "ID: " + id + "\n" +
+                "Bank Account: " + bankAccount + "\n" +
+                "Delivery Method: " + deliveryMethod + "\n"+
+                "Phone: "+phone +"\n"+
+                "Email: "+email +"\n";
+
+                result += "Agreements:\n";
+        if (agreements.isEmpty()) {
+            result += "  None\n";
+        } else {
+            for (Agreement agreement : agreements) {
+                result += agreement.toString() + "\n";
+            }
+        }
+
+        return result;
     }
+
+    public String SupplierDetails(){
+        String result = "=== Supplier Details ===\n" +
+                "Name: " + name + "\n" +
+                "ID: " + id + "\n" +
+                "Bank Account: " + bankAccount + "\n" +
+                "Phone: "+phone +"\n"+
+                "Email: "+email +"\n"+
+                "Delivery Method: " + deliveryMethod + "\n";
+return  result;
+    }
+
 }

@@ -46,6 +46,7 @@ public class AgreementPL {
         return supplierId;
     }
 
+    @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Agreement ID: ").append(agreementId).append("\n")
@@ -61,9 +62,19 @@ public class AgreementPL {
             }
             sb.append("\n");
         }
+        System.out.println(items.size());
+        sb.append("Items:\n");
+        if (items == null || items.isEmpty()) {
+            sb.append("  None\n");
+        } else {
+            for (ItemPL item : items) {
+                sb.append("  ").append(item.toString()).append("\n");
+            }
+        }
 
         return sb.toString();
     }
+
 
     public Collection<ItemPL> getItems() {
         return items;

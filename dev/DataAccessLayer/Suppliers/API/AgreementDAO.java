@@ -13,8 +13,8 @@ public interface AgreementDAO {
     List<AgreementDTO> findBySupplier(int supplierId) throws SQLException;
     void delete(int id) throws SQLException;
 
-    void addDeliveryDay(int agreementId, Day day) throws SQLException;
-    List<Day> findDeliveryDays(int agreementId) throws SQLException;
+    void addDeliveryDay(int agreementId, Day day,int supplier) throws SQLException;
+    List<Day> findDeliveryDays(int agreementId,int supplier) throws SQLException;
     void deleteDeliveryDays(int agreementId) throws SQLException;
     void addItem(int agreementId, int supplierId, int catalog) throws SQLException;
     List<ItemDTO> findItems(int agreementId)                     throws SQLException;

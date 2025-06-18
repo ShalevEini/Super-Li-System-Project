@@ -6,5 +6,7 @@ public record SupplierDTO(
         Integer id,
         String  name,
         String  bankAccount,
-        DeliveryMethod deliveryMethod
+        DeliveryMethod deliveryMethod,
+        String phone,
+        String email
 ) { }
