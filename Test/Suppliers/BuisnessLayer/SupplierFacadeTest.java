@@ -1,13 +1,12 @@
 package Suppliers.BuisnessLayer;
 
-import BuisnessLayer.Suppliers.Agreement;
-import BuisnessLayer.Suppliers.ItemBL;
-import BuisnessLayer.Suppliers.ItemFacade;
-import BuisnessLayer.Suppliers.SupplierBL;
-import BuisnessLayer.Suppliers.SupplierFacade;
+import BuisnessLayer.Suppliers.*;
+import DataAccessLayer.Suppliers.Database;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
 import Utils.Suppliers.PaymentTerm;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,17 +16,32 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SupplierFacadeTest {
 
-    private SupplierFacade facade;
-    private ItemFacade itemFacade;
+    private static SupplierFacade facade;
+    private static ItemFacade itemFacade;
 
-    @BeforeEach
-    void setup() {
+    @BeforeAll
+    static void setup() {
+        try {
+            Database.clearData();
+            SupplierFacade.getInstance().clearAllData();
+            ItemFacade.getInstance().clearAllData();
+            OrderFacade.getInstance().clearAllData();        }catch (Exception e){
+        }
         facade = SupplierFacade.getInstance();
         itemFacade = ItemFacade.getInstance();
-        facade.getSuppliers().clear();
-        itemFacade.getItems().clear();
-    }
 
+    }
+    @AfterAll
+    static void Afterup(){
+        try {
+            Database.clearData();
+            SupplierFacade.getInstance().clearAllData();
+            ItemFacade.getInstance().clearAllData();
+            OrderFacade.getInstance().clearAllData();
+        }
+        catch (Exception e){
+        }
+    }
     @Test
     void testAddSupplierSuccess() {
         SupplierBL supplier = facade.addSupplier(1, "Tara", "123456", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
@@ -58,20 +72,17 @@ class SupplierFacadeTest {
     @Test
     void testAddItemToAgreementSuccess_noDatabase() {
         SupplierFacade facade = SupplierFacade.getInstance();
-        facade.getSuppliers().clear();
-        ItemFacade.getInstance().getItems().clear();
+//        facade.getSuppliers().clear();
+//        ItemFacade.getInstance().getItems().clear();
 
-        SupplierBL supplier = facade.addSupplier(1, "Nestle", "999", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
-        Agreement agreement = new Agreement(5, 1, PaymentTerm.NET_30, List.of());
-        supplier.getAgreements().add(agreement); // Directly add to supplier, bypass repo
+        SupplierBL supplier = facade.addSupplier(5, "Nestle", "999", DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
+        Agreement agreement = new Agreement(5, 5, PaymentTerm.NET_30, List.of());
+        facade.addAgreement(agreement);
+        ItemBL item = ItemFacade.getInstance().addItem("Chocolate", 5005, 5, 3.5);
+        facade.addItemToAgreement(5,5,5005);
+        SupplierBL supplierBL=facade.getSupplier(5);
 
-        ItemBL item = ItemFacade.getInstance().addItem("Chocolate", 5005, 1, 3.5);
-
-        assertDoesNotThrow(() -> {
-            agreement.getItems().add(item);  // Replace this instead of calling full method with DB
-        });
-
-        assertTrue(agreement.getItems().contains(item));
+        assertTrue(supplierBL.getAgreements().size()==1);
     }
 
 

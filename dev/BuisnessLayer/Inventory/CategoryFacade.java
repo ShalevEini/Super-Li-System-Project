@@ -1,12 +1,16 @@
 package BuisnessLayer.Inventory;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import BuisnessLayer.Inventory.ItemFacade;
 import DTO.Inventory.CategoryDTO;
 import DTO.Inventory.ItemCategoryDTO;
 import DTO.Inventory.SubcategoriesDTO;
 import DataAccessLayer.Inventory.Repository;
+import PresentationLayer.Inventory.CategoryPL;
 
 public class CategoryFacade {
     private final Repository repo;
@@ -34,34 +38,35 @@ public class CategoryFacade {
 
     private void loadData() {
         for (CategoryDTO category : repo.getAllCategories()) {
+            if(category.name.equals("Computer"))
+            {
+                System.out.println();
+            }
             List<ItemCategoryDTO> items = repo.getCategoryItems(category.name);
             List<SubcategoriesDTO> subcategories = repo.getSubcategories(category.name);
             CategoryBL categoryBL = new CategoryBL(category, items, subcategories);
             categories.put(categoryBL.getName(), categoryBL);
         }
+        System.out.println();
     }
 
 
     public CategoryBL getCategory(String name) {
         if (name == null || name.isEmpty()) {
-            System.out.println("Category name cannot be null or empty");
-            return null;
+            throw  new RuntimeException("Category name cannot be null or empty");
         }
         if (!categories.containsKey(name)) {
-            System.out.println("Category not found: " + name);
-            return null;
+            throw  new RuntimeException("Category not found: " + name);
         }
         return categories.get(name);
     }
 
     public void addCategory(CategoryBL category) {
         if (category == null) {
-            System.out.println("Category cannot be null");
-            return;
+            throw  new RuntimeException("Category cannot be null");
         }
         if (categories.containsKey(category.getName())) {
-            System.out.println("Category already exists: " + category.getName());
-            return;
+            throw  new RuntimeException("Category already exists: " + category.getName());
         }
         categories.put(category.getName(), category);
 
@@ -72,16 +77,27 @@ public class CategoryFacade {
         CategoryBL category = categories.get(categoryName);
 
         if (discount < 0 || discount > 1) {
-            System.out.println("Invalid discount value: " + discount);
-            return;
+            throw new RuntimeException("Invalid discount value: " + discount);
         }
         if (category != null) {
             category.setDiscount(discount);
         } else {
-            System.out.println("Category not found: " + categoryName);
+            throw new RuntimeException("Category not found: " + categoryName);
         }
 
         repo.setCategoryDiscount(categoryName, discount);
+    }
+    public List<CategoryBL> getAllCategories() {
+        return new ArrayList<>(categories.values());
+    }
+    public CategoryBL addItemToCategory(String Category,String name){
+        CategoryBL category = categories.get(Category);
+        ItemBL item=ItemFacade.getInstance().getItem(name);
+        category.addItem(name);
+        repo.addItemCategory(name,Category);
+        item.addCategory( Category);
+
+        return category;
     }
 
     public void addSubCategory(String parentCategoryName, CategoryBL subCategory) {
@@ -101,5 +117,20 @@ public class CategoryFacade {
         dto.category = parentCategoryName;
         dto.subcategory = subCategory.getName();
         repo.addSubcategory(dto);
+    }
+    public void DeleteAll(){
+        repo.deleteAllCategories();
+        categories=new HashMap<>();
+    }
+    public void CreateData(){
+        CategoryBL categoryBL1=new CategoryBL("1",new ArrayList<>(),new ArrayList<>());
+        CategoryBL categoryBL2=new CategoryBL("2",new ArrayList<>(),new ArrayList<>());
+        CategoryBL categoryBL3=new CategoryBL("3",new ArrayList<>(),new ArrayList<>());
+        CategoryBL categoryBL4=new CategoryBL("4",new ArrayList<>(),new ArrayList<>());
+        addCategory(categoryBL1);
+        addCategory(categoryBL2);
+        addCategory(categoryBL3);
+        addCategory(categoryBL4);
+
     }
 }

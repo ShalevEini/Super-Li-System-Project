@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 public class OrderFacade {
     private final Repository repo;
     private static OrderFacade instance;
-    private final Map<Integer,Map<Integer, OrderBL>> orders = new HashMap<>(); //orderId, orderBL
+    private final List<OrderBL> orders = new ArrayList<>(); //orderId, orderBL
 
     private OrderFacade() {
         try {
@@ -31,24 +31,40 @@ public class OrderFacade {
         }
         return instance;
     }
-
+    public boolean inTheList(int orderId, int supplierId,
+                             LocalDate orderDate){
+        for(OrderBL orderBL: orders){
+            if(orderBL.getOrderId()==orderId && supplierId==orderBL.getSupplierId()&& orderDate.equals(orderBL.getOrderDate())){
+                return true;
+            }
+        }
+        return  false;
+    }
+    public OrderBL getOrderFromList(int orderId, int supplierId,
+                             LocalDate orderDate){
+        for(OrderBL orderBL: orders){
+            if(orderBL.getOrderId()==orderId && supplierId==orderBL.getSupplierId()&& orderDate.equals(orderBL.getOrderDate())){
+                return orderBL;
+            }
+        }
+        return  null;
+    }
     public OrderBL createOrder(int orderId, int supplierId,
                                LocalDate orderDate, DeliveryMethod deliveryMethod) {
-        if (orders.containsKey(orderId))
+        if (inTheList(orderId,supplierId,orderDate))
             throw new RuntimeException("Order already exists");
         SupplierBL supplier = SupplierFacade.getInstance().getSupplier(supplierId);
 
         OrderBL order = new OrderBL(orderId, supplierId, supplier.getName(),
                 supplier.getName(), supplier.getPhone(), supplier.getEmail(), orderDate, deliveryMethod);
-        Map<Integer,OrderBL> orderBLMap=new HashMap<>();
-        orderBLMap.put(orderId,order);
-        orders.put(supplierId, orderBLMap);
+
+        orders.add(order);
         repo.saveOrder(order.toDTO());          // ← DB
         return order;
     }
 
-    public void addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
-        OrderBL order = getOrder(orderId,supplierId);
+    public void addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity,LocalDate date) {
+        OrderBL order = getOrder(orderId,supplierId,date);
         ItemBL item = ItemFacade.getInstance().getItem(supplierId, catalogNumber);
         Map<Integer, List<ItemBL>> allItems = ItemFacade.getInstance().getItems();
         ItemBL cheapestItem = item;
@@ -84,22 +100,28 @@ public class OrderFacade {
                     quantity,
                     cheapestItem.getPrice(),order.getOrderDate()));
         }
-        updateTotalCost(orderId,supplierId);   // persist total_cost
+        updateTotalCost(orderId,supplierId,date);   // persist total_cost
     }
 
 
     public OrderBL markOrderAsDelivered(int orderId, LocalDate deliveryDate,int supplier) {
-        OrderBL order = getOrder(orderId,supplier);
+        OrderBL order = getOrder(orderId,supplier,deliveryDate);
         order.markAsDelivered(deliveryDate);
         repo.Update(order.toDTO());          // save status + expected date
         return order;
     }
 
 
-    public OrderBL getOrder(int orderId,int supplier) {
-        if (!orders.containsKey(supplier))
+    public OrderBL getOrder(int orderId,int supplier,LocalDate date) {
+        if (!inTheList(orderId,supplier,date))
             throw new RuntimeException("Order does not exists");
-        return orders.get(supplier).get(orderId);
+        OrderBL orderBL=getOrderFromList(orderId,supplier,date);
+        if(orderBL==null){
+            throw new RuntimeException("order do not exist");
+        }else {
+            return orderBL;
+
+        }
     }
 
 
@@ -108,13 +130,11 @@ public class OrderFacade {
         if (orders.isEmpty())
             throw new RuntimeException("No available orders");
 
-        return orders.values().stream()
-                .flatMap(map -> map.values().stream()) // שולף את ה-OrderBL מכל מפה פנימית
-                .toList(); // או collect(Collectors.toList()) בגרסאות ישנות
+        return orders;
     }
 
-    public OrderBL updateTotalCost(int orderId,int supplier) {
-        OrderBL order = getOrder(orderId,supplier);
+    public OrderBL updateTotalCost(int orderId,int supplier,LocalDate date) {
+        OrderBL order = getOrderFromList(orderId,supplier,date);
         double cost = order.getItems().entrySet().stream()
                 .mapToDouble(e -> e.getKey().calculateCost(e.getValue()))
                 .sum();
@@ -123,16 +143,12 @@ public class OrderFacade {
         return order;
     }
 
-    public void refreshOrders(int supplierId, int catalogNumber){
-        for (OrderBL order : orders.get(supplierId).values()) {
-            for (ItemBL item : order.getItems().keySet()) {
-                if (item.getSupplierId() == supplierId && item.getSupplierCatalogNumber() == catalogNumber) {
-                    updateTotalCost(order.getOrderId(),supplierId);
-                    break;
-                }
-            }
+    public void refreshOrders(int supplierId,int orderid,LocalDate date){
+        updateTotalCost(orderid,supplierId,date);
+
+
         }
-    }
+
 
 
     public void loadData() {
@@ -147,9 +163,8 @@ public class OrderFacade {
                             .getItem(oDto.supplierId(), it.catalogNumber());
                     bl.getItems().put(item, it.quantity());
                 }
-                Map<Integer,OrderBL> orderBLMap=new HashMap<>();
-                orderBLMap.put(bl.getOrderId(), bl);
-                orders.put(s.id(), orderBLMap);
+
+                orders.add(bl);
             }
         }
     }

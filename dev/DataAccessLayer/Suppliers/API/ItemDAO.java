@@ -14,4 +14,5 @@ public interface ItemDAO {
     void addDiscount(int supplierId, int catalogNumber, int minQty, double discount) throws SQLException;
     Map<Integer, Double> findDiscounts(int supplierId, int catalogNumber) throws SQLException;
     void deleteDiscounts(int supplierId, int catalogNumber) throws SQLException;
+    public void deleteAllBySupplier(int supplierId) throws SQLException;
 }

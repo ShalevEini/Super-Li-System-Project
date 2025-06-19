@@ -101,7 +101,7 @@ public class TransportBL {
 
             TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
             try {
-                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_TRUCK_LICENSE_NUMBER, truckLicensePlate);
+                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_TRUCK_LICENSE_NUMBER, licensePlate);
                 for (TransportDocumentBL d : destinations) {
                     for (Map.Entry<ItemBL, Integer> entry : d.getItems().entrySet()) {
                         DocumentItemDTO dto = new DocumentItemDTO(driverID, truckLicensePlate, dateTime, shiftType, entry.getKey().getName(), entry.getValue(), d.getDestination().getName());
@@ -126,7 +126,7 @@ public class TransportBL {
         if(isPersist) {
             TransportDTO transportDTO = new TransportDTO(dateTime, shiftType, truckLicensePlate, driverID, source.getAddress(), shipmentWeight);
             try {
-                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_DRIVER_NAME, driverID);
+                RepositoryImp.getInstance().updateStringField(transportDTO, TransportNames.CN_DRIVER_NAME, DriverID);
                 for (TransportDocumentBL d : destinations) {
                     for (Map.Entry<ItemBL, Integer> entry : d.getItems().entrySet()) {
                         DocumentItemDTO dto = new DocumentItemDTO(driverID, truckLicensePlate, dateTime, shiftType, entry.getKey().getName(), entry.getValue(), d.getDestination().getName());
@@ -234,7 +234,6 @@ public class TransportBL {
                 if(workerBranch.equals(siteBL.getName())){
                     d.AddProduct(itemBL,num);
                     throw new RuntimeException("you can not delete this product because if you do it the branch will hsve no order so his worker do not need to get to the transport");
-
                 }else {
                     destinations.remove(d);
                     DocumentItemDTO dto=new DocumentItemDTO(driverID,truckLicensePlate,dateTime,shiftType,itemBL.getName(),num,d.getDestination().getName());
@@ -260,10 +259,10 @@ public class TransportBL {
                     }
                 }
 
-                else {
-                    throw new RuntimeException("transport Class remove product fail product not found 1");
-
-                }
+//                else {
+//                    throw new RuntimeException("transport Class remove product fail product not found 1");
+//
+//                }
             }
 
         }

@@ -2,6 +2,7 @@ package BuisnessLayer.Inventory;
 
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -64,8 +65,8 @@ public class ItemFacade {
     public ItemBL getItem(String itemName) {
         ItemBL item = items.get(itemName);
         if (item == null) {
-            System.out.println("Item not found: " + itemName);
-            return null;
+            throw new RuntimeException("Item not found: " + itemName);
+//            return null;
         }
         return item;
     }
@@ -97,16 +98,17 @@ public class ItemFacade {
 
     public void addItem(ItemBL item) {
         if (item == null) {
-            System.out.println("Item cannot be null");
-            return;
+            throw new RuntimeException("Item cannot be null");
         }
         if (items.containsKey(item.getName())) {
-            System.out.println("Item already exists: " + item.getName());
-            return;
+            throw new RuntimeException("Item already exists: " + item.getName());
+        }
+        repo.saveItem(item.toDTO());
+        for(String cat:item.getCategories()){
+            repo.addItemCategory(item.getName(),cat);
         }
         items.put(item.getName(), item);
 
-        repo.saveItem(item.toDTO());
     }
 
     public void addDefectItem(DefectItem defectItem) {
@@ -114,11 +116,21 @@ public class ItemFacade {
             System.out.println("Defect item cannot be null");
             return;
         }
+        ItemBL itemBL=items.get(defectItem.getName());
+        if(itemBL.getWarehouseCount()<defectItem.getAmount()){
+            throw new RuntimeException("there is too much defected item");
+        }else{
+            itemBL.setWarehouseCount(itemBL.getWarehouseCount()-defectItem.getAmount());
+            repo.addItemToWarehouse(defectItem.getName(),-defectItem.getAmount());
+        }
+
         for (DefectItem existingItem : DefectItems) {
             if (existingItem.getName().equals(defectItem.getName()) &&
-                    existingItem.getDate().equals(defectItem.getDate()) &&
                     existingItem.getDefectType() == defectItem.getDefectType()) {
                 existingItem.increaseAmount(defectItem.getAmount());
+                java.sql.Date sqlDate = new java.sql.Date(existingItem.getDate().getTime());
+                repo.addDefectItemAmount(defectItem.getName(),sqlDate,existingItem.getDefectType().name(),existingItem.getAmount());
+
                 return;
             }
         }
@@ -129,13 +141,11 @@ public class ItemFacade {
 
     public void setDiscount(String itemName, float discount) {
         if (discount < 0 || discount > 1) {
-            System.out.println("Invalid discount value: " + discount);
-            return;
+            throw new RuntimeException("Invalid discount value: " + discount);
         }
         ItemBL item = items.get(itemName);
         if (item == null) {
-            System.out.println("Item not found: " + itemName);
-            return;
+            throw new RuntimeException("Item not found: " + itemName);
         }
         item.setDiscount(discount);
 
@@ -144,13 +154,11 @@ public class ItemFacade {
 
     public void addToWearehouseCount(String itemName, int count) {
         if (count <= 0) {
-            System.out.println("Invalid amount to add: " + count);
-            return;
+            throw new RuntimeException("Invalid amount to add: " + count);
         }
         ItemBL item = items.get(itemName);
         if (item == null) {
-            System.out.println("Item not found: " + itemName);
-            return;
+            throw new RuntimeException("Item not found: " + itemName);
         }
         item.setWarehouseCount(item.getWarehouseCount() + count);
 
@@ -159,17 +167,14 @@ public class ItemFacade {
 
     public void moveToShelf(String itemName, int count) {
         if (count <= 0) {
-            System.out.println("Invalid amount to move: " + count);
-            return;
+            throw new RuntimeException("Invalid amount to move: " + count);
         }
         ItemBL item = items.get(itemName);
         if (item == null) {
-            System.out.println("Item not found: " + itemName);
-            return;
+            throw new RuntimeException("Item not found: " + itemName);
         }
         if (count > item.getWarehouseCount()) {
-            System.out.println("Not enough items in warehouse: " + itemName);
-            return;
+            throw new RuntimeException("Not enough items in warehouse: " + itemName);
         }
         item.setShelfCount(item.getShelfCount() + count);
         item.setWarehouseCount(item.getWarehouseCount() - count);
@@ -184,15 +189,31 @@ public class ItemFacade {
         }
         ItemBL item = items.get(itemName);
         if (item == null) {
-            System.out.println("Item not found: " + itemName);
-            return;
+            throw new RuntimeException("Item not found: " + itemName);
         }
         if (count > item.getShelfCount()) {
-            System.out.println("Not enough items on shelf: " + itemName);
-            return;
+            throw new RuntimeException("Not enough items on shelf: " + itemName);
         }
         item.setShelfCount(item.getShelfCount() - count);
 
         repo.removeItemFromShelf(itemName, count);
+    }
+    public void CreateData(){
+        ItemBL itemBL1=new ItemBL("1","1","1",100f,new String[0],0);
+        ItemBL itemBL2=new ItemBL("2","1","1",100f,new String[0],0);
+        ItemBL itemBL3=new ItemBL("3","1","1",100f,new String[0],0);
+        ItemBL itemBL4=new ItemBL("4","1","1",100f,new String[0],0);
+        ItemBL itemBL5=new ItemBL("5","1","1",100f,new String[0],0);
+
+        addItem(itemBL1);
+        addItem(itemBL2);
+        addItem(itemBL3);
+        addItem(itemBL4);
+        addItem(itemBL5);
+
+    }
+    public void DeleteAll(){
+        repo.deleteAll();
+        items=new HashMap<>();
     }
 }

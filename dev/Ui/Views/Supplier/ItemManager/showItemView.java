@@ -1,7 +1,7 @@
 package Ui.Views.Supplier.ItemManager;
 
-import Ui.ViewModel.ItemManager.ItemManagerViewModel;
 import PresentationLayer.Suppliers.ItemPL;
+import Ui.ViewModel.ItemManager.ItemManagerViewModel;
 import Ui.Views.Supplier.SupplierMenuView;
 
 import javax.swing.*;

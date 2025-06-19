@@ -50,18 +50,20 @@ public class Report {
 
     // Shortages report constructor
     public Report() {
-        this.items = getAllItems();
+        this.items=new HashMap<>();
+        Map<String, ItemBL> items1 = ItemFacade.getInstance().getItems();
         List<String> itemsToRemove = new ArrayList<>();
-        for (Map.Entry<String, ItemPL> entry : items.entrySet()) {
-            ItemPL item = entry.getValue();
+        for (Map.Entry<String, ItemBL> entry : items1.entrySet()) {
+            ItemBL item = entry.getValue();
+            this.items.put(entry.getKey(),new ItemPL(entry.getValue()));
             if (item.getShelfCount() + item.getWarehouseCount() >= item.getMinAmount()) {
                 itemsToRemove.add(item.getName());
             }
         }
-        for (String itemName : itemsToRemove) {
-            items.remove(itemName);
-        }
-        this.itemAlerts = new ArrayList<>();
+//        for (String itemName : itemsToRemove) {
+//            items1.remove(itemName);
+//        }
+
     }
 
     // Report constructor for specific categories
@@ -78,7 +80,7 @@ public class Report {
                 }
             }
         }
-        itemAlerts = getAllItemAlerts();
+//        itemAlerts = getAllItemAlerts();
     }
 
     public String toString() {
@@ -88,17 +90,9 @@ public class Report {
 
         for (Map.Entry<String, ItemPL> entry : items.entrySet()) {
             ItemPL item = entry.getValue();
-            report.append("Item Name: ").append(item.getName()).append("\n");
-            report.append("Shelf Count: ").append(item.getShelfCount()).append("\n");
-            report.append("Warehouse Count: ").append(item.getWarehouseCount()).append("\n");
-            report.append("Minimum Amount: ").append(item.getMinAmount()).append("\n\n");
+            report.append(item.toString()).append("\n");
         }
-        if (!itemAlerts.isEmpty()) {
-            report.append("Alerts:\n");
-            for (String alert : itemAlerts) {
-                report.append(alert).append("\n");
-            }
-        }
+
 
         return report.toString();
     }

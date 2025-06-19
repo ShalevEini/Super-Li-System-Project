@@ -27,9 +27,9 @@ public class OrderService {
         }
     }
 
-    public Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
+    public Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity,LocalDate date) {
         try {
-            orderFacade.addItemToOrder(orderId, supplierId, catalogNumber, quantity);
+            orderFacade.addItemToOrder(orderId, supplierId, catalogNumber, quantity,date);
             return new Response<>(true);
         } catch (Exception e) {
             System.out.println(e.getMessage());
@@ -48,9 +48,9 @@ public class OrderService {
         }
     }
 
-    public Response<OrderSL> getOrder(int orderId,int suplier) {
+    public Response<OrderSL> getOrder(int orderId,int suplier,LocalDate date) {
         try {
-            OrderBL orderBL = orderFacade.getOrder(orderId,suplier);
+            OrderBL orderBL = orderFacade.getOrder(orderId,suplier,date);
             return new Response<>(new OrderSL(orderBL));
         }
         catch (Exception e) {
@@ -71,9 +71,9 @@ public class OrderService {
         }
     }
 
-    public Response<OrderSL> updateTotalCost(int orderId,int supplier){
+    public Response<OrderSL> updateTotalCost(int orderId,int supplier,LocalDate date){
         try {
-            OrderBL orderBL = orderFacade.updateTotalCost(orderId,supplier);
+            OrderBL orderBL = orderFacade.updateTotalCost(orderId,supplier,date);
             return new Response<>(new OrderSL(orderBL));
         }
         catch (Exception e) {
@@ -81,9 +81,9 @@ public class OrderService {
         }
     }
 
-    public Response<Void> refreshOrders(int supplierId, int catalogNumber) {
+    public Response<Void> refreshOrders(int supplierId, int catalogNumber,LocalDate date) {
         try {
-            orderFacade.refreshOrders(supplierId, catalogNumber);
+            orderFacade.refreshOrders(supplierId, catalogNumber,date);
             return new Response<>((Void) null);
         } catch (Exception e) {
             return new Response<>("Failed to refresh orders: " + e.getMessage());

@@ -38,7 +38,18 @@ public class ItemBL {
         this.shelfCount = itemDTO.shelfCount;
         this.warehouseCount = itemDTO.warehouseCount;
     }
+    public void addCategory(String name) {
+        String[] c = new String[categories.length + 1];
 
+        // העתק את כל הקטגוריות הקיימות למערך החדש
+        System.arraycopy(categories, 0, c, 0, categories.length);
+
+        // הוסף את הקטגוריה החדשה לסוף
+        c[c.length - 1] = name;
+
+        // עדכן את המערך
+        categories = c;
+    }
     public String getName() {
         return name;
     }

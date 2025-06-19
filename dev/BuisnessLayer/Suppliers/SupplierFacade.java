@@ -52,6 +52,10 @@ public class SupplierFacade {
             }
         }
     }
+    public void CreateDate(){
+        addSupplier(1,"1","1",DeliveryMethod.DIRECT_TO_BRANCH,"1","1");
+        addSupplier(2,"2","2",DeliveryMethod.DIRECT_TO_BRANCH,"2","2");
+    }
 
     public SupplierBL addSupplier(int id, String name, String bank, DeliveryMethod m,String phone,String email) {
         if (suppliers.containsKey(id))
@@ -113,5 +117,6 @@ public class SupplierFacade {
         repo.clearAllData();
         suppliers.clear();
     }
+
 
 }

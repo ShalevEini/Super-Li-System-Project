@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Scanner;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+
+import General.GlobalContext;
 import PresentationLayer.Inventory.*;
 
 import PresentationLayer.Inventory.*;
@@ -25,11 +27,11 @@ public class InventoryMenu {
     }
 
     public void start() {
-        System.out.println("Do you want to load example data? (yes/no)");
-        String load = scanner.nextLine();
-        if (load.equalsIgnoreCase("yes")) {
-            loadExampleData();
-        }
+//        System.out.println("Do you want to load example data? (yes/no)");
+//        String load = scanner.nextLine();
+//        if (load.equalsIgnoreCase("yes")) {
+//            loadExampleData();
+//        }
 
         boolean exit = false;
         while (!exit) {
@@ -37,7 +39,10 @@ public class InventoryMenu {
             System.out.println("1. Category Management");
             System.out.println("2. Item Management");
             System.out.println("3. Reports");
-            System.out.println("4. Exit");
+            if(GlobalContext.isLogin){
+                System.out.println("4. Exit");
+
+            }
             System.out.print("Select an option: ");
 
             String choice = scanner.nextLine();
@@ -53,8 +58,11 @@ public class InventoryMenu {
                     reportsMenu();
                     break;
                 case "4":
-                    System.out.println("Exiting the system. Goodbye!");
-                    exit = true;
+                    if(GlobalContext.isLogin){
+                        System.out.println("Exiting the system. Goodbye!");
+                        exit = true;
+                    }
+
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");

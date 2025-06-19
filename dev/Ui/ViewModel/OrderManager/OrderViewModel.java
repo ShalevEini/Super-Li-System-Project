@@ -22,15 +22,15 @@ public class OrderViewModel {
             return null;
         }
     }
-    public boolean AddItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity){
-        Response<Boolean> response=controller.addItemToOrder(orderId, supplierId, catalogNumber, quantity);
+    public boolean AddItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity,LocalDate date){
+        Response<Boolean> response=controller.addItemToOrder(orderId, supplierId, catalogNumber, quantity,date);
         if(response.getErrorMessage()==null){
             return true;
         }
         return false;
     }
-    public OrderPL getOrder(int orderId,int supplier){
-        Response<OrderPL> response=controller.getOrder(orderId,supplier);
+    public OrderPL getOrder(int orderId,int supplier,LocalDate date){
+        Response<OrderPL> response=controller.getOrder(orderId,supplier,date);
         if(response.getErrorMessage()==null){
             return response.getData();
         }

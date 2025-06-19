@@ -151,6 +151,10 @@ public class Repository implements AutoCloseable {
         try { items.delete(name); commit(); }
         catch (Exception e) { rollback(); throw new RuntimeException(e); }
     }
+    public void deleteAll(){
+        try { items.deleteAll(); commit(); }
+        catch (Exception e) { rollback(); throw new RuntimeException(e); }
+    }
 
     public void setItemDiscount(String name, float discount) {
         try { items.setDiscount(name, discount); commit(); }

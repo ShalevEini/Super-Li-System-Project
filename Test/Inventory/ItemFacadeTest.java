@@ -1,38 +1,26 @@
 package Inventory;
 
-import BuisnessLayer.Inventory.DefectItem;
-import BuisnessLayer.Inventory.ItemBL;
-import BuisnessLayer.Inventory.ItemFacade;
+import BuisnessLayer.Inventory.*;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Map;
 import java.lang.reflect.Field;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemFacadeTest {
-    private ItemFacade itemFacade;
+    private static ItemFacade itemFacade;
 
-    @BeforeEach
-    void setUp() throws Exception {
-        // Get singleton instance
-        itemFacade = ItemFacade.getInstance();
-
-        // Clear existing items
-        Field itemsField = ItemFacade.class.getDeclaredField("items");
-        itemsField.setAccessible(true);
-        Map<String, ItemBL> items = (Map<String, ItemBL>) itemsField.get(itemFacade);
-        items.clear();
-
-        // Initialize DefectItems if null
-        Field defectItemsField = ItemFacade.class.getDeclaredField("DefectItems");
-        defectItemsField.setAccessible(true);
-        if (defectItemsField.get(itemFacade) == null) {
-            defectItemsField.set(itemFacade, new ArrayList<>());
-        } else {
-            ((ArrayList<DefectItem>) defectItemsField.get(itemFacade)).clear();
-        }
+    @BeforeAll
+    static void setUp() throws Exception {
+        CategoryFacade.getInstance().DeleteAll();
+        CategoryFacade.getInstance().CreateData();
+        itemFacade=ItemFacade.getInstance();
+        ItemFacade.getInstance().DeleteAll();
+        ItemFacade.getInstance().CreateData();
     }
 
     @Test
@@ -43,123 +31,81 @@ class ItemFacadeTest {
     }
 
     @Test
-    @DisplayName("Test getItems returns unmodifiable map")
-    void testGetItems() {
-        Map<String, ItemBL> items = itemFacade.getItems();
-        assertNotNull(items);
-        assertTrue(items.isEmpty());
-        assertThrows(UnsupportedOperationException.class, () -> items.put("Test", null));
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testAddItem() {
+        ItemBL itemBL=new ItemBL("10","10","10",100f,new String[0],0);
+        itemFacade.addItem(itemBL);
+        assertEquals(itemFacade.getItem("10"),itemBL);
+    }
+    @Test
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testAddItemFail() {
+        ItemBL itemBL=new ItemBL("1","1","1",100f,new String[0],0);
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.addItem(itemBL);
+        });
+        assertEquals("Item already exists: 1", exception.getMessage());
     }
 
     @Test
-    @DisplayName("Test getItem with non-existent item")
-    void testGetNonExistentItem() {
-        assertNull(itemFacade.getItem("NonExistentItem"));
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testGetItem() {
+        ItemBL itemBL=itemFacade.getItem("1");
+        assertEquals(itemBL.getName(),"1");
+    }
+    @Test
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testgetItemFail() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            ItemBL itemBL=itemFacade.getItem("11");
+        });
+        assertEquals("Item not found: 11", exception.getMessage());
     }
 
     @Test
-    @DisplayName("Test addItem and getItem")
-    void testAddAndGetItem() {
-        // Create an item using proper constructor
-        String name = "TestItem";
-        String location = "Aisle 1";
-        String manufacturer = "Test Manufacturer";
-        float initialPrice = 10.0f;
-        String[] categories = { "Test Category" };
-        int minAmount = 5;
-
-        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
-
-        itemFacade.addItem(testItem);
-
-        ItemBL retrievedItem = itemFacade.getItem("TestItem");
-        assertNotNull(retrievedItem);
-        assertEquals("TestItem", retrievedItem.getName());
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testSetDiscount() {
+        itemFacade.setDiscount("1",0.1f);
+        assertEquals(itemFacade.getItem("1").getDiscount(),0.1f);
     }
-
     @Test
-    @DisplayName("Test adding null item")
-    void testAddNullItem() {
-        int initialSize = itemFacade.getItems().size();
-        itemFacade.addItem(null);
-        assertEquals(initialSize, itemFacade.getItems().size());
-    }
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testSetDiscountFail_111() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.setDiscount("1",1.1f);
+        });
+        assertEquals("Invalid discount value: 1.1", exception.getMessage());
 
+    }
     @Test
-    @DisplayName("Test adding duplicate item")
-    void testAddDuplicateItem() {
-        // Create first item with proper constructor
-        String name = "DuplicateItem";
-        String location = "Aisle 2";
-        String manufacturer = "Duplicate Manufacturer";
-        float initialPrice = 20.0f;
-        String[] categories = { "Duplicate Category" };
-        int minAmount = 10;
-
-        ItemBL item1 = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
-
-        // Create second item with same name
-        ItemBL item2 = new ItemBL(name, "Different Location", "Different Manufacturer", 30.0f,
-                new String[] { "Different Category" }, 15);
-
-        itemFacade.addItem(item1);
-        itemFacade.addItem(item2);
-
-        assertEquals(1, itemFacade.getItems().size());
+//    @DisplayName("Test getItems returns unmodifiable map")
+    void testSetDiscountfailnotExit() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.setDiscount("12",0.1f);
+        });
+        assertEquals("Item not found: 12", exception.getMessage());
     }
 
-    @Test
-    @DisplayName("Test setDiscount with invalid values")
-    void testSetInvalidDiscount() {
-        // Create and add an item
-        String name = "DiscountItem";
-        String location = "Discount Aisle";
-        String manufacturer = "Discount Manufacturer";
-        float initialPrice = 100.0f;
-        String[] categories = { "Discount Category" };
-        int minAmount = 5;
 
-        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
 
-        itemFacade.addItem(testItem);
 
-        // Test negative discount
-        itemFacade.setDiscount("DiscountItem", -0.1f);
 
-        // Test excessive discount
-        itemFacade.setDiscount("DiscountItem", 1.5f);
 
-        // Test valid discount
-        itemFacade.setDiscount("DiscountItem", 0.5f);
-    }
 
     @Test
     @DisplayName("Test addToWearehouseCount")
     void testAddToWearehouseCount() throws Exception {
-        // Create and add an item with proper constructor
-        String name = "WarehouseItem";
-        String location = "Warehouse Aisle";
-        String manufacturer = "Warehouse Manufacturer";
-        float initialPrice = 50.0f;
-        String[] categories = { "Warehouse Category" };
-        int minAmount = 20;
 
-        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
-
-        // Set initial warehouse count using reflection as it's not in constructor
-        Field warehouseCountField = ItemBL.class.getDeclaredField("warehouseCount");
-        warehouseCountField.setAccessible(true);
-        warehouseCountField.set(testItem, 10);
-
-        itemFacade.addItem(testItem);
-
-        // Test invalid count
-        itemFacade.addToWearehouseCount("WarehouseItem", 0);
-        itemFacade.addToWearehouseCount("WarehouseItem", -5);
-
-        // Test valid count
-        itemFacade.addToWearehouseCount("WarehouseItem", 5);
-        assertEquals(15, testItem.getWarehouseCount());
+        itemFacade.addToWearehouseCount("1", 100);
+        assertEquals(100, itemFacade.getItem("1").getWarehouseCount());
+    }
+    @Test
+    @DisplayName("Test addToWearehouseCount")
+    void testAddToWearehouseCountfail() throws Exception {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.addToWearehouseCount("2", -100);
+        });
+        assertEquals("Invalid amount to add: -100", exception.getMessage());
     }
 
     @Test
@@ -170,31 +116,35 @@ class ItemFacadeTest {
         String location = "Shelf Aisle";
         String manufacturer = "Shelf Manufacturer";
         float initialPrice = 75.0f;
-        String[] categories = { "Shelf Category" };
-        int minAmount = 15;
+        String[] categories = {};
+        int minAmount = 0;
 
         ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
-
-        // Set initial counts using reflection since we need specific values for test
-        Field warehouseCountField = ItemBL.class.getDeclaredField("warehouseCount");
-        warehouseCountField.setAccessible(true);
-        warehouseCountField.set(testItem, 10);
-
-        Field shelfCountField = ItemBL.class.getDeclaredField("shelfCount");
-        shelfCountField.setAccessible(true);
-        shelfCountField.set(testItem, 5);
-
         itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("ShelfItem", 100);
+        itemFacade.moveToShelf("ShelfItem",60);
+        assertEquals(60, itemFacade.getItem("ShelfItem").getShelfCount());
+        assertEquals(40, itemFacade.getItem("ShelfItem").getWarehouseCount());
+    }
+    @Test
+    @DisplayName("Test moveToShelf")
+    void testMoveToShelffail() throws Exception {
+        // Create and add an item with proper constructor
+        String name = "ShelfItem1";
+        String location = "Shelf Aisle";
+        String manufacturer = "Shelf Manufacturer";
+        float initialPrice = 75.0f;
+        String[] categories = {};
+        int minAmount = 0;
 
-        // Test moving items to shelf
-        itemFacade.moveToShelf("ShelfItem", 3);
-        assertEquals(7, testItem.getWarehouseCount());
-        assertEquals(8, testItem.getShelfCount());
+        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
+        itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("ShelfItem1", 100);
 
-        // Test moving too many items
-        itemFacade.moveToShelf("ShelfItem", 20);
-        assertEquals(7, testItem.getWarehouseCount());
-        assertEquals(8, testItem.getShelfCount());
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.moveToShelf("ShelfItem1",110);
+        });
+        assertEquals("Not enough items in warehouse: ShelfItem1", exception.getMessage());
     }
 
     @Test
@@ -205,54 +155,81 @@ class ItemFacadeTest {
         String location = "Remove Aisle";
         String manufacturer = "Remove Manufacturer";
         float initialPrice = 35.0f;
-        String[] categories = { "Remove Category" };
+        String[] categories = {  };
         int minAmount = 8;
 
         ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
 
-        // Set initial shelf count using reflection
-        Field shelfCountField = ItemBL.class.getDeclaredField("shelfCount");
-        shelfCountField.setAccessible(true);
-        shelfCountField.set(testItem, 10);
 
         itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("RemoveItem", 100);
+        itemFacade.moveToShelf("RemoveItem", 60);
+        assertEquals(60, itemFacade.getItem("RemoveItem").getShelfCount());
+        itemFacade.removeFromShelf("RemoveItem", 10);
 
-        // Test removing items from shelf
-        itemFacade.removeFromShelf("RemoveItem", 3);
-        assertEquals(7, testItem.getShelfCount());
+        assertEquals(40, itemFacade.getItem("RemoveItem").getWarehouseCount());
+        assertEquals(50, itemFacade.getItem("RemoveItem").getShelfCount());
 
-        // Test removing too many items
-        itemFacade.removeFromShelf("RemoveItem", 20);
-        assertEquals(7, testItem.getShelfCount());
+    }
+    @Test
+    @DisplayName("Test removeFromShelf")
+    void testRemoveFromShelfFail() throws Exception {
+        // Create and add an item with proper constructor
+        String name = "RemoveItem1";
+        String location = "Remove Aisle";
+        String manufacturer = "Remove Manufacturer";
+        float initialPrice = 35.0f;
+        String[] categories = {  };
+        int minAmount = 8;
+
+        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
+
+
+        itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("RemoveItem1", 100);
+        itemFacade.moveToShelf("RemoveItem1", 60);
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.removeFromShelf("RemoveItem1", 70);
+        });
+        assertEquals("Not enough items on shelf: RemoveItem1", exception.getMessage());
+
+
     }
 
     @Test
     @DisplayName("Test adding and retrieving DefectItem with specific DefectType")
     void testDefectItemWithType() {
-        // Create test defect items with different types
-        String itemName = "DefectTestItem";
-        java.util.Date today = new java.util.Date();
+        String name = "DefectItem";
+        String location = "DefectItem";
+        String manufacturer = "DefectItem";
+        float initialPrice = 35.0f;
+        String[] categories = {  };
+        int minAmount = 8;
 
-        // Create a DAMAGED defect item
-        DefectItem damagedItem = new DefectItem(itemName, today, 3, DefectItem.DefectType.DAMAGED);
-        itemFacade.addDefectItem(damagedItem);
+        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
+        itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("DefectItem", 100);
+        DefectItem item=new DefectItem("DefectItem",new Date(),10);
+        itemFacade.addDefectItem(item);
+        assertEquals(90, itemFacade.getItem("DefectItem").getWarehouseCount());
+    }
+    @Test
+    @DisplayName("Test adding and retrieving DefectItem with specific DefectType")
+    void testDefectItemWithTypeFail() {
+        String name = "DefectItem1";
+        String location = "DefectItem1";
+        String manufacturer = "DefectItem1";
+        float initialPrice = 35.0f;
+        String[] categories = {  };
+        int minAmount = 8;
 
-        // Create an EXPIRED defect item for the same product but with different type
-        DefectItem expiredItem = new DefectItem(itemName, today, 2, DefectItem.DefectType.EXPIRED);
-        itemFacade.addDefectItem(expiredItem);
-
-        // Both should be stored separately since they have different types
-        assertEquals(2, itemFacade.getDefectItems().size());
-
-        // Test retrieving by type
-        DefectItem retrievedDamaged = itemFacade.getDefectItem(itemName, today, DefectItem.DefectType.DAMAGED);
-        DefectItem retrievedExpired = itemFacade.getDefectItem(itemName, today, DefectItem.DefectType.EXPIRED);
-
-        assertNotNull(retrievedDamaged);
-        assertNotNull(retrievedExpired);
-        assertEquals(DefectItem.DefectType.DAMAGED, retrievedDamaged.getDefectType());
-        assertEquals(DefectItem.DefectType.EXPIRED, retrievedExpired.getDefectType());
-        assertEquals(3, retrievedDamaged.getAmount());
-        assertEquals(2, retrievedExpired.getAmount());
+        ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
+        itemFacade.addItem(testItem);
+        itemFacade.addToWearehouseCount("DefectItem1", 100);
+        DefectItem item=new DefectItem("DefectItem1",new Date(),1000);
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            itemFacade.addDefectItem(item);
+        });
+        assertEquals("there is too much defected item", exception.getMessage());
     }
 }

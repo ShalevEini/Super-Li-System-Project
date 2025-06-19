@@ -80,8 +80,8 @@ public class BackendController {
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
     }
 
-    public ServiceLayer.Suppliers.Response<OrderPL> getOrder(int orderId,int s) {
-        var response = serviceFactory.getOrderService().getOrder(orderId,s);
+    public ServiceLayer.Suppliers.Response<OrderPL> getOrder(int orderId,int s,LocalDate date) {
+        var response = serviceFactory.getOrderService().getOrder(orderId,s,date);
         return response.getErrorMessage() == null ?
                 new ServiceLayer.Suppliers.Response<>(new OrderPL(response.getData())) :
                 new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
@@ -94,14 +94,14 @@ public class BackendController {
 //                new ServiceLayer.Suppliers.Response<>(response.getErrorMessage());
 //    }
 
-    public ServiceLayer.Suppliers.Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity) {
-        return serviceFactory.getOrderService().addItemToOrder(orderId, supplierId, catalogNumber, quantity);
+    public ServiceLayer.Suppliers.Response<Boolean> addItemToOrder(int orderId, int supplierId, int catalogNumber, int quantity,LocalDate date) {
+        return serviceFactory.getOrderService().addItemToOrder(orderId, supplierId, catalogNumber, quantity,date);
     }
 
-
-    public ServiceLayer.Suppliers.Response<Void> refreshOrders(int supplierId, int catalogNumber) {
-        return serviceFactory.getOrderService().refreshOrders(supplierId, catalogNumber);
-    }
+//
+//    public ServiceLayer.Suppliers.Response<Void> refreshOrders(int supplierId, int catalogNumber,LocalDate date) {
+//        return serviceFactory.getOrderService().refreshOrders(supplierId, catalogNumber,date);
+//    }
 
 
     // Item
@@ -128,9 +128,9 @@ public class BackendController {
 
     public ServiceLayer.Suppliers.Response<Void> addDiscountToItem(int supplierId, int catalogNumber, int quantity, double discount) {
         var response = serviceFactory.getItemServiceSU().addDiscountToItem(supplierId, catalogNumber, quantity, discount);
-        var refreshResponse = refreshOrders(supplierId, catalogNumber);
-        if (refreshResponse.getErrorMessage() != null) {
-            System.out.println("Orders were not refreshed properly: " + refreshResponse.getErrorMessage());
+//        var refreshResponse = refreshOrders(supplierId, catalogNumber);
+        if (response.getErrorMessage() != null) {
+            System.out.println("Orders were not refreshed properly: " + response.getErrorMessage());
         }
         return response;
     }

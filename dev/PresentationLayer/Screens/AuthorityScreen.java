@@ -2,6 +2,8 @@ package PresentationLayer.Screens;
 import DomainLayer.Shift.ShiftBL;
 import General.GlobalContext;
 import General.LicenseType;
+import PresentationLayer.Inventory.InventoryMenu;
+import PresentationLayer.Suppliers.SupplierMenu;
 import PresentationLayer.TransportMoulde.BackendControllerTransport;
 import PresentationLayer.TransportMoulde.TransportModel;
 import PresentationLayer.WorkerMoudle.*;
@@ -61,7 +63,11 @@ public class AuthorityScreen {
                     ManagerScreen screen=new ManagerScreen();
                     AuthorityModel Authority=controller.login("1", "1");
                     screen.show();
-                }else {
+                } else if (id.equals("-2")) {
+                    new InventoryMenu().start();
+                } else if (id.equals("-3")) {
+                    new SupplierMenu().start();
+                } else {
                     AuthorityModel Authority=controller.login(id, password);
                     LoginId=id;
                     whichAuthority(Authority);

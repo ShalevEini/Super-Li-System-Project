@@ -80,9 +80,9 @@ public class CategoryService {
      */
     public Response<Void> addItemToCategory(String categoryName, String itemName) {
         try {
-            CategoryBL category = categoryFacade.getCategory(categoryName);
+            CategoryBL category = categoryFacade.addItemToCategory( categoryName, itemName);
             if (category != null) {
-                category.addItem(itemName);
+//                category.addItem(itemName);
                 return Response.success(null);
             }
             return Response.failure("Category not found");
@@ -130,6 +130,18 @@ public class CategoryService {
             return Response.success(exists);
         } catch (Exception e) {
             return Response.failure("Failed to check category existence: " + e.getMessage());
+        }
+    }
+    public Response<List<CategorySL>> getAllCategories(){
+        try {
+            List<CategoryBL> categoryBLS=categoryFacade.getAllCategories();
+            List<CategorySL> categorySLS=new ArrayList<>();
+            for(CategoryBL categoryBL:categoryBLS){
+                categorySLS.add(new CategorySL(categoryBL));
+            }
+            return Response.success(categorySLS);
+        }catch (Exception e){
+            return Response.failure(e.getMessage());
         }
     }
 }

@@ -142,7 +142,12 @@ public final class Database {
     }
 
     public static void clearData() throws SQLException {
-        try (Statement st = getConnection().createStatement()) {
+        Connection connection = getConnection();
+        boolean originalAutoCommit = connection.getAutoCommit(); // שומר את המצב המקורי
+
+        try (Statement st = connection.createStatement()) {
+            connection.setAutoCommit(false); // טרנזקציה אחת לכל המחיקות
+
             st.executeUpdate("DELETE FROM order_items");
             st.executeUpdate("DELETE FROM orders");
             st.executeUpdate("DELETE FROM agreement_items");
@@ -152,7 +157,15 @@ public final class Database {
             st.executeUpdate("DELETE FROM items");
             st.executeUpdate("DELETE FROM supplier_contacts");
             st.executeUpdate("DELETE FROM suppliers");
-            getConnection().commit();
+
+            connection.commit(); // מאשר את השינויים
+        } catch (SQLException e) {
+            connection.rollback(); // מחזיר לאחור אם יש שגיאה
+            throw e;
+        } finally {
+            connection.setAutoCommit(originalAutoCommit); // מחזיר את המצב הקודם של auto-commit
         }
     }
+
+
 }

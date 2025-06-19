@@ -1,6 +1,7 @@
 package PresentationLayer.Suppliers;
 
 import BuisnessLayer.Suppliers.Agreement;
+import General.GlobalContext;
 import ServiceLayer.Suppliers.Response;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
@@ -8,6 +9,7 @@ import Utils.Suppliers.PaymentTerm;
 import java.time.LocalDate;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
 
@@ -17,42 +19,42 @@ public class SupplierMenu {
     public void start() {
         Scanner scanner = new Scanner(System.in);
         boolean stop = false;
-
-        System.out.println("Do you want to clear ALL database data? (yes/no)");
-        String e = scanner.nextLine();
-        if (e.equalsIgnoreCase("yes")) {
-            var r = controller.clearDatabase();
-            if (r.getErrorMessage() == null)
-                System.out.println("Database cleared.");
-            else
-                System.out.println("Failed to clear DB: " + r.getErrorMessage());
-        }
-
-
-        System.out.println("Do you want to load example data? (yes/no)");
-        String load = scanner.nextLine();
-        if (load.equalsIgnoreCase("yes")) {
-            loadExampleData();
-        }
-
-        System.out.println("Do you want to create periodic orders for tomorrow? (yes/no)");
-        String s = scanner.nextLine();
-        if (s.equalsIgnoreCase("yes")) {
-            var resp = controller.createPeriodicOrdersIfNeeded();
-            if (resp.getErrorMessage() != null)
-                System.out.println(resp.getErrorMessage());
-            else
-                System.out.println("Periodic orders created: " + resp.getData());
-        }
+//
+//        System.out.println("Do you want to clear ALL database data? (yes/no)");
+//        String e = scanner.nextLine();
+//        if (e.equalsIgnoreCase("yes")) {
+//            var r = controller.clearDatabase();
+//            if (r.getErrorMessage() == null)
+//                System.out.println("Database cleared.");
+//            else
+//                System.out.println("Failed to clear DB: " + r.getErrorMessage());
+//        }
 
 
-
+//        System.out.println("Do you want to load example data? (yes/no)");
+//        String load = scanner.nextLine();
+//        if (load.equalsIgnoreCase("yes")) {
+//            loadExampleData();
+//        }
+//
+//        System.out.println("Do you want to create periodic orders for tomorrow? (yes/no)");
+//        String s = scanner.nextLine();
+//        if (s.equalsIgnoreCase("yes")) {
+//            var resp = controller.createPeriodicOrdersIfNeeded();
+//            if (resp.getErrorMessage() != null)
+//                System.out.println(resp.getErrorMessage());
+//            else
+//                System.out.println("Periodic orders created: " + resp.getData());
+//        }
         while (!stop) {
             System.out.println("Welcome! Choose role:");
             System.out.println("1. Order Manager");
             System.out.println("2. Supplier Manager");
             System.out.println("3. Item Manager");
-            System.out.println("4. Exit");
+            if(GlobalContext.isLogin){
+                System.out.println("4. Exit");
+
+            }
 
             String input = scanner.nextLine();
             Role role = null;
@@ -62,8 +64,11 @@ public class SupplierMenu {
                 case "2" -> role = Role.SupplierManager;
                 case "3" -> role = Role.ItemManager;
                 case "4" -> {
-                    System.out.println("Exiting system. Goodbye!");
-                    stop = true;
+                    if(GlobalContext.isLogin){
+                        System.out.println("Exiting system. Goodbye!");
+                        stop = true;
+                    }
+                    break;
                 }
                 default -> System.out.println("Invalid choice, please try again.");
             }
@@ -214,28 +219,54 @@ public class SupplierMenu {
                     int orderId = readInt("Enter Order ID:", scanner);
                     int supplierId = readInt("Enter Supplier ID:", scanner);
                     DeliveryMethod method = DeliveryMethod.DIRECT_TO_BRANCH;
-                    var response = controller.createOrder(orderId, supplierId,  LocalDate.now(), method);
-                    printResponse(response, "Order created.");
+                    String input = scanner.nextLine();
+                    LocalDate date;
+                    try {
+                        date = LocalDate.parse(input); // ממיר את המחרוזת לתאריך
+                        var response = controller.createOrder(orderId, supplierId,  date, method);
+                        printResponse(response, "Order created.");
+                    } catch (Exception e) {
+                        System.out.println("פורמט תאריך שגוי! נסה שוב עם פורמט כמו: 2025-06-18");
+                    }
+
+
                 }
                 case "2" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
                     int supplierId = readInt("Enter Supplier ID:", scanner);
                     int catalog = readInt("Enter Item Catalog Number:", scanner);
                     int quantity = readInt("Enter Quantity:", scanner);
-                    var response = controller.addItemToOrder(orderId, supplierId, catalog, quantity);
-                    printResponse(response, "Item added to order.");
+                    String input = scanner.nextLine();
+                    LocalDate date;
+                    try {
+                         date = LocalDate.parse(input); // ממיר את המחרוזת לתאריך
+                        var response = controller.addItemToOrder(orderId, supplierId, catalog, quantity,date);
+                        printResponse(response, "Item added to order.");
+                    } catch (Exception e) {
+                        System.out.println("פורמט תאריך שגוי! נסה שוב עם פורמט כמו: 2025-06-18");
+                    }
+
+
                 }
                 case "3" -> {
                     int orderId = readInt("Enter Order ID:", scanner);
                     int supplier = readInt("Enter supplier ID:", scanner);
+                    String input = scanner.nextLine();
+                    LocalDate date;
+                    try {
+                        date = LocalDate.parse(input); // ממיר את המחרוזת לתאריך
+                        var response = controller.getOrder(orderId,supplier,date);
 
-                    var response = controller.getOrder(orderId,supplier);
-
-                    if (response.getErrorMessage() != null) {
-                        System.out.println(response.getErrorMessage());
-                    } else {
-                        System.out.println(response.getData());
+                        if (response.getErrorMessage() != null) {
+                            System.out.println(response.getErrorMessage());
+                        } else {
+                            System.out.println(response.getData());
+                        }
+                    } catch (Exception e) {
+                        System.out.println("פורמט תאריך שגוי! נסה שוב עם פורמט כמו: 2025-06-18");
                     }
+
+
                 }
 
                 case "4" -> {
@@ -405,9 +436,9 @@ public class SupplierMenu {
         if (order.getErrorMessage() != null)
             return;
 
-        var added = controller.addItemToOrder(1, 1, 9001, 12); // add pasta with discount
-        if (added.getErrorMessage() != null)
-            return;
+//        var added = controller.addItemToOrder(1, 1, 9001, 12,new Date()); // add pasta with discount
+//        if (added.getErrorMessage() != null)
+//            return;
 
 
         System.out.println("Example data loaded successfully");

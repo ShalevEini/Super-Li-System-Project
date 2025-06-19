@@ -127,4 +127,17 @@ public class ItemDAOImpl implements ItemDAO {
                 rs.getString("name"),
                 rs.getDouble("price"));
     }
+    public void deleteAllBySupplier(int supplierId) throws SQLException {
+        try (PreparedStatement ps1 = conn.prepareStatement(
+                "DELETE FROM item_discounts WHERE supplier_id = ?")) {
+            ps1.setInt(1, supplierId);
+            ps1.executeUpdate();
+        }
+
+        try (PreparedStatement ps2 = conn.prepareStatement(
+                "DELETE FROM items WHERE supplier_id = ?")) {
+            ps2.setInt(1, supplierId);
+            ps2.executeUpdate();
+        }
+    }
 }

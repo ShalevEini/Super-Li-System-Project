@@ -184,7 +184,7 @@ public class DocumentItemDAL implements JdbcDocumentItem {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, newValue); // הערך החדש
-            pstmt.setString(2, dto.driverName().toString());
+            pstmt.setString(2, dto.dateTime().toString());
             pstmt.setString(3, dto.whichShift().name());
             pstmt.setString(4, dto.driverName());
             pstmt.setString(5, dto.truck());

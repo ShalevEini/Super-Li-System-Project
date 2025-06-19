@@ -77,6 +77,15 @@ public class ItemDAOImpl implements ItemDAO {
         try (PreparedStatement ps = conn.prepareStatement("DELETE FROM inventory_item")) {
             ps.executeUpdate();
         }
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM item_discounts")) {
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM defect_items")) {
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM category_items")) {
+            ps.executeUpdate();
+        }
     }
 
     @Override
@@ -121,11 +130,14 @@ public class ItemDAOImpl implements ItemDAO {
 
     @Override
     public void addCategory(String itemName, String categoryName) throws SQLException {
-        String sql = "INSERT INTO category_items(item_name, category_name) VALUES(?,?) ON CONFLICT DO NOTHING";
+        String sql = "INSERT INTO category_items(item_name, category_name) VALUES(?,?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, itemName);
             ps.setString(2, categoryName);
             ps.executeUpdate();
+        }
+        catch (Exception e){
+            throw  new RuntimeException(e.getMessage());
         }
     }
 
@@ -163,6 +175,8 @@ public class ItemDAOImpl implements ItemDAO {
         item.discount = rs.getFloat("discount");
         item.warehouseCount = rs.getInt("warehouse_count");
         item.shelfCount = rs.getInt("shelf_count");
+        item.manufacturer = rs.getString("manufacturer");
+        item.location = rs.getString("location");
         return item;
     }
 }

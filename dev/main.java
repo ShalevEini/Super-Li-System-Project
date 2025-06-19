@@ -16,7 +16,7 @@ import Ui.Views.Supplier.SupplierMenuView;
 
 public class main {
     public static void main(String[] args) {
-        new SupplierMenuView();
+        new Ui.Views.Inventory.InventoryMenu();
 
         if(args[0].equals("CLI")){
             if(args[1].equals("login")){
@@ -73,6 +73,9 @@ public class main {
                 }
                 if(args[1].equals("Supplier")){
                     new SupplierMenuView();
+                }
+                if(args[1].equals("StoreKeeper")){
+                    new Ui.Views.Inventory.InventoryMenu();
                 }
             }
 

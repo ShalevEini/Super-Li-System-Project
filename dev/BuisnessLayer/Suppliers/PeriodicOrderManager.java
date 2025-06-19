@@ -64,13 +64,13 @@ public class PeriodicOrderManager {
                                 orderId,
                                 item.getSupplierId(),
                                 item.getSupplierCatalogNumber(),
-                                itemInv.getMinAmount()-itemInv.getShelfCount()
+                                itemInv.getMinAmount()-itemInv.getShelfCount(),today
                         );
                     }
                 }
 
             }
-            orderFacade.updateTotalCost(orderId,supplier.getId());
+            orderFacade.updateTotalCost(orderId,supplier.getId(),today);
             System.out.printf("Periodic order #%d created for supplier %s (agreement %d)%n",
                     orderId, supplier.getName(), ag.getAgreementId());
             return true;

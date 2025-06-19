@@ -2,6 +2,9 @@ package Inventory;
 
 import BuisnessLayer.Inventory.CategoryBL;
 import BuisnessLayer.Inventory.CategoryFacade;
+import BuisnessLayer.Inventory.ItemFacade;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,13 +14,24 @@ import DTO.Inventory.*;
 
 class CategoryFacadeTest {
 
-    private CategoryFacade categoryFacade;
+    private static CategoryFacade categoryFacade;
 
-    @BeforeEach
-    void setUp() {
-        categoryFacade = CategoryFacade.getInstance();
+    @BeforeAll
+    static void setUp() {
+        categoryFacade=CategoryFacade.getInstance();
+         categoryFacade.DeleteAll();
+         categoryFacade.CreateData();
+         ItemFacade.getInstance().DeleteAll();
+        ItemFacade.getInstance().CreateData();
+
     }
-
+    @AfterAll
+    static void AfterAll(){
+        categoryFacade.DeleteAll();
+        categoryFacade.CreateData();
+        ItemFacade.getInstance().DeleteAll();
+        ItemFacade.getInstance().CreateData();
+    }
     @Test
     void testSingletonInstance() {
         CategoryFacade anotherInstance = CategoryFacade.getInstance();
@@ -25,41 +39,75 @@ class CategoryFacadeTest {
     }
 
     @Test
-    void testAddCategoryNull() {
-        categoryFacade.addCategory(null);
-        assertNull(categoryFacade.getCategory(null), "Null category should not be added");
+    void testAddCategory() {
+        CategoryBL categoryBL=new CategoryBL("5",new ArrayList<>(),new ArrayList<>());
+        categoryFacade.addCategory(categoryBL);
+        assertEquals(categoryFacade.getCategory("5").getName(), "5");
+    }
+    @Test
+    void testAddCategoryTheAlreadyExist() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            CategoryBL categoryBL=new CategoryBL("4",new ArrayList<>(),new ArrayList<>());
+            categoryFacade.addCategory(categoryBL);
+        });
+        assertEquals("Category already exists: 4", exception.getMessage());
     }
 
     @Test
-    void testGetCategoryNotFound() {
-        assertNull(categoryFacade.getCategory("NonExistent"), "Non-existent category should return null");
+    void testGetCategoryNotFoundThrowsException() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            categoryFacade.getCategory("NonExistent");
+        });
+
+        assertEquals("Category not found: NonExistent", exception.getMessage());
+    }
+    @Test
+    void testGetCategory() {
+        assertEquals(categoryFacade.getCategory("2").getName(), "2");
+    }
+    @Test
+    void testAddSubType() {
+        CategoryBL categoryBL=new CategoryBL("6",new ArrayList<>(),new ArrayList<>());
+
+        categoryFacade.addSubCategory("2",categoryBL);
+        assertEquals(categoryFacade.getCategory("2").getSubcategories().get(0), "6");
     }
 
-    @Test
-    void testSetDiscountInvalid() {
-        List<ItemCategoryDTO> items = new ArrayList<>();
-        List<SubcategoriesDTO> subcategories = new ArrayList<>();
-        CategoryBL category = new CategoryBL("Electronics",subcategories, items);
-        categoryFacade.addCategory(category);
 
-        categoryFacade.setDiscount("Electronics", 1.5f);
-        assertNotEquals(1.5f, category.getDiscount(), "Invalid discount should not be set");
+    @Test
+    void testSetDiscountTest() {
+        categoryFacade.setDiscount("1", 0.1f);
+        assertEquals(categoryFacade.getCategory("1").getDiscount(), 0.1f);
+
     }
 
     @Test
     void testSetDiscountCategoryNotFound() {
-        categoryFacade.setDiscount("NonExistent", 0.2f);
-        assertNull(categoryFacade.getCategory("NonExistent"), "Discount should not be set for non-existent category");
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            categoryFacade.setDiscount("NonExistent", 0.2f);
+        });
+        assertEquals("Category not found: NonExistent", exception.getMessage());
+    }
+    @Test
+    void testSetDiscountCategoryNotFoundMinus() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            categoryFacade.setDiscount("3", -0.2f);
+        });
+        assertEquals("Invalid discount value: -0.2", exception.getMessage());
     }
 
     @Test
-    void testAddSubCategoryNull() {
-        List<ItemCategoryDTO> items = new ArrayList<>();
-        List<SubcategoriesDTO> subcategories = new ArrayList<>();
-        CategoryBL parentCategory = new CategoryBL("Electronics", subcategories, items);
-        categoryFacade.addCategory(parentCategory);
+    void testAddItemToCategory() {
+        categoryFacade.addItemToCategory("1","1");
+        assertEquals(categoryFacade.getCategory("1").getItems().get(0),"1" );
 
-        categoryFacade.addSubCategory("Electronics", null);
-        assertFalse(parentCategory.getSubcategories().contains(null), "Null subcategory should not be added");
+    }
+    @Test
+    void testAddItemToCategoryFail() {
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            categoryFacade.addItemToCategory("1","100");
+        });
+        assertEquals("Item not found: 100", exception.getMessage());
+
     }
 }

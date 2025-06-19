@@ -2,9 +2,11 @@ package Ui.Views;
 
 import PresentationLayer.Screens.DriverScreen;
 import PresentationLayer.Screens.DriverShiftManagerScreen;
+import PresentationLayer.Suppliers.SupplierMenu;
 import Ui.ViewModel.LoginScreenViewModel;
 import PresentationLayer.WorkerMoudle.AuthorityModel;
 import Ui.Views.Driver.DriverScreenView;
+import Ui.Views.Inventory.InventoryMenu;
 import Ui.Views.ShiftManager.ShiftManagerScreenView;
 import Ui.Views.ShiftManagerDriver.DriverShiftManager;
 import Ui.Views.StoreManager.StoreManagerScreenMenu;
@@ -20,7 +22,10 @@ public class LoginScreen {
     private JPasswordField passwordField;
     private JLabel messageLabel;
     private LoginScreenViewModel loginScreenViewModel;
-    private boolean isStoreManager=false;
+    private boolean isStoreManager = false;
+    private boolean isInventory=false;
+    private boolean isSupplier=false;
+
     public LoginScreen() {
         this.loginScreenViewModel = new LoginScreenViewModel();
         show();
@@ -72,7 +77,18 @@ public class LoginScreen {
             isStoreManager = true;
             username = "1";
             password="1";
+        } else if (username.equals("-2")) {
+            isInventory = true;
+            username = "1";
+            password="1";
+
+        }else if (username.equals("-3")) {
+            isSupplier = true;
+            username = "1";
+            password="1";
+
         }
+
 
         AuthorityModel model = loginScreenViewModel.Login(username, password);
 
@@ -94,7 +110,11 @@ public class LoginScreen {
 
         if(isStoreManager){
             new StoreManagerScreenMenu("1");
-        }else{
+        } else if (isInventory) {
+            new InventoryMenu();
+        } else if (isSupplier) {
+            new SupplierMenu();
+        } else{
             switch (e) {
                 case Worker:
                     new WorkerScreen(id);
