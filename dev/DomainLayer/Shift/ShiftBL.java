@@ -274,6 +274,16 @@ public class ShiftBL {
                 }
             }
         }
+        ShiftDTO shiftDTO=new ShiftDTO(date,branch.getName(),whichShift,HowMuchTimeTheShift);
+        try {
+            if(isPersist){
+                RepositoryImp.getInstance().deleteWorkerFromShift(shiftDTO,worker.getId());
+
+            }
+
+        }catch (Exception e){
+            throw new RuntimeException(e.getMessage());
+        }
     }
     public double getHowMuchTimeTheShift(){
         return HowMuchTimeTheShift;

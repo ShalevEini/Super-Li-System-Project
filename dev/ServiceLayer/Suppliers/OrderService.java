@@ -3,6 +3,7 @@ package ServiceLayer.Suppliers;
 import BuisnessLayer.Suppliers.OrderBL;
 import BuisnessLayer.Suppliers.OrderFacade;
 import BuisnessLayer.Suppliers.PeriodicOrderManager;
+import BuisnessLayer.Suppliers.SupplierBL;
 import Utils.Suppliers.DeliveryMethod;
 
 import java.time.LocalDate;
@@ -107,6 +108,13 @@ public class OrderService {
             return new Response<>((Void) null);
         }
         catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+    public Response<Collection<OrderBL>> getAllTheOrder(){
+        try {
+            return new Response<>(orderFacade.getAllOrders());
+        }catch (Exception e){
             return new Response<>(e.getMessage());
         }
     }

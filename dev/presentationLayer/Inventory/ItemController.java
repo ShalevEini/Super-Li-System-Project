@@ -1,5 +1,6 @@
 package PresentationLayer.Inventory;
 
+import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import BuisnessLayer.Inventory.DefectItem;
@@ -142,5 +143,8 @@ public class ItemController {
             return false;
         }
         return response.getData();
+    }
+    public List<DefectItem> getAllTheDefectedItems(){
+        return serviceFactory.getItemServiceIU().getAllTheDefectedItems().getData();
     }
 }

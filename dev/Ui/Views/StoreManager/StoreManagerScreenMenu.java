@@ -10,6 +10,7 @@ import Ui.Views.LoginScreen;
 import PresentationLayer.WorkerMoudle.WorkerModel;
 import Ui.Views.ShipmentManagerScreens.ShowAllTheSiteDriverTruckItemScreenView;
 import Ui.Views.ShipmentManagerScreens.ShowTransportScreenView;
+import Ui.Views.Supplier.ShowDataScreen;
 
 import javax.swing.*;
 import java.awt.*;
@@ -56,24 +57,29 @@ public class StoreManagerScreenMenu {
         cardContainer.setBackground(Color.decode("#F5F5F5"));
 
         String[] actions = {
-                "View Shipments Completed",
-                "Find Transport",
-                "View Shipments Not Completed",
-                "Get All Trucks",
-                "Get All Sites",
-                "Get All Items",
-                "Get All Drivers",
-                "Show All Shifts",
-                "Show All Branches",
-                "Show All Roles",
-                "See Worker Details",
-                "Create pdf of data",
-                "logout"
-
+                "1. View Shipments Completed",
+                "2. Find Transport",
+                "3. View Shipments Not Completed",
+                "4. Get All Trucks",
+                "5. Get All Sites",
+                "6. Get All Items",
+                "7. Get All Drivers",
+                "8. Show All Shifts",
+                "9. Show All Branches",
+                "10. Show All Roles",
+                "11. See Worker Details",
+                "12. Create pdf of data",
+                "13. Show Supplier",
+                "14. Show All Orders",
+                "15. Show All Items",
+                "16. Show All The Items",
+                "17. Show All The Categories",
+                "18. Show All The Defected items",
+                "19. Logout"
         };
 
         for (int i = 0; i < actions.length; i++) {
-            cardContainer.add(createCard(i + 2, actions[i]));
+            cardContainer.add(createCard(i + 1, actions[i]));
             cardContainer.add(Box.createVerticalStrut(10));
         }
 
@@ -165,44 +171,64 @@ public class StoreManagerScreenMenu {
     private void handleAction(int actionNumber) {
         frame.dispose();
         switch (actionNumber) {
-            case 2:
+            case 1:
                 new ShowTransportScreenView(id, 1, 2);
                 break;
-            case 3:
+            case 2:
                 new ShowTransportScreenView(id, 3, 2);
                 break;
-            case 4:
+            case 3:
                 new ShowTransportScreenView(id, 2, 2);
                 break;
-            case 5:
+            case 4:
                 new ShowAllTheSiteDriverTruckItemScreenView(id, "trucks", 2);
                 break;
-            case 6:
+            case 5:
                 new ShowAllTheSiteDriverTruckItemScreenView(id, "sites", 2);
                 break;
-            case 7:
+            case 6:
                 new ShowAllTheSiteDriverTruckItemScreenView(id, "items", 2);
                 break;
-            case 8:
+            case 7:
                 new ShowAllTheSiteDriverTruckItemScreenView(id, "drivers", 2);
                 break;
-            case 9:
+            case 8:
                 new ViewAllTheDetailView(id, 1, 2);
                 break;
-            case 10:
+            case 9:
                 new ViewAllTheDetailView(id, 2, 2);
                 break;
-            case 11:
+            case 10:
                 new ViewAllTheDetailView(id, 3, 2);
                 break;
-            case 12:
+            case 11:
                 handleActionSeeWorkerDetails();
                 break;
-            case 13:
+            case 12:
                 handleDownloadPdfAction();
                 new StoreManagerScreenMenu("1");
                 break;
-            case 14 :
+            case 13:
+                new ShowDataScreen("supplier",1);
+
+                break;
+            case 14:
+                new ShowDataScreen("order",1);
+
+                break;
+            case 15:
+                new ShowDataScreen("item",1);
+                break;
+            case 16:
+                new Ui.Views.Inventory.ShowDataScreen("items",0);
+                break;
+            case 17:
+                new Ui.Views.Inventory.ShowDataScreen("categories",0);
+                break;
+            case 18:
+                new Ui.Views.Inventory.ShowDataScreen("defects",0);
+                break;
+            case 19 :
                 if(GlobalContext.isLogin){
                     BackendController.getInstance().logout("1");
                     new LoginScreen();

@@ -127,9 +127,6 @@ public class OrderFacade {
 
 
     public Collection<OrderBL> getAllOrders() {
-        if (orders.isEmpty())
-            throw new RuntimeException("No available orders");
-
         return orders;
     }
 

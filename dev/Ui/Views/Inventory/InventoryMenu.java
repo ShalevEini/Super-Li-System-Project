@@ -57,7 +57,10 @@ public class InventoryMenu {
                     "14. Generate Shortage Report",
                     "15. Generate Category Report",
                     "16. Generate Defective Items Report",
-                    "17. logout"
+                    "17. Show All The Items",
+                    "18. Show All The Categories",
+                    "19. Show All The Defected items",
+                    "20. logout"
             };
         } else {
             actions = new String[]{
@@ -77,7 +80,9 @@ public class InventoryMenu {
                     "14. Generate Shortage Report",
                     "15. Generate Category Report",
                     "16. Generate Defective Items Report",
-
+                    "17. Show All The Items",
+                    "18. Show All The Categories",
+                    "19. Show All The Defected items",
             };
         }
 
@@ -184,6 +189,18 @@ public class InventoryMenu {
 
                 break;
             case 17:
+                new ShowDataScreen("items",1);
+
+                break;
+            case 18:
+                new ShowDataScreen("categories",1);
+
+                break;
+            case 19:
+                new ShowDataScreen("defects",1);
+
+                break;
+            case 20:
                 if(GlobalContext.isLogin) {
                     new LoginScreen();
                 }

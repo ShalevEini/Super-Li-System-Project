@@ -2,6 +2,11 @@ package ServiceLayer.Suppliers;
 
 import BuisnessLayer.Suppliers.ItemBL;
 import BuisnessLayer.Suppliers.ItemFacade;
+import BuisnessLayer.Suppliers.OrderBL;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 
 public class ItemService {
     private final ItemFacade itemFacade;
@@ -56,6 +61,13 @@ public class ItemService {
             return new Response<>((Void) null);
         }
         catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+    public Response<Map<Integer, List<ItemBL>>> getAllTheItem(){
+        try {
+            return new Response<>(itemFacade.getItems());
+        }catch (Exception e){
             return new Response<>(e.getMessage());
         }
     }

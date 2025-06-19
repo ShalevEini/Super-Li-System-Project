@@ -37,37 +37,39 @@ public class SupplierMenuView {
         if (GlobalContext.isLogin) {
             actions = new String[]{
                     "1. Add Supplier",
-//                    "2. Remove Supplier",
-                    "3. View Supplier",
-                    "4. Add Agreement",
-                    "5. Add Item To Agreement",
-                    "6. Show Agreement",
-                    "7.Add item",
-                    "8. Show Item",
-//                    "9. Remove Item",
-                    "10. Add Item Discount",
-                    "11. Create Order",
-                    "12. Add item to Order",
-                    "13. Show Order",
-                    "14 Make order As Delivered",
-                    "15. logout"
+                    "2. View Supplier",
+                    "3. Add Agreement",
+                    "4. Add Item To Agreement",
+                    "5. Show Agreement",
+                    "6.Add item",
+                    "7. Show Item",
+                    "8. Add Item Discount",
+                    "9. Create Order",
+                    "10. Add item to Order",
+                    "11. Show Order",
+                    "12 Make order As Delivered",
+                    "13 show supplier",
+                    "14 show all the orders",
+                    "15 show all the items",
+                    "16. logout"
             };
         } else {
             actions = new String[]{
                     "1. Add Supplier",
-//                    "2. Remove Supplier",
-                    "3. View Supplier",
-                    "4. Add Agreement",
-                    "5. Add Item To Agreement"
-                    ,"6. Show Agreement",
-                    "7.Add item",
-                    "8. Show Item",
-//                    "9. Remove Item",
-                    "10. Add Item Discount",
-                    "11. Create Order",
-                    "12. Add item to Order",
-                    "13. Show Order",
-                    "14 Make order As Delivered",
+                    "2. View Supplier",
+                    "3. Add Agreement",
+                    "4. Add Item To Agreement",
+                    "5. Show Agreement",
+                    "6.Add item",
+                    "7. Show Item",
+                    "8. Add Item Discount",
+                    "9. Create Order",
+                    "10. Add item to Order",
+                    "11. Show Order",
+                    "12 Make order As Delivered",
+                    "13 show supplier",
+                    "14 show all the orders",
+                    "15 show all the items",
             };
         }
 
@@ -158,6 +160,16 @@ public class SupplierMenuView {
 
                 break;
             case 13:
+                new ShowDataScreen("supplier",0);
+
+                break;
+            case 14:
+                new ShowDataScreen("order",0);
+                break;
+            case 15:
+                new ShowDataScreen("item",0);
+                break;
+            case 16:
                 if(GlobalContext.isLogin) {
                     new LoginScreen();
                 }

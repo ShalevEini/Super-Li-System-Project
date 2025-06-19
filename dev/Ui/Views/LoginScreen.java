@@ -10,6 +10,7 @@ import Ui.Views.Inventory.InventoryMenu;
 import Ui.Views.ShiftManager.ShiftManagerScreenView;
 import Ui.Views.ShiftManagerDriver.DriverShiftManager;
 import Ui.Views.StoreManager.StoreManagerScreenMenu;
+import Ui.Views.Supplier.SupplierMenuView;
 import Ui.Views.Worker.WorkerScreen;
 
 import javax.swing.*;
@@ -74,35 +75,39 @@ public class LoginScreen {
         String password = new String(passwordField.getPassword());
 
         if (username.equals("-1")) {
-            isStoreManager = true;
-            username = "1";
-            password="1";
+            AuthorityModel model = loginScreenViewModel.Login("1", "1");
+            frame.dispose();
+            new StoreManagerScreenMenu("1");
+
         } else if (username.equals("-2")) {
-            isInventory = true;
-            username = "1";
-            password="1";
+
+            frame.dispose();
+
+            new InventoryMenu();
+
 
         }else if (username.equals("-3")) {
-            isSupplier = true;
-            username = "1";
-            password="1";
 
+            frame.dispose();
+            new SupplierMenuView();
+        }else {
+            AuthorityModel model = loginScreenViewModel.Login(username, password);
+            if (model != null) {
+                messageLabel.setText("");
+
+                // 🔒 הפוך את החלון ללא נראה לפני שמוחקים
+                frame.setVisible(false);
+//                frame.dispose();  // 🔥 סוגר את החלון באופן סופי
+
+                WhichScreen(model, username); // פותח את המסך החדש
+            } else {
+                messageLabel.setText(loginScreenViewModel.isError());
+            }
         }
 
 
-        AuthorityModel model = loginScreenViewModel.Login(username, password);
 
-        if (model != null) {
-            messageLabel.setText("");
 
-            // 🔒 הפוך את החלון ללא נראה לפני שמוחקים
-            frame.setVisible(false);
-            frame.dispose();  // 🔥 סוגר את החלון באופן סופי
-
-            WhichScreen(model, username); // פותח את המסך החדש
-        } else {
-            messageLabel.setText(loginScreenViewModel.isError());
-        }
     }
 
     public void WhichScreen(AuthorityModel e, String id) {

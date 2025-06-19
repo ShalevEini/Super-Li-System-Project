@@ -39,4 +39,27 @@ public class CategoryPL {
     public float getDiscount() {
         return discount;
     }
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Category: ").append(name).append("\n");
+        sb.append("Discount: ").append(discount).append("%\n");
+
+        sb.append("Items: ");
+        if (items != null && !items.isEmpty()) {
+            sb.append(String.join(", ", items)).append("\n");
+        } else {
+            sb.append("None\n");
+        }
+
+        sb.append("Subcategories: ");
+        if (subcategories != null && !subcategories.isEmpty()) {
+            sb.append(String.join(", ", subcategories)).append("\n");
+        } else {
+            sb.append("None\n");
+        }
+
+        return sb.toString();
+    }
+
 }

@@ -3,6 +3,8 @@ package ServiceLayer.Suppliers;
 import BuisnessLayer.Suppliers.SupplierBL;
 import Utils.Suppliers.DeliveryMethod;
 
+import java.util.Map;
+
 public class SupplierService {
     private final BuisnessLayer.Suppliers.SupplierFacade supplierFacade;
 
@@ -70,6 +72,13 @@ public class SupplierService {
             return new Response<>((Void) null);
         }
         catch (Exception e) {
+            return new Response<>(e.getMessage());
+        }
+    }
+    public Response<Map<Integer,SupplierBL>> getAllTheSupplier(){
+        try {
+            return new Response<>(supplierFacade.getSuppliers());
+        }catch (Exception e){
             return new Response<>(e.getMessage());
         }
     }

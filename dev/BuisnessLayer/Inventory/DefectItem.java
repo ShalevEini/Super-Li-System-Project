@@ -71,4 +71,16 @@ public class DefectItem {
         this.amount = dto.amount;
         this.defectType = DefectType.valueOf(dto.type);
     }
+    @Override
+    public String toString() {
+        return String.format(
+                "Defective Item:\n" +
+                        "• Name       : %s\n" +
+                        "• Date       : %tF\n" +
+                        "• Amount     : %d\n" +
+                        "• Defect Type: %s",
+                name, date, amount, defectType
+        );
+    }
+
 }

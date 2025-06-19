@@ -117,11 +117,11 @@ public class ItemFacade {
             return;
         }
         ItemBL itemBL=items.get(defectItem.getName());
-        if(itemBL.getWarehouseCount()<defectItem.getAmount()){
+        if(itemBL.getShelfCount()<defectItem.getAmount()){
             throw new RuntimeException("there is too much defected item");
         }else{
             itemBL.setWarehouseCount(itemBL.getWarehouseCount()-defectItem.getAmount());
-            repo.addItemToWarehouse(defectItem.getName(),-defectItem.getAmount());
+            repo.moveItemToShelf(defectItem.getName(),-defectItem.getAmount());
         }
 
         for (DefectItem existingItem : DefectItems) {
@@ -216,4 +216,5 @@ public class ItemFacade {
         repo.deleteAll();
         items=new HashMap<>();
     }
+
 }

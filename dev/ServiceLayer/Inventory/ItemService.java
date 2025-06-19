@@ -1,6 +1,8 @@
 package ServiceLayer.Inventory;
 
 import BuisnessLayer.Inventory.ItemFacade;
+
+import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import BuisnessLayer.Inventory.ItemBL;
@@ -36,11 +38,14 @@ public class ItemService {
     }
 
     public Response<ItemSL> getItem(String itemName) {
-        ItemBL item = itemFacade.getItem(itemName);
-        if (item == null) {
+        try {
+            ItemBL item = itemFacade.getItem(itemName);
+            return Response.success(new ItemSL(item));
+
+        }catch (Exception e){
             return Response.failure("Item not found");
         }
-        return Response.success(new ItemSL(item));
+
     }
 
     public Response<Map<String, ItemSL>> getAllItems() {
@@ -85,14 +90,10 @@ public class ItemService {
 
     public Response<Void> reportDefectItem(String itemName, int count, BuisnessLayer.Inventory.DefectItem.DefectType defectType) {
         try {
-            DefectItem defectItem = itemFacade.getDefectItem(itemName, new Date(), defectType);
-            if (defectItem != null) {
-                defectItem.increaseAmount(count);
-            } else {
+//            DefectItem defectItem = itemFacade.getDefectItem(itemName, new Date(), defectType);
                 DefectItem newDefect = new DefectItem(itemName, new Date(), count, defectType);
                 itemFacade.addDefectItem(newDefect);
-            }
-            itemFacade.removeFromShelf(itemName, count);
+//            itemFacade.removeFromShelf(itemName, count);
             return Response.success(null);
         } catch (Exception e) {
             return Response.failure("Failed to report defect item: " + e.getMessage());
@@ -105,5 +106,13 @@ public class ItemService {
             return Response.failure("Item not found");
         }
         return Response.success(item.getTotalCount() < item.getMinAmount());
+    }
+    public Response<List<DefectItem>> getAllTheDefectedItems(){
+        try {
+            return Response.success(itemFacade.getDefectItems());
+
+        }catch (Exception e){
+            return Response.failure(e.getMessage());
+        }
     }
 }

@@ -384,6 +384,9 @@ public class WorkerFacade {
 
         Worker w1=new Worker("0","ShipmentManager",b,"treasure solider","Gedera","1",
                 1000,"Full job",CreateDate(),roles1,"0");
+        w1.setRoles(roles1);
+        w.setRoles(roles);
+
         workers.put("0",w1);
 
     }
@@ -393,6 +396,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("2", "2", branch, "treasure solider", "Gedera", "1",
                 10000, "Full job", CreateDate(), roles, "2");
+        w.setRoles(roles);
+
         workers.put("2", w);
     }
 
@@ -404,6 +409,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("3", "3", branch, "treasure solider", "Gedera", "1",
                 10000, "Full job", CreateDate(), roles, "3");
+        w.setRoles(roles);
+
         workers.put("3", w);
     }
 
@@ -418,6 +425,7 @@ public class WorkerFacade {
 
         List<LicenseType> licenseTypes = List.of(LicenseType.C, LicenseType.D);
         w.setLicenseTypes(licenseTypes);
+        w.setRoles(roles);
 
         workers.put("4", w);
     }
@@ -427,6 +435,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super2");
         Worker w = new Worker("5", "5", branch, "treasure solider", "Gedera", "1",
                 10000, "Full job", CreateDate(), roles, "5");
+        w.setRoles(roles);
+
         workers.put("5", w);
     }
 
@@ -435,6 +445,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super2");
         Worker w = new Worker("6", "6", branch, "treasure solider", "Gedera", "1",
                 9500, "Part-Time", CreateDate(), roles, "6");
+        w.setRoles(roles);
+
         workers.put("6", w);
     }
 
@@ -443,6 +455,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("8", "8", branch, "treasure solider", "Gedera", "1",
                 7200, "Full-Time", CreateDate(), roles, "8");
+        w.setRoles(roles);
+
         List<LicenseType> licenseTypes1 = new ArrayList<>();
         licenseTypes1.add(LicenseType.A);
         licenseTypes1.add(LicenseType.B);
@@ -458,6 +472,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super2");
         Worker w = new Worker("7", "7", branch, "treasure solider", "Gedera", "1",
                 6000, "Full job", CreateDate(), roles, "7");
+        w.setRoles(roles);
+
         List<LicenseType> licenseTypes1 = new ArrayList<>();
         licenseTypes1.add(LicenseType.A);
         w.setLicenseTypes(licenseTypes1);
@@ -468,6 +484,8 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("9", "9", branch, "treasure solider", "Gedera", "1",
                 6000, "Full job", CreateDate(), roles, "9");
+        w.setRoles(roles);
+
         List<LicenseType> licenseTypes1 = new ArrayList<>();
         licenseTypes1.add(LicenseType.A);
         w.setLicenseTypes(licenseTypes1);
@@ -478,6 +496,7 @@ public class WorkerFacade {
         BranchBL branch = branchFacade.getBranch("super1");
         Worker w = new Worker("10", "10", branch, "treasure solider", "Gedera", "1",
                 6000, "Full job", CreateDate(), roles, "10");
+        w.setRoles(roles);
         List<LicenseType> licenseTypes1 = new ArrayList<>();
         licenseTypes1.add(LicenseType.D);
         w.setLicenseTypes(licenseTypes1);
@@ -609,11 +628,11 @@ public class WorkerFacade {
         BranchBL branchBLShipmentManager=branchFacade.getBranch(workerShipmentManager.BranchName());
 
         Worker HR=new Worker(workerHR,branchBLHR);
-        HR.setRoles(listHR);
+        HR.setRoles1(listHR);
         HR.setAuthority(Authority.HR);
 
         Worker ShipmentManager=new Worker(workerShipmentManager,branchBLShipmentManager);
-        ShipmentManager.setRoles(listShipmentManager);
+        ShipmentManager.setRoles1(listShipmentManager);
         ShipmentManager.setAuthority(Authority.ShipmentManager);
 
         workers.put("0",ShipmentManager);

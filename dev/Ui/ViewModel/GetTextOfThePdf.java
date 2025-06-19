@@ -1,7 +1,20 @@
 package Ui.ViewModel;
 
+import BuisnessLayer.Inventory.DefectItem;
+import BuisnessLayer.Suppliers.ItemBL;
+import BuisnessLayer.Suppliers.OrderBL;
+import BuisnessLayer.Suppliers.SupplierBL;
+import PresentationLayer.Inventory.CategoryController;
+import PresentationLayer.Inventory.CategoryPL;
+import PresentationLayer.Inventory.ItemController;
+import PresentationLayer.Suppliers.ItemPL;
+import PresentationLayer.Suppliers.OrderPL;
+import PresentationLayer.Suppliers.SupplierPL;
 import PresentationLayer.TransportMoulde.*;
 import PresentationLayer.WorkerMoudle.*;
+import ServiceLayer.Suppliers.ItemSL;
+import ServiceLayer.Suppliers.OrderSL;
+import ServiceLayer.Suppliers.SupplierSL;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -9,10 +22,24 @@ import java.util.*;
 public class GetTextOfThePdf {
     private BackendController controller;
     private BackendControllerTransport controllerTransport;
+    private  PresentationLayer.Suppliers.BackendController backendController=new PresentationLayer.Suppliers.BackendController();
+    private ItemController Itemcontroller=new ItemController();
+    private CategoryController categoryController=new CategoryController();
     public GetTextOfThePdf() {
         controller=BackendController.getInstance();
         controllerTransport=BackendControllerTransport.getInstance();
     }
+    public Map<String, PresentationLayer.Inventory.ItemPL> getAllItems(){
+        Map<String, PresentationLayer.Inventory.ItemPL> items = Itemcontroller.getAllItems();
+        return items;
+    }
+    public List<CategoryPL> getAllCateogory(){
+        return categoryController.getAllCategories();
+    }
+    public List<DefectItem> getAllTheDefectedItems(){
+        return Itemcontroller.getAllTheDefectedItems();
+    }
+
     public List<ItemModel> getAllTheItems(){
         try {
             return controllerTransport.getAllItems();
@@ -100,6 +127,15 @@ public class GetTextOfThePdf {
         }catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
+    }
+    public Collection<OrderBL> getAllOrders(){
+        return backendController.getAllTheOrder();
+    }
+    public Map<Integer, List<ItemBL>> getAllTheItem(){
+        return backendController.getAllTheItem();
+    }
+    public Map<Integer, SupplierBL> getAllTheSupplier(){
+        return backendController.getAllTheSupplier();
     }
     public String buildPdfText() {
         StringBuilder sb = new StringBuilder();
@@ -214,10 +250,56 @@ public class GetTextOfThePdf {
             sb.append(worker.toString()).append("\n");
             sb.append("---------------------------------------------------------------\n");
         }
+// SUPPLIER ITEMS
+        sb.append("\n📦 SUPPLIER ITEMS\n---------------------------------------------------------------\n");
+        for (Map.Entry<Integer, List<ItemBL>> entry : getAllTheItem().entrySet()) {
+            int supplierId = entry.getKey();
+            sb.append(String.format("Supplier ID: %d\n", supplierId));
+            for (ItemBL item : entry.getValue()) {
+                ItemSL itemSL=new ItemSL(item);
+                ItemPL itemPL=new ItemPL(itemSL);
+                sb.append(String.format("  - %s\n", itemPL.toString()));
+            }
+            sb.append("---------------------------------------------------------------\n");
+        }
+
+// SUPPLIERS
+        sb.append("\n🏢 SUPPLIERS\n---------------------------------------------------------------\n");
+        for (Map.Entry<Integer, SupplierBL> entry : getAllTheSupplier().entrySet()) {
+            SupplierSL supplierSL=new SupplierSL(entry.getValue());
+            SupplierPL supplierPL=new SupplierPL(supplierSL);
+            sb.append(String.format("%s\n", supplierPL.toString()));
+        }
+        sb.append("---------------------------------------------------------------\n");
+
+// ORDERS
+        sb.append("\n🧾 ORDERS\n---------------------------------------------------------------\n");
+        for (OrderBL order : getAllOrders()) {
+            OrderSL orderSL=new OrderSL(order);
+            OrderPL orderPL=new OrderPL(orderSL);
+            sb.append(String.format("%s\n", orderPL.toString()));
+        }
+        sb.append("---------------------------------------------------------------\n");
 
         sb.append("\n==================== END OF REPORT ====================\n");
+
+        // CATEGORIES
+        sb.append("\n📚 CATEGORIES\n---------------------------------------------------------------\n");
+        for (CategoryPL category : getAllCateogory()) {
+            sb.append(String.format("• %s\n", category.toString()));
+        }
+
+        // INVENTORY ITEMS
+        sb.append("\n📦 INVENTORY ITEMS\n---------------------------------------------------------------\n");
+        for (Map.Entry<String, PresentationLayer.Inventory.ItemPL> entry : getAllItems().entrySet()) {
+            sb.append(entry.getValue().toString()).append("\n\n");
+        }
+
+        // DEFECTED ITEMS
+        sb.append("\n❌ DEFECTED ITEMS\n---------------------------------------------------------------\n");
+        for (DefectItem defect : getAllTheDefectedItems()) {
+            sb.append(defect.toString()).append("\n\n");
+        }
         return sb.toString();
     }
-
-
 }

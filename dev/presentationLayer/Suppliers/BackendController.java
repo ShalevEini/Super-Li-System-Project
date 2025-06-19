@@ -6,6 +6,8 @@ import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
 import ServiceLayer.ServiceFactory;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 import BuisnessLayer.Suppliers.*;
@@ -142,6 +144,15 @@ public class BackendController {
         }
         return response;
 
+    }
+    public Map<Integer,SupplierBL> getAllTheSupplier(){
+        return serviceFactory.getSupplierService().getAllTheSupplier().getData();
+    }
+    public Map<Integer, List<ItemBL>> getAllTheItem(){
+        return serviceFactory.getItemServiceSU().getAllTheItem().getData();
+    }
+    public Collection<OrderBL> getAllTheOrder(){
+        return serviceFactory.getOrderService().getAllTheOrder().getData();
     }
 }
 
