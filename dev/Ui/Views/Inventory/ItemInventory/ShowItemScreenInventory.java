@@ -49,7 +49,15 @@ public class ShowItemScreenInventory extends JFrame {
             if (!itemName.isEmpty()) {
                 ItemPL item = viewModel.ViewItem(itemName);
                 if (item != null) {
-                    itemTextArea.setText(item.toString());
+                    String b="";
+                    if(viewModel.needsRestock(itemName)){
+                         b=item.toString()+"\n"+"WARNING: Item needs restocking!";
+                    }
+                    else {
+                         b=item.toString();
+                    }
+
+                    itemTextArea.setText(b);
                 } else {
                     itemTextArea.setText("❌ Item not found: " + itemName);
                 }

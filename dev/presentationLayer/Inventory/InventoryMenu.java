@@ -7,6 +7,7 @@ import java.util.Scanner;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 
+import BuisnessLayer.Inventory.DefectItem;
 import General.GlobalContext;
 import PresentationLayer.Inventory.*;
 
@@ -80,6 +81,8 @@ public class InventoryMenu {
             System.out.println("4. View Category");
             System.out.println("5. Add Item to Category");
             System.out.println("6. Back to Main Menu");
+            System.out.println("7. show all the categories");
+
             System.out.print("Select an option: ");
 
             String choice = scanner.nextLine();
@@ -103,6 +106,9 @@ public class InventoryMenu {
                 case "6":
                     back = true;
                     break;
+                case "7":
+                    back = true;
+                    break;
                 default:
                     System.out.println("Invalid option. Please try again.");
             }
@@ -122,6 +128,9 @@ public class InventoryMenu {
             System.out.println("7. Report Defective Items");
             System.out.println("8. Check Stock Levels");
             System.out.println("9. Back to Main Menu");
+            System.out.println("10. show all the items");
+            System.out.println("11. show all the Defected Items");
+
             System.out.print("Select an option: ");
 
             String choice = scanner.nextLine();
@@ -152,6 +161,13 @@ public class InventoryMenu {
                     checkStockLevels();
                     break;
                 case "9":
+                    back = true;
+                    break;
+                case "10":
+                    showAllTheItem();
+                    break;
+                case "11":
+                    showAllTheDefectedItem();
                     back = true;
                     break;
                 default:
@@ -240,21 +256,8 @@ public class InventoryMenu {
             return;
         }
 
-        System.out.println("\nCategory Details:");
-        System.out.println("Name: " + category.getName());
-        System.out.println("Discount: " + (category.getDiscount() * 100) + "%");
+        System.out.println("\n"+category.toString());
 
-        List<String> subcategories = category.getSubcategories();
-        System.out.println("\nSubcategories (" + subcategories.size() + "):");
-        for (String subcat : subcategories) {
-            System.out.println("- " + subcat);
-        }
-
-        List<String> items = category.getItems();
-        System.out.println("\nItems (" + items.size() + "):");
-        for (String item : items) {
-            System.out.println("- " + item);
-        }
     }
 
     private void addItemToCategory() {
@@ -277,6 +280,14 @@ public class InventoryMenu {
 
         categoryController.addItemToCategory(categoryName, itemName);
         System.out.println("Item '" + itemName + "' added to category '" + categoryName + "' successfully.");
+    }
+    public void showAllTheCategories(){
+        System.out.println("all The categories");
+
+        List<CategoryPL> categoryPLS=categoryController.getAllCategories();
+        for(CategoryPL categoryPL:categoryPLS){
+            System.out.println(categoryPL.toString());
+        }
     }
 
     // Item Management Methods
@@ -316,12 +327,7 @@ public class InventoryMenu {
             System.out.println("Item not found.");
             return;
         }
-
-        System.out.println("\nItem Details:");
-        System.out.println("Name: " + item.getName());
-        System.out.println("Shelf Count: " + item.getShelfCount());
-        System.out.println("Warehouse Count: " + item.getWarehouseCount());
-        System.out.println("Minimum Amount: " + item.getMinAmount());
+        System.out.println(item.toString());
 
         boolean needsRestock = itemController.needsRestock(name);
         if (needsRestock) {
@@ -468,6 +474,20 @@ public class InventoryMenu {
             System.out.printf("%-20s %-10d %-10d %-10d %-10d%s%n",
                     name, shelf, warehouse, total, min, status);
         }
+    }
+    public void showAllTheItem(){
+        Map<String,ItemPL> itemPLMap=itemController.getAllItems();
+        for(Map.Entry<String,ItemPL> entry:itemPLMap.entrySet()){
+            System.out.println(entry.getValue().toString());
+        }
+
+    }
+    public void showAllTheDefectedItem(){
+        List<DefectItem> itemPLMap=itemController.getAllTheDefectedItems();
+        for(DefectItem defectItem: itemPLMap){
+            System.out.println(defectItem.toString());
+        }
+
     }
 
     // Report Methods

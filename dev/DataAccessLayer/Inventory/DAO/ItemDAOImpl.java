@@ -177,6 +177,8 @@ public class ItemDAOImpl implements ItemDAO {
         item.shelfCount = rs.getInt("shelf_count");
         item.manufacturer = rs.getString("manufacturer");
         item.location = rs.getString("location");
+        item.minAmount = rs.getInt("min_amount");
+
         return item;
     }
 }

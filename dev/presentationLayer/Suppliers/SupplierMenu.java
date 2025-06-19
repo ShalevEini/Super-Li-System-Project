@@ -1,17 +1,19 @@
 package PresentationLayer.Suppliers;
 
 import BuisnessLayer.Suppliers.Agreement;
+import BuisnessLayer.Suppliers.ItemBL;
+import BuisnessLayer.Suppliers.OrderBL;
+import BuisnessLayer.Suppliers.SupplierBL;
 import General.GlobalContext;
+import ServiceLayer.Suppliers.ItemSL;
+import ServiceLayer.Suppliers.OrderSL;
 import ServiceLayer.Suppliers.Response;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
 import Utils.Suppliers.PaymentTerm;
 import java.time.LocalDate;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class SupplierMenu {
     private final BackendController controller = new BackendController();
@@ -95,12 +97,12 @@ public class SupplierMenu {
         while (!backToMainMenu) {
             System.out.println("=== Supplier Menu ===");
             System.out.println("1. Add Supplier");
-            System.out.println("2. Remove Supplier");
-            System.out.println("3. View Supplier");
-            System.out.println("4. Add Agreement");
+            System.out.println("2. View Supplier");
+            System.out.println("3. Add Agreement");
+            System.out.println("4. Add Item To Agreement");
             System.out.println("5. Add Item To Agreement");
-            System.out.println("7. Add Item To Agreement");
-            System.out.println("8. Back to Main Menu");
+            System.out.println("6. Back to Main Menu");
+            System.out.println("7. show all the supplier");
 
             String action = scanner.nextLine();
 
@@ -116,11 +118,6 @@ public class SupplierMenu {
                     printResponse(response, "Supplier added.");
                 }
                 case "2" -> {
-                    int id = readInt("Enter supplier ID to remove:", scanner);
-                    var response = controller.removeSupplier(id);
-                    printResponse(response, "Supplier removed.");
-                }
-                case "3" -> {
                     int id = readInt("Enter supplier ID:", scanner);
                     var response = controller.getSupplier(id);
                     if (response.getErrorMessage() != null) {
@@ -129,7 +126,7 @@ public class SupplierMenu {
                         System.out.println(response.getData().SupplierDetails());
                     }
                 }
-                case "4" -> {
+                case "3" -> {
                     int agreementId = readInt("Enter Agreement ID:", scanner);
                     int supplierId = readInt("Enter Supplier ID:", scanner);
 
@@ -175,14 +172,14 @@ public class SupplierMenu {
                     printResponse(response, "Agreement added successfully.");
                 }
 
-                case "5" -> {
+                case "4" -> {
                     int supplierId = readInt("Enter Supplier ID:", scanner);
                     int agreementId = readInt("Enter Agreement ID:", scanner);
                     int catalog = readInt("Enter Item Catalog Number:", scanner);
                     var response = controller.addItemToAgreement(supplierId, agreementId, catalog);
                     printResponse(response, "Item added to agreement.");
                 }
-                case "6" -> {
+                case "5" -> {
                     int id = readInt("Enter supplier ID:", scanner);
                     var response = controller.getSupplier(id);
                     if (response.getErrorMessage() != null) {
@@ -191,9 +188,16 @@ public class SupplierMenu {
                         System.out.println(response.getData().toString());
                     }
                 }
-                case "7" -> {
+                case "6" -> {
                     System.out.println("Returning to main menu...");
                     backToMainMenu = true;
+                }
+                case "7" -> {
+                    Map<Integer, SupplierBL> supplierPLS=controller.getAllTheSupplier();
+                    System.out.println("the suppliers");
+                    for(Map.Entry<Integer,SupplierBL> entry:supplierPLS.entrySet()){
+                        System.out.println(entry.getValue().toString());
+                    }
                 }
                 default -> System.out.println("Invalid option.");
             }
@@ -211,6 +215,7 @@ public class SupplierMenu {
             System.out.println("3. View Order");
             System.out.println("4. Mark Order as Delivered");
             System.out.println("5. Back to Main Menu");
+            System.out.println("6. show all the orders");
 
             String choice = scanner.nextLine();
 
@@ -281,6 +286,15 @@ public class SupplierMenu {
                     System.out.println("Returning to main menu...");
                     return;
                 }
+                case "6" -> {
+                    Collection<OrderBL> orderPLS=controller.getAllTheOrder();
+                    System.out.println("orders");
+                    for(OrderBL orderBL:orderPLS){
+                        OrderSL orderSL=new OrderSL(orderBL);
+                        OrderPL orderPL=new OrderPL(orderSL);
+                        System.out.println(orderPL.toString());
+                    }
+                }
                 default -> System.out.println("Invalid choice.");
             }
         }
@@ -297,7 +311,7 @@ public class SupplierMenu {
             System.out.println("3. Remove Item");
             System.out.println("4. Add Discount to Item");
             System.out.println("5. Back to Main Menu");
-
+            System.out.println("6. show items");
             String action = scanner.nextLine();
 
             switch (action) {
@@ -341,6 +355,17 @@ public class SupplierMenu {
                 case "5" -> {
                     System.out.println("Returning to main menu...");
                     backToMainMenu = true;
+                }
+                case "6" -> {
+                    Map<Integer, List<ItemBL>> orderPLS=controller.getAllTheItem();
+                    for(Map.Entry<Integer, List<ItemBL>> entry:orderPLS.entrySet()){
+                        System.out.println("the supplier: "+entry.getKey());
+                        for (ItemBL itemBL: entry.getValue()){
+                            ItemSL itemSL=new ItemSL(itemBL);
+                            ItemPL itemPL=new ItemPL(itemSL);
+                            System.out.println(itemPL.toString());
+                        }
+                    }
                 }
                 default -> System.out.println("Invalid option.");
             }

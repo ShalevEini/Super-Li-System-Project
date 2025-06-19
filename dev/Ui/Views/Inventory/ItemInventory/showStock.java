@@ -25,7 +25,7 @@ public class showStock extends JFrame {
         setLayout(new BorderLayout(10, 10));
 
         // Column names
-        String[] columnNames = {"Item", "Shelf", "Warehouse", "Total"};
+        String[] columnNames = {"Item", "Shelf", "Warehouse", "Total","MinAmount"};
 
         // Table model
         DefaultTableModel model = new DefaultTableModel(columnNames, 0);
@@ -40,7 +40,7 @@ public class showStock extends JFrame {
 
 
 
-            Object[] row = {name, shelf, warehouse, total};
+            Object[] row = {name, shelf, warehouse, total,item.getMinAmount()};
             model.addRow(row);
         }
 

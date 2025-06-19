@@ -1,6 +1,5 @@
 package Ui.Views.Inventory;
 
-import PresentationLayer.Inventory.InventoryMenu;
 import Ui.ViewModel.InventoryShowDATA;
 import PresentationLayer.Inventory.CategoryPL;
 import PresentationLayer.Inventory.ItemPL;

@@ -209,9 +209,10 @@ class ItemFacadeTest {
         ItemBL testItem = new ItemBL(name, location, manufacturer, initialPrice, categories, minAmount);
         itemFacade.addItem(testItem);
         itemFacade.addToWearehouseCount("DefectItem", 100);
+        itemFacade.moveToShelf("DefectItem", 100);
         DefectItem item=new DefectItem("DefectItem",new Date(),10);
         itemFacade.addDefectItem(item);
-        assertEquals(90, itemFacade.getItem("DefectItem").getWarehouseCount());
+        assertEquals(90, itemFacade.getItem("DefectItem").getShelfCount());
     }
     @Test
     @DisplayName("Test adding and retrieving DefectItem with specific DefectType")

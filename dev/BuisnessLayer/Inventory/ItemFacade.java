@@ -37,7 +37,6 @@ public class ItemFacade {
         for (ItemDTO dto : itms) {
             List<ItemCategoryDTO> categories = repo.getItemCategories(dto.name);
             ItemBL item = new ItemBL(dto, categories);
-
             items.put(item.getName(), item);
         }
         List<DefectItemDTO> defects = repo.getAllDefectItems();
@@ -120,7 +119,7 @@ public class ItemFacade {
         if(itemBL.getShelfCount()<defectItem.getAmount()){
             throw new RuntimeException("there is too much defected item");
         }else{
-            itemBL.setWarehouseCount(itemBL.getWarehouseCount()-defectItem.getAmount());
+            itemBL.setShelfCount(itemBL.getShelfCount()-defectItem.getAmount());
             repo.moveItemToShelf(defectItem.getName(),-defectItem.getAmount());
         }
 

@@ -49,6 +49,9 @@ public class ItemsManagerViewModel {
     public List<CategoryPL> getAllCateogory(){
         return categoryController.getAllCategories();
     }
-
+    public boolean needsRestock(String Item){
+        boolean needsRestock = controller.needsRestock(Item);
+        return  needsRestock;
+    }
 
 }

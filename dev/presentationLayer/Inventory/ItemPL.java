@@ -79,6 +79,7 @@ public class ItemPL {
         sb.append("Discount: ").append(discount*100).append("%\n");
         sb.append("Shelf Count: ").append(shelfCount).append("\n");
         sb.append("Warehouse Count: ").append(warehouseCount).append("\n");
+
         return sb.toString();
     }
 
