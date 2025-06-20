@@ -17,8 +17,8 @@ import Ui.Views.Supplier.SupplierMenuView;
 public class main {
     public static void main(String[] args) {
 //        new Ui.Views.Inventory.InventoryMenu();
-//        GlobalContext.isLogin = true;  // או false לפי ההרשאה
-//        new LoginScreen();
+        GlobalContext.isLogin = true;  // או false לפי ההרשאה
+        new LoginScreen();
         if(args[0].equals("CLI")){
             if(args[1].equals("login")){
 

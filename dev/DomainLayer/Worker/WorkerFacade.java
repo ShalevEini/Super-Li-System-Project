@@ -290,6 +290,10 @@ public class WorkerFacade {
     }
     public boolean isLoggedIn(String id){
         Worker curr = getWorker(id);
+        Worker worker=identifyLogin();
+        if(worker.getId().equals("1")){
+            return true;
+        }
         return curr.isLoggedIn();
     }
     public BranchBL getBranch(String id){

@@ -65,7 +65,8 @@ public class MenuScreenHR {
                 "View Specific Shift",
                 "Show All Shifts",
                 "Show All Branches",
-                "Show All Roles"
+                "Show All Roles",
+                "Add inlay",
         };
 
         for (int i = 0; i < actions.length; i++) {
@@ -201,7 +202,10 @@ public class MenuScreenHR {
                 frame.dispose();
                 new ViewAllTheDetailView(id, 3,1);
                 break;
-
+            case 17:
+                frame.dispose();
+                new AddinlayScreenForWorker().setVisible(true);
+                break;
             default:
                 System.out.println("Invalid action number.");
         }

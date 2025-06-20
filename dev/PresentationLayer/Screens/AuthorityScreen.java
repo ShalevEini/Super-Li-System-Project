@@ -267,6 +267,7 @@ public class AuthorityScreen {
             System.out.println("15. Show All Shifts");
             System.out.println("16. Show All Branches");
             System.out.println("17. Show All Roles");
+            System.out.println("18. Add inlay for worker");
             System.out.println("==============================");
             System.out.print("Choose the number of the action you want to perform: ");
             String actionNumber = scanner.nextLine();
@@ -682,9 +683,27 @@ public class AuthorityScreen {
                     System.out.println(e.getMessage());
                 }
 
-            }
+            } else if (actionNumber.equals("18")) {
+                System.out.println("enter the worker who want to add inlay id");
+                String id=scanner.nextLine();
+                Date date=getDateDay();
+                if(date==null){
+                    continue;
+                }
+                ShiftBL.shiftType type=getShiftBL();
+                if(type==null){
+                    continue;
+                }
+                try {
+                    WorkerModel workerModel=controller.addInlay(date,type,id);
+                    System.out.println("the action of add inlay succeed");
 
-            else {
+                }catch (Exception e){
+                    System.out.println("the action of add inlay fail");
+                }
+
+
+            } else {
                 System.out.println("Invalid action");
             }
 
