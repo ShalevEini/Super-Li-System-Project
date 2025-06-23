@@ -28,26 +28,24 @@ public class CategoryDAOImpl implements CategoryDAO {
             return a;
         }
     }
-
     @Override
     public List<ItemCategoryDTO> findAllItemCategories(String name) throws SQLException {
-        String sql = "SELECT item_name,category_name FROM category_items WHERE category_name = ?";
+        String sql = "SELECT item_name,category_name FROM category_items WHERE (category_name) = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, name);
+            ps.setString(1, name.trim());
             try (ResultSet rs = ps.executeQuery()) {
                 List<ItemCategoryDTO> categories = new ArrayList<>();
                 while (rs.next()) {
                     ItemCategoryDTO category = new ItemCategoryDTO();
-                    category.itemName=rs.getString("item_name");
-                    category.categoryName=rs.getString("category_name");
-
+                    category.itemName = rs.getString("item_name");
+                    category.categoryName = rs.getString("category_name");
                     categories.add(category);
                 }
-                return categories; // empty list if none
+                return categories;
             }
         }
-
     }
+
 
     @Override
     public CategoryDTO find(String name) throws SQLException {

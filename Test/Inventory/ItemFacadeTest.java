@@ -1,10 +1,8 @@
 package Inventory;
 
 import BuisnessLayer.Inventory.*;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.*;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Map;
@@ -22,7 +20,14 @@ class ItemFacadeTest {
         ItemFacade.getInstance().DeleteAll();
         ItemFacade.getInstance().CreateData();
     }
+    @AfterAll
+    static void AfterAll(){
+        CategoryFacade.getInstance().DeleteAll();
+        ItemFacade.getInstance().DeleteAll();
+        CategoryFacade.getInstance().CreateData();
+        ItemFacade.getInstance().CreateData();
 
+    }
     @Test
     @DisplayName("Test getInstance returns non-null instance")
     void testGetInstance() {

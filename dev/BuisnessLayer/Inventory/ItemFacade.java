@@ -125,10 +125,10 @@ public class ItemFacade {
 
         for (DefectItem existingItem : DefectItems) {
             if (existingItem.getName().equals(defectItem.getName()) &&
-                    existingItem.getDefectType() == defectItem.getDefectType()) {
+                    existingItem.getDefectType().equals( defectItem.getDefectType())) {
                 existingItem.increaseAmount(defectItem.getAmount());
                 java.sql.Date sqlDate = new java.sql.Date(existingItem.getDate().getTime());
-                repo.addDefectItemAmount(defectItem.getName(),sqlDate,existingItem.getDefectType().name(),existingItem.getAmount());
+                repo.addDefectItemAmount(defectItem.getName(),sqlDate,existingItem.getDefectType().name(),defectItem.getAmount());
 
                 return;
             }
@@ -179,6 +179,7 @@ public class ItemFacade {
         item.setWarehouseCount(item.getWarehouseCount() - count);
 
         repo.moveItemToShelf(itemName, count);
+        repo.addItemToWarehouse(itemName,-count);
     }
 
     public void removeFromShelf(String itemName, int count) {

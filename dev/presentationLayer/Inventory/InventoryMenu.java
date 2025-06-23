@@ -107,7 +107,10 @@ public class InventoryMenu {
                     back = true;
                     break;
                 case "7":
-                    back = true;
+                    List<CategoryPL> categoryPLS=categoryController.getAllCategories();
+                    for(CategoryPL categoryPL:categoryPLS){
+                        System.out.println(categoryPL);
+                    }
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");
@@ -168,7 +171,6 @@ public class InventoryMenu {
                     break;
                 case "11":
                     showAllTheDefectedItem();
-                    back = true;
                     break;
                 default:
                     System.out.println("Invalid option. Please try again.");

@@ -38,6 +38,8 @@ class SupplierFacadeTest {
             SupplierFacade.getInstance().clearAllData();
             ItemFacade.getInstance().clearAllData();
             OrderFacade.getInstance().clearAllData();
+            SupplierFacade.getInstance().CreateDate();
+
         }
         catch (Exception e){
         }

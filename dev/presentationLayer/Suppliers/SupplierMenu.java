@@ -8,6 +8,7 @@ import General.GlobalContext;
 import ServiceLayer.Suppliers.ItemSL;
 import ServiceLayer.Suppliers.OrderSL;
 import ServiceLayer.Suppliers.Response;
+import ServiceLayer.Suppliers.SupplierSL;
 import Utils.Suppliers.Day;
 import Utils.Suppliers.DeliveryMethod;
 import Utils.Suppliers.PaymentTerm;
@@ -196,7 +197,9 @@ public class SupplierMenu {
                     Map<Integer, SupplierBL> supplierPLS=controller.getAllTheSupplier();
                     System.out.println("the suppliers");
                     for(Map.Entry<Integer,SupplierBL> entry:supplierPLS.entrySet()){
-                        System.out.println(entry.getValue().toString());
+                        SupplierSL supplierSL=new SupplierSL(entry.getValue());
+                        SupplierPL supplierPL=new SupplierPL(supplierSL);
+                        System.out.println(supplierPL.toString());
                     }
                 }
                 default -> System.out.println("Invalid option.");

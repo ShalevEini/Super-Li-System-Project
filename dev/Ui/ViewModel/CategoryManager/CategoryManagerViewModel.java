@@ -2,11 +2,16 @@ package Ui.ViewModel.CategoryManager;
 
 import PresentationLayer.Inventory.CategoryController;
 import PresentationLayer.Inventory.CategoryPL;
+import PresentationLayer.Inventory.ItemController;
+import PresentationLayer.Inventory.ItemPL;
 
 import java.util.List;
+import java.util.Map;
 
 public class CategoryManagerViewModel {
     private CategoryController categoryController=new CategoryController();
+    private ItemController controller=new ItemController();
+
     public CategoryManagerViewModel(){}
     public boolean AddCategory(String name){
         boolean category= categoryController.addCategory(name);
@@ -30,5 +35,9 @@ public class CategoryManagerViewModel {
     }
     public List<CategoryPL> getAllCateogory(){
         return categoryController.getAllCategories();
+    }
+    public Map<String, ItemPL> getAllItems(){
+        Map<String, ItemPL> items = controller.getAllItems();
+        return items;
     }
 }

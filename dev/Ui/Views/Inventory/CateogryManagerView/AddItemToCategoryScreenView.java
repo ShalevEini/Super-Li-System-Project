@@ -3,10 +3,12 @@ package Ui.Views.Inventory.CateogryManagerView;
 import Ui.ViewModel.CategoryManager.CategoryManagerViewModel;
 import Ui.Views.Inventory.InventoryMenu;
 import PresentationLayer.Inventory.CategoryPL;
+import PresentationLayer.Inventory.ItemPL;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
+import java.util.Map;
 
 public class AddItemToCategoryScreenView extends JFrame {
     private final CategoryManagerViewModel viewModel;
@@ -24,7 +26,7 @@ public class AddItemToCategoryScreenView extends JFrame {
         setLayout(new BorderLayout(10, 10));
 
         // כותרת
-        JLabel titleLabel = new JLabel("Select Category and Enter Item Name", JLabel.CENTER);
+        JLabel titleLabel = new JLabel("Select Category and Item", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 14));
         add(titleLabel, BorderLayout.NORTH);
 
@@ -38,13 +40,18 @@ public class AddItemToCategoryScreenView extends JFrame {
             categoryComboBox.addItem(cat.getName());
         }
 
-        JLabel itemLabel = new JLabel("Item Name:");
-        JTextField itemField = new JTextField();
+        JLabel itemLabel = new JLabel("Item:");
+        JComboBox<String> itemComboBox = new JComboBox<>();
+
+        Map<String, ItemPL> items = viewModel.getAllItems();
+        for (String itemName : items.keySet()) {
+            itemComboBox.addItem(itemName);
+        }
 
         centerPanel.add(categoryLabel);
         centerPanel.add(categoryComboBox);
         centerPanel.add(itemLabel);
-        centerPanel.add(itemField);
+        centerPanel.add(itemComboBox);
         add(centerPanel, BorderLayout.CENTER);
 
         // כפתורים
@@ -54,17 +61,16 @@ public class AddItemToCategoryScreenView extends JFrame {
 
         addButton.addActionListener(e -> {
             String categoryName = (String) categoryComboBox.getSelectedItem();
-            String itemName = itemField.getText().trim();
+            String itemName = (String) itemComboBox.getSelectedItem();
 
-            if (itemName.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please enter an item name.", "Error", JOptionPane.ERROR_MESSAGE);
+            if (itemName == null || categoryName == null) {
+                JOptionPane.showMessageDialog(this, "Please select both category and item.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
             boolean success = viewModel.addItemToCategory(categoryName, itemName);
             if (success) {
                 JOptionPane.showMessageDialog(this, "Item added to category successfully.");
-                itemField.setText("");
                 this.dispose();
                 new InventoryMenu();
             } else {

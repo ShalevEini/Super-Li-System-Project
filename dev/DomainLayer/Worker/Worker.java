@@ -317,7 +317,7 @@ public class Worker {
     }
     public void setLicenseTypes(List<LicenseType> licenseTypes) {
 
-        for(LicenseType license :this.licenseTypes){
+        for(LicenseType license :licenseTypes){
             try {
                 RepositoryImp.getInstance().addLicense(new LicenceWorkerDTO(license,id));
             }catch (Exception E){

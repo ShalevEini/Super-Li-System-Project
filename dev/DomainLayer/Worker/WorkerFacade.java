@@ -569,7 +569,11 @@ public class WorkerFacade {
                     RoleBL roleBL=roleFacade.getRole(workerRole.Role());
                     list.add(roleBL);
                 }
+                if(w.id().equals("4")){
+                    int d=0;
+                }
                 List<LicenceWorkerDTO> licenseDAOS=RepositoryImp.getInstance().getLicensesByWorkerId(w.id());
+
                 List<LicenseType> licenseTypes=new ArrayList<>();
                 for(LicenceWorkerDTO licenceWorker:licenseDAOS){
                     licenseTypes.add(licenceWorker.licenseType());
