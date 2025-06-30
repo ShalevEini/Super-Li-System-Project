@@ -22,44 +22,47 @@ import java.util.Set;
 
 public class main {
     public static void main(String[] args) {
-//        new Ui.Views.Inventory.InventoryMenu();
-        GlobalContext.isLogin = true;  // או false לפי ההרשאה
-        new LoginScreen();
+        if(args.length==0|| args.length>2){
+            System.out.println("invalid arguments");
+            return;
+        }
         if(args[0].equals("CLI")){
-            if(args[1].equals("login")){
+            if(args.length==1){
 
                 AuthorityScreen authorityScreen=new AuthorityScreen();
                 GlobalContext.isLogin = true;  // או false לפי ההרשאה
 
                 authorityScreen.LoginScreen();
-            }
-            LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
+            }else {
+                LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
 
-            if(args[1].equals("HRManager")){
-                loginScreenViewModel.Login("1","1");
-                AuthorityScreen screen=new AuthorityScreen();
-                screen.HRScreen();
+                if(args[1].equals("HRManager")){
+                    loginScreenViewModel.Login("1","1");
+                    AuthorityScreen screen=new AuthorityScreen();
+                    screen.HRScreen();
+                }
+                if(args[1].equals("LogisticsManager")){
+                    loginScreenViewModel.Login("0","0");
+                    ShipmentManagerScreen screen=new ShipmentManagerScreen(BackendControllerTransport.getInstance(),BackendController.getInstance(),"0");
+                    screen.show();
+                }
+                if(args[1].equals("StoreManager")){
+                    loginScreenViewModel.Login("1","1");
+                    ManagerScreen screen=new ManagerScreen();
+                    screen.show();
+                }
+                if(args[1].equals("Supplier")){
+                    new SupplierMenu().start();
+                }
+                if(args[1].equals("StoreKeeper")){
+                    new InventoryMenu().start();
+                }
             }
-            if(args[1].equals("LogisticsManager")){
-                loginScreenViewModel.Login("0","0");
-                ShipmentManagerScreen screen=new ShipmentManagerScreen(BackendControllerTransport.getInstance(),BackendController.getInstance(),"0");
-                screen.show();
-            }
-            if(args[1].equals("StoreManager")){
-                loginScreenViewModel.Login("1","1");
-                ManagerScreen screen=new ManagerScreen();
-                screen.show();
-            }
-            if(args[1].equals("Supplier")){
-                new SupplierMenu().start();
-            }
-            if(args[1].equals("StoreKeeper")){
-                new InventoryMenu().start();
-            }
+
 
         }
         if(args[0].equals("GUI")){
-            if(args[1].equals("login")){
+            if(args.length==1){
                 GlobalContext.isLogin = true;  // או false לפי ההרשאה
                 new LoginScreen();
 
