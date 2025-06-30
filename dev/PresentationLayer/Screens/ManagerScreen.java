@@ -1,14 +1,29 @@
 package PresentationLayer.Screens;
 
+import BuisnessLayer.Inventory.DefectItem;
+import BuisnessLayer.Suppliers.ItemBL;
+import BuisnessLayer.Suppliers.OrderBL;
+import BuisnessLayer.Suppliers.SupplierBL;
 import DomainLayer.Shift.ShiftBL;
 import General.GlobalContext;
+import PresentationLayer.Inventory.CategoryController;
+import PresentationLayer.Inventory.CategoryPL;
+import PresentationLayer.Inventory.ItemController;
+import PresentationLayer.Inventory.ReportController;
+import PresentationLayer.Suppliers.ItemPL;
+import PresentationLayer.Suppliers.OrderPL;
+import PresentationLayer.Suppliers.SupplierPL;
 import PresentationLayer.TransportMoulde.*;
 import PresentationLayer.WorkerMoudle.*;
 import Service.ServiceFactory;
+import ServiceLayer.Suppliers.ItemSL;
+import ServiceLayer.Suppliers.OrderSL;
+import ServiceLayer.Suppliers.SupplierSL;
 import Ui.ViewModel.GetTextOfThePdf;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -22,10 +37,18 @@ import java.io.FileOutputStream;
 public class ManagerScreen {
     private BackendControllerTransport backendControllerTransport;
     private BackendController backendController;
+    private final PresentationLayer.Suppliers.BackendController controller = new PresentationLayer.Suppliers.BackendController();
+    private  CategoryController categoryController;
+    private  ItemController itemController;
+    private  ReportController reportController;
 
     public ManagerScreen() {
         this.backendControllerTransport = BackendControllerTransport.getInstance();
         this.backendController=BackendController.getInstance();
+        this.categoryController = new CategoryController();
+        this.itemController = new ItemController();
+        this.reportController = new ReportController();
+        ServiceFactory.getInstance().LoadData();
     }
     public void show() {
         Scanner reader = new Scanner(System.in);
@@ -44,20 +67,26 @@ public class ManagerScreen {
         System.out.println("\n*** Shipment Manager Menu ***");
 
 
-        System.out.println("1. View Shipments completed");
-        System.out.println("2. find transport");
-        System.out.println("3. View Shipments not completed");
-        System.out.println("4. get all the trucks");
-        System.out.println("5. get all the sites");
-        System.out.println("6. get all the items");
-        System.out.println("7. get all the driver");
-        System.out.println("8. See Worker Details");
-        System.out.println("9. Show All Shifts");
-        System.out.println("10. Show All Branches");
-        System.out.println("11. Show All Roles");
-        System.out.println("12. create file with all the data");
+        System.out.println("1. View Shipments Completed");
+        System.out.println("2. Find Transport");
+        System.out.println("3. View Shipments Not Completed");
+        System.out.println("4. Get All Trucks");
+        System.out.println("5. Get All Sites");
+        System.out.println("6. Get All Items");
+        System.out.println("7. Get All Drivers");
+        System.out.println("8. Show All Shifts");
+        System.out.println("9. Show All Branches");
+        System.out.println("10. Show All Roles");
+        System.out.println("11. See Worker Details");
+        System.out.println("12. Create pdf of data");
+        System.out.println("13. Show Supplier");
+        System.out.println("14. Show All Orders");
+        System.out.println("15. Show All Items");
+        System.out.println("16. Show All The Items");
+        System.out.println("17. Show All The Categories");
+        System.out.println("18. Show All The Defected items");
         if(GlobalContext.isLogin){
-            System.out.println("13. logout");
+            System.out.println("19. logout");
         }
         System.out.print("Your choice: ");
     }
@@ -119,6 +148,58 @@ public class ManagerScreen {
                 return  false;
             }
             case "13" -> {
+                Map<Integer, SupplierBL> supplierPLS=controller.getAllTheSupplier();
+                System.out.println("the suppliers");
+                for(Map.Entry<Integer,SupplierBL> entry:supplierPLS.entrySet()){
+                    SupplierSL supplierSL=new SupplierSL(entry.getValue());
+                    SupplierPL supplierPL=new SupplierPL(supplierSL);
+                    System.out.println(supplierPL.toString());
+                }
+                return  false;
+
+            }
+            case "14" -> {
+                Collection<OrderBL> orderPLS=controller.getAllTheOrder();
+                System.out.println("orders");
+                for(OrderBL orderBL:orderPLS){
+                    OrderSL orderSL=new OrderSL(orderBL);
+                    OrderPL orderPL=new OrderPL(orderSL);
+                    System.out.println(orderPL.toString());
+                }
+                return  false;
+
+            }
+            case "15" -> {
+                Map<Integer, List<ItemBL>> orderPLS=controller.getAllTheItem();
+                for(Map.Entry<Integer, List<ItemBL>> entry:orderPLS.entrySet()){
+                    System.out.println("the supplier: "+entry.getKey());
+                    for (ItemBL itemBL: entry.getValue()){
+                        ItemSL itemSL=new ItemSL(itemBL);
+                        ItemPL itemPL=new ItemPL(itemSL);
+                        System.out.println(itemPL.toString());
+                    }
+                }
+                return  false;
+
+
+            }
+            case "16" -> {
+                showAllTheItem();
+                return  false;
+
+            }
+            case "18" -> {
+                showAllTheDefectedItem();
+                return  false;
+            }
+            case "17" -> {
+                List<CategoryPL> categoryPLS=categoryController.getAllCategories();
+                for(CategoryPL categoryPL:categoryPLS){
+                    System.out.println(categoryPL);
+                }
+                return  false;
+            }
+            case "19" -> {
                 if(GlobalContext.isLogin){
                     BackendController.getInstance().logout("1");
                 }
@@ -324,5 +405,19 @@ public class ManagerScreen {
             System.out.println("Invalid format. Please use dd/MM/yyyy HH:mm");
             return null;
         }
+    }
+    public void showAllTheItem(){
+        Map<String, PresentationLayer.Inventory.ItemPL> itemPLMap=itemController.getAllItems();
+        for(Map.Entry<String, PresentationLayer.Inventory.ItemPL> entry:itemPLMap.entrySet()){
+            System.out.println(entry.getValue().toString());
+        }
+
+    }
+    public void showAllTheDefectedItem(){
+        List<DefectItem> itemPLMap=itemController.getAllTheDefectedItems();
+        for(DefectItem defectItem: itemPLMap){
+            System.out.println(defectItem.toString());
+        }
+
     }
 }

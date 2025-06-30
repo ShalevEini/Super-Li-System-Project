@@ -563,15 +563,16 @@ public class WorkerFacade {
         try {
             List<WorkerDTO> workerS= RepositoryImp.getInstance().getAllWorkers();
             for (WorkerDTO w:workerS){
+                if(w.id().equals("0")|| w.id().equals("1")){
+                    continue;
+                }
                 List<WorkerRoleDTO> workerRoles=RepositoryImp.getInstance().getAllTheWorkerRoles(w.id());
                 List<RoleBL> list=new ArrayList<>();
                 for(WorkerRoleDTO workerRole:workerRoles){
                     RoleBL roleBL=roleFacade.getRole(workerRole.Role());
                     list.add(roleBL);
                 }
-                if(w.id().equals("4")){
-                    int d=0;
-                }
+
                 List<LicenceWorkerDTO> licenseDAOS=RepositoryImp.getInstance().getLicensesByWorkerId(w.id());
 
                 List<LicenseType> licenseTypes=new ArrayList<>();

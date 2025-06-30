@@ -22,17 +22,22 @@ import java.util.Set;
 
 public class main {
     public static void main(String[] args) {
+
+//        AuthorityScreen authorityScreen=new AuthorityScreen();
+//        GlobalContext.isLogin = true;  // או false לפי ההרשאה
+//
+//        authorityScreen.LoginScreen();
         if(args.length==0|| args.length>2){
             System.out.println("invalid arguments");
             return;
         }
         if(args[0].equals("CLI")){
             if(args.length==1){
+        AuthorityScreen authorityScreen=new AuthorityScreen();
+        GlobalContext.isLogin = true;  // או false לפי ההרשאה
 
-                AuthorityScreen authorityScreen=new AuthorityScreen();
-                GlobalContext.isLogin = true;  // או false לפי ההרשאה
+        authorityScreen.LoginScreen();
 
-                authorityScreen.LoginScreen();
             }else {
                 LoginScreenViewModel loginScreenViewModel = new LoginScreenViewModel();
 
