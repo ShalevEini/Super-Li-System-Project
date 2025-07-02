@@ -7,6 +7,7 @@ import PresentationLayer.Screens.ShipmentManagerScreen;
 import PresentationLayer.Suppliers.SupplierMenu;
 import PresentationLayer.TransportMoulde.BackendControllerTransport;
 import PresentationLayer.WorkerMoudle.BackendController;
+import Service.ServiceFactory;
 import Ui.ViewModel.LoginScreenViewModel;
 import Ui.Views.HRScreens.MenuScreenHR;
 import Ui.Views.LoginScreen;
@@ -31,6 +32,7 @@ public class main {
             System.out.println("invalid arguments");
             return;
         }
+        ServiceFactory.getInstance().LoadData();
         if(args[0].equals("CLI")){
             if(args.length==1){
         AuthorityScreen authorityScreen=new AuthorityScreen();
